@@ -314,17 +314,55 @@
         });
 
         ws.on("name-update", (payload) => {
-            const fromContext = payload["context-id"];
+            const source = payload["context-id"];
 
-            const parts = fromContext.split(".");
+            const parts = source.split(".");
+
+            if (parts.length < 3) {
+                return;
+            }
+
+            const family = parts[1];
             const index = parts[2];
 
-            const uiContextId = `channel.${index}`;
+            let uiContextId = null;
 
-            console.debug("[NAME MAP]", fromContext, "→", uiContextId);
+            switch (family) {
+                case "input":
+                    uiContextId = `channel.${index}`;
+                    break;
+                case "aux":
+                    uiContextId = `aux.${index}`;
+                    break;
+                case "bus":
+                    uiContextId = `bus.${index}`;
+                    break;
+                case "stereooutmodule":
+                    uiContextId = "stereo.0";
+                    break;
 
-            updateChannelStripName(uiContextId, payload.name);
+                default:
+                    console.warn(
+                        "[NAME UPDATE] Unmapped family:",
+                        family,
+                        source
+                    );
+                    return;
+            }
+
+            console.log(
+                "[NAME MAP]",
+                source,
+                "->",
+                uiContextId
+            );
+
+            updateChannelStripName(
+                uiContextId,
+                payload.name
+            );
         });
+
 
         ws.on("error", (err) => {
             console.error("[Bootstrap] Error from server:", err);
