@@ -15,6 +15,7 @@ build/logs/
 build/jacoco/
 build/libs/*.jar
 .gradle/*
+graphify-out/cache
 .vscode/*
 .continue/*
 bin/*

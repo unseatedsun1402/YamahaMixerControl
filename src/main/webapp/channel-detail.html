@@ -162,6 +162,8 @@
             });
 
             pendingModelRequest = ws.requestUiModel(contextId, DETAIL_VIEW);
+
+            ws.requestChannelNames();
         }
 
         // ---- Bank selector rail (same pattern as main.html) ----
@@ -301,18 +303,47 @@
         });
 
         ws.on("name-update", (payload) => {
+
             const fromContext = payload["context-id"];
-            if (!fromContext || !window.selectedContextId) return;
 
-            const selectedParts = window.selectedContextId.split(".");
-            if (selectedParts.length < 2) return;
-            const selectedFamily = selectedParts[0];
-            const selectedIdx = selectedParts[selectedParts.length - 1];
+            if (!fromContext || !window.selectedContextId) {
+                return;
+            }
 
-            if (fromContext.includes(selectedFamily)
-                    && fromContext.endsWith(selectedIdx)) {
+            const nameParts = fromContext.split(".");
+            if (nameParts.length < 3) {
+                return;
+            }
+
+            const nameFamily = nameParts[1];
+            const nameIndex = nameParts[2];
+
+            const contextParts = window.selectedContextId.split(".");
+            const contextFamily = contextParts[0];
+            const contextIndex = contextParts[1];
+
+            const familyMap = {
+                channel: "input",
+                aux: "aux",
+                bus: "bus",
+                stereo: "stereooutmodule"
+            };
+
+            const expectedNameFamily = familyMap[contextFamily];
+
+            if (
+                expectedNameFamily === nameFamily &&
+                contextIndex === nameIndex
+            ) {
                 const titleEl = document.querySelector(".detail-title");
+
                 if (titleEl && payload.name) {
+                    console.log(
+                        "[DETAIL NAME UPDATE]",
+                        window.selectedContextId,
+                        payload.name
+                    );
+
                     titleEl.textContent = payload.name;
                 }
             }
