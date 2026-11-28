@@ -214,7 +214,7 @@ public class RehydrationManager{
     public void onControlUpdated(String canonicalId) {
         Long expected = pending.remove(canonicalId);
         if (expected == null) {
-            if(debug)logger.fine(canonicalId + " was not expected or no longer pending i.e. already recieved or timedout and removed");
+            if(debug)logger.fine(canonicalId + " was not expected or no longer pending i.e. already received or timedout and removed");
             return;
         }
 

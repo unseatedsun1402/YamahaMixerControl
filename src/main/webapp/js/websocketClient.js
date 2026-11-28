@@ -1,6 +1,6 @@
 console.log(">>> websocketClient.js LOADED <<<");
 
-const debugFlag = true;
+const debugFlag = false;
 const QUEUE_BEFORE_AUTHENTICATION = new Set([
   "register-session",
   "get-ui-model",
