@@ -1,0 +1,21 @@
+name: PR Guard
+
+on:
+  pull_request:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+
+jobs:
+  validate-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Ensure PR originates from release_candidate
+        run: |
+          if [ "${{ github.head_ref }}" != "release_candidate" ]; then
+            echo "Only release_candidate may be merged into main"
+            exit 1
+          fi
