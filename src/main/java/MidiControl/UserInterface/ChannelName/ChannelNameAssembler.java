@@ -217,7 +217,7 @@ public class ChannelNameAssembler implements ControlListener {
         if (deskLifeName != "") deskLifeName = "";
     }
 
-    static void cacheName(String context, String name){
+    public static void cacheName(String context, String name){
         if (nameCache.containsKey(context)){
             if (nameCache.get(context).equals(name)) return;
             nameCache.put(context, name);
