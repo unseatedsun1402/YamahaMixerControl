@@ -340,6 +340,12 @@
                 case "stereooutmodule":
                     uiContextId = "stereo.0";
                     break;
+                case "mix":
+                    uiContextId = `mix.${index}`;
+                    break;
+                case "dca":
+                    uiContextId = `dca.${index}`;
+                    break;
 
                 default:
                     console.warn(
