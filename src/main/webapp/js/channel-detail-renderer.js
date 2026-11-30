@@ -27,7 +27,9 @@ const SECTION_TITLES = {
     "channel.pair":         "Pair",
     "channel.attenuation":  "Attenuation",
     "input.patch":          "Input Patch",
-    "input.bus-routing":    "Bus Assignments"
+    "input.bus-routing":    "Bus Assignments",
+    "input.gain":           "Input Gain",
+    "input.phase":          "Phase Invert"
 };
 
 /**
@@ -36,14 +38,16 @@ const SECTION_TITLES = {
  */
 const SECTION_ORDER = [
     "input.control",
-    "channel.mute",
     "channel.solo",
+    "input.patch",
+    "input.gain",
+    "input.phase",
+    "channel.mute",
     "channel.mute-groups",
     "channel.pair",
     "input.pan",
     "bus.pan",
     "channel.attenuation",
-    "input.patch",
     "input.eq",
     "input.bus-routing",
     "input.dynamics",
@@ -55,18 +59,21 @@ const SECTION_ORDER = [
 const COLUMN_GROUPS = {
     left: new Set([
         "input.control",
-        "channel.mute",
         "channel.solo",
+        "input.patch",
+        "input.gain",
+        "input.phase",
+        "channel.mute",
         "channel.mute-groups",
         "channel.pair",
         "input.pan",
         "bus.pan",
-        "input.patch",
-        "input.dynamics"
+
     ]),
     center: new Set([
         "channel.attenuation",
-        "input.eq"
+        "input.eq",
+        "input.dynamics"
     ]),
     right: new Set([
         "input.send",

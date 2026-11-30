@@ -119,6 +119,22 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
                     channelOn, VIEW_TYPE, viewSuffix, channelIndex));
         }
 
+        // --- Head Amp ---
+        ControlInstance headampGain = registry.find(channelIndex, "kInputHA", "kHAGain");
+        if (headampGain != null) {
+            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
+                    headampGain, "HEADAMP", "input.gain", "HA Gain",
+                ControlType.KNOB, VIEW_TYPE, viewSuffix, "INPUT_GAIN", channelIndex));
+        }
+
+        // --- Phase Polarity ---
+        ControlInstance phaseInvert = registry.find(channelIndex, "kInputPhase", "kPhase");
+        if (phaseInvert != null) {
+            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
+                    phaseInvert, "PHASE", "input.phase", "Phase Invert",
+                ControlType.TOGGLE, VIEW_TYPE, viewSuffix, "INPUT_PHASE", channelIndex));
+        }
+
         // --- Mute ---
         ControlInstance mute = findInstance(all, "kInputMute", "kMute");
         if (mute != null) {
