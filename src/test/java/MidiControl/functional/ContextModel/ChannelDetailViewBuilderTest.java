@@ -92,6 +92,26 @@ public class ChannelDetailViewBuilderTest {
     CanonicalRegistry registry = registry("YAMAHA_M7CL", "m7cl");
     List<ViewControl> controls = input(registry, 55);
     assertEquals(Set.of("kInputAttenuator.kAtt.55"), ids(controls, "INPUT_ATTENUATION"));
+    ViewControl attenuation =
+        controls.stream()
+            .filter(c -> "INPUT_ATTENUATION".equals(c.controlRole))
+            .findFirst()
+            .orElseThrow();
+    assertEquals("dB", attenuation.unit);
+    assertEquals(-96.0, attenuation.unitMin);
+    assertEquals(24.0, attenuation.unitMax);
+
+    ViewControl haGain =
+        controls.stream()
+            .filter(c -> "INPUT_HA_GAIN".equals(c.controlRole))
+            .findFirst()
+            .orElseThrow();
+    assertEquals("dB", haGain.unit);
+    assertEquals(-10.0, haGain.unitMin);
+    assertEquals(62.0, haGain.unitMax);
+    assertEquals(0, haGain.min);
+    assertEquals(72, haGain.max);
+
     assertEquals(Set.of("kSetupCueInput.kCueOn.55"), ids(controls, "INPUT_SOLO"));
     assertEquals(Set.of("kPatchInInput.kPatchIn.55"), ids(controls, "INPUT_PATCH"));
     for (int n = 1; n <= 16; n++) {
