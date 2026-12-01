@@ -1,19 +1,30 @@
 {
     "java.configuration.updateBuildConfiguration": "automatic",
     "java.debug.settings.onBuildFailureProceed": true,
-    "log-tail.channel": "document",       //Configuring the log printout channel
-    // make sure to update remote object with your server ssh details
+    "log-tail.channel": "document",
     "log-tail.remote": {
         "host": "localhost",
         "port": 22,
         "username": "root",
         "password": ""
     },
-    //Configure a list of log file paths, followed by selective monitoring.
     "log-tail.logsPath": [
         "/home/dev/main/log/12-02-2024.log",
-        "/home/qa/main/log/12-02-2024.log",
+        "/home/qa/main/log/12-02-2024.log"
     ],
     "C_Cpp.errorSquiggles": "enabled",
-    "java.compile.nullAnalysis.mode": "automatic"
+    "java.compile.nullAnalysis.mode": "automatic",
+    "[GITHUB_COPILOT]": {
+        "copilot.advanced": {
+            "debug.overrideChatModel": false,
+            "debug.useVerboseNetworkLogging": false
+        }
+    },
+    "copilot.filetypes": {
+        "txt": true,
+        "md": true,
+        "java": true,
+        "gradle": true,
+        "xml": true
+    }
 }
