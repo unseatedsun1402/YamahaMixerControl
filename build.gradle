@@ -114,6 +114,10 @@ test {
     }
 }
 
+jacoco {
+    toolVersion = "0.8.12"
+}
+
 tasks.register('unitTest', Test) {
     description = 'Runs unit tests (MidiControl.unit.*).'
     group = 'verification'
@@ -123,6 +127,51 @@ tasks.register('unitTest', Test) {
         excludeTags 'stress'
     }
     include 'MidiControl/unit/**'
+}
+
+tasks.register('unitTestCoverageReport', JacocoReport) {
+    dependsOn tasks.named('unitTest')
+
+    executionData fileTree(buildDir).include(
+            "jacoco/unitTest.exec",
+            "jacoco/*.exec"
+    )
+
+    sourceDirectories.from = files(sourceSets.main.allSource.srcDirs)
+    classDirectories.from = files(sourceSets.main.output)
+
+    reports {
+        xml.required = true
+        html.required = true
+        csv.required = false
+    }
+}
+
+tasks.register('unitTestCoverageVerification', JacocoCoverageVerification) {
+    dependsOn tasks.named('unitTest')
+
+    executionData fileTree(buildDir).include(
+            "jacoco/unitTest.exec",
+            "jacoco/*.exec"
+    )
+
+    sourceDirectories.from = files(sourceSets.main.allSource.srcDirs)
+    classDirectories.from = files(sourceSets.main.output)
+
+    violationRules {
+        rule {
+            enabled = true
+
+            limit {
+                counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.74
+            }
+        }
+    }
+}
+tasks.named('unitTest') {
+    finalizedBy 'unitTestCoverageReport'
 }
 
 tasks.register('functionalTest', Test) {
