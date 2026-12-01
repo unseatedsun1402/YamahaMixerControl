@@ -39,10 +39,6 @@ export function renderControl(control) {
 
     wrapper.dataset.min = control.min;
     wrapper.dataset.max = control.max;
-    wrapper.dataset.uiMin = 0;
-    wrapper.dataset.uiMax = 127;
-    wrapper.dataset.needsNormalization =
-        (control.max - control.min) > 127 ? "1" : "0";
 
     if (control.controlRole) {
         wrapper.dataset.role = control.controlRole;

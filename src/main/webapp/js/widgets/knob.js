@@ -29,52 +29,63 @@ export function renderKnob(control) {
 
     let result = wrapper;
     let readout = null;
-    if (control.controlRole === "INPUT_ATTENUATION") {
+    if (control.controlRole === "INPUT_ATTENUATION" ||
+        control.controlRole === "INPUT_HA_GAIN") {
         result = document.createElement("div");
         result.className = "knob-with-readout";
         readout = document.createElement("output");
         readout.className = "knob-readout";
-        readout.setAttribute("aria-label", "Attenuation");
+        readout.setAttribute(
+            "aria-label",
+            control.controlRole === "INPUT_HA_GAIN" ? "Head amp gain" : "Attenuation"
+        );
         result.append(wrapper, readout);
     }
 
-    const needsNormalization = (control.max - control.min) > 127;
-    const uiMin = 0;
-    const uiMax = 127;
-
-    function toUiValue(raw) {
-        if (!needsNormalization) return raw;
-        return Math.round((raw - control.min) / (control.max - control.min) * uiMax);
+    function clampRaw(raw) {
+        return clamp(Math.round(raw), control.min, control.max);
     }
 
-    function fromUiValue(ui) {
-        if (!needsNormalization) return ui;
-        return Math.round(ui / uiMax * (control.max - control.min) + control.min);
+    function updateReadout(raw) {
+        if (!readout) return;
+        if (control.unit === "dB"
+            && Number.isFinite(control.unitMin)
+            && Number.isFinite(control.unitMax)
+            && control.unitMax !== control.unitMin) {
+            const normalized = control.max === control.min
+                ? 0
+                : (raw - control.min) / (control.max - control.min);
+            const db = control.unitMin + normalized * (control.unitMax - control.unitMin);
+            readout.textContent = `${db > 0 ? "+" : ""}${db.toFixed(1)} dB`;
+            return;
+        }
+        readout.textContent = String(raw);
     }
 
-    let uiValue = toUiValue(control.value);
+    let uiValue = clampRaw(control.value);
 
     updateKnobVisual(uiValue);
     wrapper.setRawValue = rawValue => {
-        control.value = rawValue;
-        uiValue = toUiValue(rawValue);
+        control.value = clampRaw(rawValue);
+        uiValue = control.value;
+        updateKnobVisual(uiValue);
+        updateReadout(control.value);
     };
 
     function updateKnobVisual(val) {
-        const angle = valueToAngle(val, uiMin, uiMax);
+        const angle = control.max === control.min
+            ? -135
+            : valueToAngle(val, control.min, control.max);
         valueArc.style.transform = `rotate(${angle}deg)`;
         valueArc.classList.add("updated");
         setTimeout(() => valueArc.classList.remove("updated"), 80);
     }
 
     function updateValue(raw) {
-        control.value = raw;
-        uiValue = toUiValue(raw);
+        control.value = clampRaw(raw);
+        uiValue = control.value;
         updateKnobVisual(uiValue);
-        if (readout) {
-            const db = raw / 10;
-            readout.textContent = `${db > 0 ? "+" : ""}${db.toFixed(1)} dB`;
-        }
+        updateReadout(control.value);
     }
 
     wrapper.updateValue = updateValue;
@@ -83,8 +94,8 @@ export function renderKnob(control) {
     knob.addEventListener("wheel", (e) => {
         e.preventDefault();
         const delta = e.deltaY < 0 ? 1 : -1;
-        uiValue = clamp(uiValue + delta, uiMin, uiMax);
-        const rawValue = fromUiValue(uiValue);
+        uiValue = clampRaw(uiValue + delta);
+        const rawValue = uiValue;
         updateValue(rawValue);
         const canonicalId = canonicalIdFor(control);
         window.wsClient?.sendControlChange(canonicalId, rawValue);
@@ -104,10 +115,9 @@ export function renderKnob(control) {
 
     function onDrag(e) {
         const deltaY = startY - e.clientY;
-        const sensitivity = 0.5;
-        uiValue = clamp(startUiValue + deltaY * sensitivity, uiMin, uiMax);
-        uiValue = Math.round(uiValue);
-        const rawValue = fromUiValue(uiValue);
+        const rawPerPixel = (control.max - control.min) / 270;
+        uiValue = clampRaw(startUiValue + deltaY * rawPerPixel);
+        const rawValue = uiValue;
         updateValue(rawValue);
         const canonicalId = canonicalIdFor(control);
         window.wsClient?.sendControlChange(canonicalId, rawValue);
@@ -145,15 +155,9 @@ export function updateKnob(el, rawValue) {
 
     const min = Number(el.dataset.min);
     const max = Number(el.dataset.max);
-    const uiMin = Number(el.dataset.uiMin);
-    const uiMax = Number(el.dataset.uiMax);
-    const needsNormalization = el.dataset.needsNormalization === "1";
-
-    const uiValue = needsNormalization
-        ? Math.round((rawValue - min) / (max - min) * uiMax)
-        : rawValue;
-
-    const angle = valueToAngle(uiValue, uiMin, uiMax);
+    const angle = max === min
+        ? -135
+        : valueToAngle(rawValue, min, max);
     valueArc.style.transform = `rotate(${angle}deg)`;
     knob.setRawValue?.(rawValue);
     
