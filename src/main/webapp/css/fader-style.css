@@ -80,7 +80,7 @@
     left: 50%;
     top: var(--fader-position-y, 50%);
 
-    transform: translate(-50%);
+    transform: translate(-50%, -50%);
 
     background: url("assets/fader-thumb.svg") no-repeat center center;
     background-size: contain;

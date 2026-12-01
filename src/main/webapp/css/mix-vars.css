@@ -92,6 +92,13 @@
     --mix-knob-size: 50px;
     --mix-knob-marker-orbit: 16px;
     --mix-control-gap: 6px;
+    --mix-detail-section-gap: 6px;
+    --mix-detail-section-padding: 8px;
+    --mix-detail-header-height: 38px;
+    --mix-detail-left-width: 270px;
+    --mix-detail-right-width: 230px;
+    --mix-detail-graph-height: 132px;
+    --mix-detail-dynamics-height: 58px;
 }
 
 @media (max-width: 768px) {
@@ -115,6 +122,7 @@
         --mix-bank-rail-width: 62px;
         --mix-container-padding: 4px;
         --mix-strip-padding: 6px;
+        --mix-fader-hit-width: 64px;
     }
 }
 
@@ -130,5 +138,12 @@
         --mix-nav-button-height: 36px;
         --mix-knob-size: 48px;
         --mix-knob-marker-orbit: 15px;
+    }
+}
+
+@media (pointer: coarse) {
+    :root {
+        --mix-fader-hit-width: 64px;
+        --mix-fader-thumb-width: 56px;
     }
 }

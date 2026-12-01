@@ -115,11 +115,35 @@
             `desktop scrolls vertically: ${panel.scrollHeight} > ${panel.clientHeight}; ${sizes}`);
         check(panel.scrollWidth <= panel.clientWidth + 1,
             `desktop scrolls horizontally: ${panel.scrollWidth} > ${panel.clientWidth}`);
+        const detailColumns = Array.from(doc.querySelectorAll(".detail-column"));
+        const columnsWidth = detailColumns.reduce((sum, column) =>
+            sum + column.getBoundingClientRect().width, 0);
+        check(columnsWidth >= panel.clientWidth * 0.82,
+            "desktop columns do not spread across the available viewport");
         check(doc.querySelector(".eq-response-graph").getBoundingClientRect().height <= 152,
             "EQ graph is too tall");
+        const columnBottoms = Array.from(doc.querySelectorAll(".detail-column"))
+            .map(column => column.getBoundingClientRect().bottom);
+        const faderSection = doc.querySelector('[data-group="input.fader"], [data-group="bus.fader"]');
+        check(faderSection.getBoundingClientRect().bottom <= Math.max(...columnBottoms) + 1,
+            "fader extends below the tallest detail column");
         for (const graph of doc.querySelectorAll(".gate-response-graph, .compressor-response-graph")) {
             check(graph.getBoundingClientRect().height <= 66 && graph.querySelector("path"),
                 "dynamics response graph is missing or too tall");
+        }
+        const dynamicsSection = doc.querySelector('[data-group="input.dynamics"]');
+        const dynamicsWidget = doc.querySelector(".dynamics-widget");
+        check(dynamicsSection && dynamicsWidget,
+            "dynamics section is missing");
+        check(dynamicsWidget.getBoundingClientRect().height > 180 &&
+            dynamicsSection.getBoundingClientRect().bottom <= panel.getBoundingClientRect().bottom + 1,
+            "dynamics widget is obscured or clipped");
+        for (const group of ["input.control", "channel.solo", "channel.mute", "channel.pair", "input.pan"]) {
+            const section = doc.querySelector(`[data-group="${group}"]`);
+            check(section?.classList.contains("detail-section-single-control"),
+                `${group} should be marked as a single-control section`);
+            check(section?.querySelector(".control-label")?.getBoundingClientRect().height === 0,
+                `${group} control label should be hidden`);
         }
         const gate = doc.querySelector('[data-role="DYNAMICS1_ON"]');
         emit("control-update", { canonicalId: gate.dataset.canonicalId, value: 0 });
@@ -151,10 +175,29 @@
                 `${width}x${height} routing controls are missing`);
         }
 
+        frame.style.width = "1366px";
+        frame.style.height = "500px";
+        check(panel.scrollHeight > panel.clientHeight,
+            "short desktop window should switch to a scrollable compact layout");
+        check(panel.scrollWidth <= panel.clientWidth + 1,
+            "short desktop window overflows horizontally");
+        const shortLeftWidth = doc.querySelector(".detail-column-left").getBoundingClientRect().width;
+        for (const group of ["input.control", "channel.solo", "channel.mute", "channel.pair", "input.pan"]) {
+            const section = doc.querySelector(`[data-group="${group}"]`);
+            check(section && section.getBoundingClientRect().width < shortLeftWidth,
+                `short desktop ${group} block should remain half width`);
+        }
+
         frame.style.width = "390px";
         frame.style.height = "844px";
         check(panel.scrollHeight > panel.clientHeight, "phone layout should remain scrollable");
         check(panel.scrollWidth <= panel.clientWidth + 1, "phone layout overflows horizontally");
+        const phoneLeftWidth = doc.querySelector(".detail-column-left").getBoundingClientRect().width;
+        for (const group of ["input.control", "channel.solo", "channel.mute", "channel.pair", "input.pan"]) {
+            const section = doc.querySelector(`[data-group="${group}"]`);
+            check(section && section.getBoundingClientRect().width < phoneLeftWidth,
+                `phone ${group} block should remain half width`);
+        }
         check(buses.getBoundingClientRect().top >= sends.getBoundingClientRect().bottom,
             "phone bus assignments are not below sends");
         check(buses.querySelector("button").getBoundingClientRect().height >= 44 &&
