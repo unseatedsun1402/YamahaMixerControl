@@ -37,6 +37,7 @@ public class ChannelContextDiscoverer implements ContextDiscoverer {
       Set.of(
           "kInputChannelOn",
           "kInputEQ",
+          "kInputHPF",
           "kInputAttenuator",
           "kInputToMix",
           "kInputAUX",

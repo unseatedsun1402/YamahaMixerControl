@@ -59,4 +59,16 @@
 
 .knob-role-gain .knob-dial {
     border-color: var(--mix-color-knob-gain);
+
+    background:
+        radial-gradient(
+            circle at 34% 24%,
+            rgba(255,255,255,.6),
+            transparent 48%
+        ),
+        linear-gradient(
+            150deg,
+            color-mix(in srgb, var(--mix-color-knob-gain) 30%, #e9edf5),
+            color-mix(in srgb, var(--mix-color-knob-gain) 60%, #9aa3b6)
+        );
 }

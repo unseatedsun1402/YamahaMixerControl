@@ -1,13 +1,10 @@
-// channel-detail-renderer.js
-// Renders a single-channel UI model into a console-style detail surface,
-// reusing the existing widget factories and composite-widget enhancement.
-
 import { renderControl } from "./control-renderer.js";
 import { createLedMeter } from "./widgets/meter.js";
 import { createChannelOnWidget } from "./widgets/channel-on.js";
 import { createDynamicsWidget } from "./widgets/dynamics.js";
 import { createEQWidget } from "./widgets/eq.js";
 import { attachChannelDetailVisualizations } from "./widgets/channel-detail-visualizations.js";
+import { createPreampWidget } from "./widgets/preamp.js";
 
 /**
  * Maps internal uiGroup names to human-readable section titles.
@@ -29,7 +26,9 @@ const SECTION_TITLES = {
     "input.patch":          "Input Patch",
     "input.bus-routing":    "Bus Assignments",
     "input.gain":           "Input Gain",
-    "input.phase":          "Phase Invert"
+    "input.phantom":        "Input Phantom",
+    "input.phase":          "Phase Invert",
+    "input.preamp":         "Preamp",
 };
 
 /**
@@ -40,8 +39,6 @@ const SECTION_ORDER = [
     "input.control",
     "channel.solo",
     "input.patch",
-    "input.gain",
-    "input.phase",
     "channel.mute",
     "channel.mute-groups",
     "channel.pair",
@@ -61,14 +58,11 @@ const COLUMN_GROUPS = {
         "input.control",
         "channel.solo",
         "input.patch",
-        "input.gain",
-        "input.phase",
         "channel.mute",
         "channel.mute-groups",
         "channel.pair",
         "input.pan",
-        "bus.pan",
-
+        "bus.pan"
     ]),
     center: new Set([
         "channel.attenuation",
@@ -147,6 +141,20 @@ export function renderChannelDetail(model) {
     if (grouped["input.eq"] && grouped["channel.attenuation"]) {
         grouped["input.eq"].push(...grouped["channel.attenuation"]);
         delete grouped["channel.attenuation"];
+    }
+
+    if (grouped["input.patch"]) {
+        grouped["input.preamp"] = [
+            ...grouped["input.patch"],
+            ...(grouped["input.gain"] ?? []),
+            ...(grouped["input.phase"] ?? []),
+            ...(grouped["input.phantom"] ?? [])
+        ];
+
+        delete grouped["input.patch"];
+        delete grouped["input.gain"];
+        delete grouped["input.phase"];
+        delete grouped["input.phantom"];
     }
 
     const groupNames = Object.keys(grouped).sort((a, b) => {
@@ -247,6 +255,15 @@ function enhanceCompositeWidgets(panel) {
             section.querySelector('[data-role="DYNAMICS1_ON"]');
         const hasEQ =
             section.querySelector('[data-role^="INPUT_EQ"][data-role$="_GAIN"]');
+        const hasPatch =
+            section.querySelector('[data-role="INPUT_PATCH"]');
+        const hasGain =
+           section.querySelector('[data-role="INPUT_GAIN"]');
+        const hasPhantom =
+            section.querySelector('[data-role="INPUT_PHANTOM"]');
+        const hasPhase =
+            section.querySelector('[data-role="INPUT_PHASE"]');
+
 
         if (hasChannelOn) createChannelOnWidget(section);
         if (hasDynamics)  createDynamicsWidget(section);
@@ -260,6 +277,9 @@ function enhanceCompositeWidgets(panel) {
                 heading.replaceWith(header);
                 header.append(heading, attenuation);
             }
+        }
+        if (hasPatch || hasGain || hasPhase || hasPhantom) {
+            createPreampWidget(section);
         }
     });
 }

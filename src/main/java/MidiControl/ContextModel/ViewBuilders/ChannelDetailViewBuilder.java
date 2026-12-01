@@ -102,6 +102,8 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
         int channelIndex = registry.extractContextIndex(context.getId());
         if (channelIndex < 0) return result;
 
+        int inputChannels = registry.getGroup("kInputFader").getSubcontrol("kFader").getCount();
+
         String viewSuffix = suffix != null ? suffix : context.getId();
 
         List<ControlInstance> all = new ArrayList<>();
@@ -117,22 +119,6 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
         if (channelOn != null) {
             result.add(MidiControl.Controls.Widgets.ChannelOn.createChannelOn(
                     channelOn, VIEW_TYPE, viewSuffix, channelIndex));
-        }
-
-        // --- Head Amp ---
-        ControlInstance headampGain = registry.find(channelIndex, "kInputHA", "kHAGain");
-        if (headampGain != null) {
-            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
-                    headampGain, "HEADAMP", "input.gain", "HA Gain",
-                ControlType.KNOB, VIEW_TYPE, viewSuffix, "INPUT_GAIN", channelIndex));
-        }
-
-        // --- Phase Polarity ---
-        ControlInstance phaseInvert = registry.find(channelIndex, "kInputPhase", "kPhase");
-        if (phaseInvert != null) {
-            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
-                    phaseInvert, "PHASE", "input.phase", "Phase Invert",
-                ControlType.TOGGLE, VIEW_TYPE, viewSuffix, "INPUT_PHASE", channelIndex));
         }
 
         // --- Mute ---
@@ -189,6 +175,28 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
                     "Input source", ControlType.SELECT, viewSuffix, "INPUT_PATCH", null);
             patch.options = ChannelMapLoader.loadSources(registry.getDeskType());
             result.add(patch);
+        }
+
+        // --- Head Amp ---
+        ControlInstance headampGain = registry.find(channelIndex, "kInputHA", "kHAGain");
+        if (headampGain != null) {
+            if(inputPatch != null && inputPatch.getValue() < inputChannels)
+            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
+                    headampGain, "HEADAMP", "input.gain", "HA Gain",
+                ControlType.KNOB, VIEW_TYPE, viewSuffix, "INPUT_GAIN", channelIndex));
+
+            ControlInstance headampPhantom = registry.find(channelIndex, "kInputHA", "kHAPhantom");
+            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
+                    headampPhantom, "PHANTOM", "input.phantom", "+48V",
+                ControlType.TOGGLE, VIEW_TYPE, viewSuffix, "INPUT_PHANTOM", channelIndex));
+        }
+
+        // --- Phase Polarity ---
+        ControlInstance phaseInvert = registry.find(channelIndex, "kInputPhase", "kPhase");
+        if (phaseInvert != null) {
+            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
+                    phaseInvert, "PHASE", "input.phase", "Phase Invert",
+                ControlType.TOGGLE, VIEW_TYPE, viewSuffix, "INPUT_PHASE", channelIndex));
         }
 
         addMuteGroups(result, all, "kInputMute", "kInputGroup", viewSuffix);
@@ -452,6 +460,44 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
                             VIEW_TYPE, viewSuffix));
                 }
             }
+        }
+
+        ControlInstance hpf = registry.find(
+                        channelIndex,
+                        "kInputEQ",
+                        "kEQHPFOn");
+
+        if(hpf == null) {
+            hpf = registry.find(
+                channelIndex,
+                "kInputHPF",
+                "kEQHPFOn");
+            
+            ControlInstance hpfFreq = registry.find(
+                channelIndex,
+                "kInputHPF",
+                "kEQHPFFreq");
+                
+            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
+                hpfFreq, "HIGHPASS_FREQ","input.hpfreq","HPFFREQ",
+                ControlType.KNOB,VIEW_TYPE, viewSuffix, "INPUT_HPFFREQ", channelIndex));
+        }
+
+        if (hpf != null) {
+            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
+                hpf, "HIGHPASS_ON", "input.hpf", "HPFON",
+            ControlType.TOGGLE, VIEW_TYPE, viewSuffix, "INPUT_HPFON", channelIndex));
+        }
+
+        ControlInstance lpf = registry.find(
+                channelIndex,
+                "kInputEQ",
+                "kEQLPFOn");
+
+        if (lpf != null) {
+            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
+                lpf, "LOWPASS", "input.lpf", "LPF",
+            ControlType.TOGGLE, VIEW_TYPE, viewSuffix, "INPUT_LPF", channelIndex));
         }
     }
 

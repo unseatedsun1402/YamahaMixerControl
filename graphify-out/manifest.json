@@ -1,0 +1,2433 @@
+{
+  ".github/workflows/ci.yml": {
+    "mtime": 1794759003.3445568,
+    "seen": 1796115024.1615198,
+    "ast_hash": "11f58a21075e1592d51eb8c2b93879da",
+    "semantic_hash": "11f58a21075e1592d51eb8c2b93879da"
+  },
+  ".github/workflows/pr.yml": {
+    "mtime": 1795904995.3076124,
+    "seen": 1796115024.16175,
+    "ast_hash": "fe3ae0657bbe552ffb57941b6303311c",
+    "semantic_hash": "fe3ae0657bbe552ffb57941b6303311c"
+  },
+  ".github/workflows/tag-main.yml": {
+    "mtime": 1795904995.3081126,
+    "seen": 1796115024.1619146,
+    "ast_hash": "1cdaf818822bdfe6e7bbbfbbd3352989",
+    "semantic_hash": "1cdaf818822bdfe6e7bbbfbbd3352989"
+  },
+  ".github/workflows/tag-rc.yml": {
+    "mtime": 1795904995.3086126,
+    "seen": 1796115024.1620774,
+    "ast_hash": "f3c344790aac3ce3f426026949cc0ba0",
+    "semantic_hash": "f3c344790aac3ce3f426026949cc0ba0"
+  },
+  ".vscode/settings.json": {
+    "mtime": 1794074032.9214113,
+    "seen": 1796115024.162238,
+    "ast_hash": "5ead614afc79a0c311f54a6e8a2b691e",
+    "semantic_hash": "5ead614afc79a0c311f54a6e8a2b691e",
+    "ast_empty": true
+  },
+  "build.gradle": {
+    "mtime": 1795903537.9299228,
+    "seen": 1796115024.1622405,
+    "ast_hash": "09802e63e9d0ee966d451cf1293eb6bc",
+    "semantic_hash": "09802e63e9d0ee966d451cf1293eb6bc"
+  },
+  "gradlew": {
+    "mtime": 1794759003.348058,
+    "seen": 1796115024.162414,
+    "ast_hash": "b60a94c7e112b22b5f03b88ba3566178",
+    "semantic_hash": "b60a94c7e112b22b5f03b88ba3566178"
+  },
+  "nrpn_mappings.json": {
+    "mtime": 1794610523.604052,
+    "seen": 1796115024.1625764,
+    "ast_hash": "5fc5a272573e1ca809322fa3b8f3c296",
+    "semantic_hash": "5fc5a272573e1ca809322fa3b8f3c296",
+    "ast_empty": true
+  },
+  "scripts/fail-fast-fix.ps1": {
+    "mtime": 1794759003.3485544,
+    "seen": 1796115024.1625786,
+    "ast_hash": "f81e14888f79b4791708b5d3da2cf361",
+    "semantic_hash": "f81e14888f79b4791708b5d3da2cf361"
+  },
+  "scripts/fail-fast-fix.sh": {
+    "mtime": 1794759003.3490553,
+    "seen": 1796115024.162741,
+    "ast_hash": "50e520d74b9f6b3f3de49888f2b281df",
+    "semantic_hash": "50e520d74b9f6b3f3de49888f2b281df"
+  },
+  "scripts/fail-fast.ps1": {
+    "mtime": 1795901151.7970204,
+    "seen": 1796115024.162905,
+    "ast_hash": "ddf3b044f4f7f8ea5d3ba61ec383f1a2",
+    "semantic_hash": "ddf3b044f4f7f8ea5d3ba61ec383f1a2"
+  },
+  "scripts/fail-fast.sh": {
+    "mtime": 1794759003.3500545,
+    "seen": 1796115024.1630664,
+    "ast_hash": "e0bdfcbaff50d11ab4aef0e14a00a4e3",
+    "semantic_hash": "e0bdfcbaff50d11ab4aef0e14a00a4e3"
+  },
+  "src/main/cpp/MidiControl/MeterUtils/build-x64_x86-windows.sh": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1632228,
+    "ast_hash": "681af1a3bfd999c532ef0a5561b367e3",
+    "semantic_hash": "681af1a3bfd999c532ef0a5561b367e3"
+  },
+  "src/main/cpp/MidiControl/MeterUtils/meter_tools.cpp": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.163395,
+    "ast_hash": "04ed61fcb61b2210c254c0df1901dcd9",
+    "semantic_hash": "04ed61fcb61b2210c254c0df1901dcd9"
+  },
+  "src/main/cpp/MidiControl/SysexUtils/build-amd64-linux.sh": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1635644,
+    "ast_hash": "72b071e6e70ad93de6dcf6f528afd64b",
+    "semantic_hash": "72b071e6e70ad93de6dcf6f528afd64b"
+  },
+  "src/main/cpp/MidiControl/SysexUtils/build-x64_x86-windows.sh": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1637294,
+    "ast_hash": "5d79053bde8cbeadbf5a0bb4b38aa0a2",
+    "semantic_hash": "5d79053bde8cbeadbf5a0bb4b38aa0a2"
+  },
+  "src/main/cpp/MidiControl/SysexUtils/resolve.cpp": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.163894,
+    "ast_hash": "311205451e4f4cb25b1967c59be616c6",
+    "semantic_hash": "311205451e4f4cb25b1967c59be616c6"
+  },
+  "src/main/java/MidiControl/Access/Authenticate.java": {
+    "mtime": 1794161089.098073,
+    "seen": 1796115024.1640623,
+    "ast_hash": "077262a39a23240fe48652c4d71c0e76",
+    "semantic_hash": "077262a39a23240fe48652c4d71c0e76"
+  },
+  "src/main/java/MidiControl/Access/CredentialStore.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1642277,
+    "ast_hash": "8f2fa7e1925f5c9693a548d445a998df",
+    "semantic_hash": "8f2fa7e1925f5c9693a548d445a998df"
+  },
+  "src/main/java/MidiControl/Access/PasswordManager.java": {
+    "mtime": 1794161089.098073,
+    "seen": 1796115024.1643977,
+    "ast_hash": "2250692e4eac332a373e238cb1924b54",
+    "semantic_hash": "2250692e4eac332a373e238cb1924b54"
+  },
+  "src/main/java/MidiControl/ContextModel/BankCatalog.java": {
+    "mtime": 1794959012.08079,
+    "seen": 1796115024.1645586,
+    "ast_hash": "07da2e53155bc32b290cc3b0199f13fc",
+    "semantic_hash": "07da2e53155bc32b290cc3b0199f13fc"
+  },
+  "src/main/java/MidiControl/ContextModel/BankContext.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1647284,
+    "ast_hash": "ca53de903b7d4c83b2fae862a5c1c50b",
+    "semantic_hash": "ca53de903b7d4c83b2fae862a5c1c50b"
+  },
+  "src/main/java/MidiControl/ContextModel/BankFilter.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1648948,
+    "ast_hash": "efb136d630167c4d1bde03f5b39aa232",
+    "semantic_hash": "efb136d630167c4d1bde03f5b39aa232"
+  },
+  "src/main/java/MidiControl/ContextModel/BusContextDiscoverer.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1650639,
+    "ast_hash": "71ca6ef03bef22dd2fc8361c3caf2d1e",
+    "semantic_hash": "71ca6ef03bef22dd2fc8361c3caf2d1e"
+  },
+  "src/main/java/MidiControl/ContextModel/ChannelContextDiscoverer.java": {
+    "mtime": 1796065093.5266502,
+    "seen": 1796115024.1652298,
+    "ast_hash": "c8a30b1e6347adb85c20a33b64a70eba",
+    "semantic_hash": "c8a30b1e6347adb85c20a33b64a70eba"
+  },
+  "src/main/java/MidiControl/ContextModel/ChannelDestination.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.165394,
+    "ast_hash": "6003384a15dc4706701379b685d3d130",
+    "semantic_hash": "6003384a15dc4706701379b685d3d130"
+  },
+  "src/main/java/MidiControl/ContextModel/ChannelMapLoader.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1655612,
+    "ast_hash": "d399c774e8b7bab47e3bc4d8d8fc717a",
+    "semantic_hash": "d399c774e8b7bab47e3bc4d8d8fc717a"
+  },
+  "src/main/java/MidiControl/ContextModel/ChannelPatchDefault.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1657238,
+    "ast_hash": "7a8c7b59b1db9854502aa540a375c227",
+    "semantic_hash": "7a8c7b59b1db9854502aa540a375c227"
+  },
+  "src/main/java/MidiControl/ContextModel/ChannelSource.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1658888,
+    "ast_hash": "8e718a5fced52fce5edfc036c1c9caa6",
+    "semantic_hash": "8e718a5fced52fce5edfc036c1c9caa6"
+  },
+  "src/main/java/MidiControl/ContextModel/Context.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1660988,
+    "ast_hash": "44862e78988926405dc44ef79a2bc860",
+    "semantic_hash": "44862e78988926405dc44ef79a2bc860"
+  },
+  "src/main/java/MidiControl/ContextModel/ContextDiscoverer.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1662643,
+    "ast_hash": "4918987206e75d9d3665695027dc7911",
+    "semantic_hash": "4918987206e75d9d3665695027dc7911"
+  },
+  "src/main/java/MidiControl/ContextModel/ContextDiscoveryEngine.java": {
+    "mtime": 1795457972.5151157,
+    "seen": 1796115024.1664345,
+    "ast_hash": "76b2e78a94580a5bfd3227a78b09b42d",
+    "semantic_hash": "76b2e78a94580a5bfd3227a78b09b42d"
+  },
+  "src/main/java/MidiControl/ContextModel/ContextFactory.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.166601,
+    "ast_hash": "0690c608c0cc9a82ab15e310d49f1b41",
+    "semantic_hash": "0690c608c0cc9a82ab15e310d49f1b41"
+  },
+  "src/main/java/MidiControl/ContextModel/ContextFilter.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1667647,
+    "ast_hash": "aa179029af285b5e7ba2ab280b88b883",
+    "semantic_hash": "aa179029af285b5e7ba2ab280b88b883"
+  },
+  "src/main/java/MidiControl/ContextModel/ContextResolver.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1669338,
+    "ast_hash": "0a8953d44015dbcd49f070095809598f",
+    "semantic_hash": "0a8953d44015dbcd49f070095809598f"
+  },
+  "src/main/java/MidiControl/ContextModel/ContextType.java": {
+    "mtime": 1794959012.08279,
+    "seen": 1796115024.1670978,
+    "ast_hash": "0c9fb54ecf749c2d9ba9f9127179f3af",
+    "semantic_hash": "0c9fb54ecf749c2d9ba9f9127179f3af"
+  },
+  "src/main/java/MidiControl/ContextModel/ControlSchema.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1672628,
+    "ast_hash": "9bc087d05e6bc19893e1064c88ec88a3",
+    "semantic_hash": "9bc087d05e6bc19893e1064c88ec88a3"
+  },
+  "src/main/java/MidiControl/ContextModel/ControlType.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1674259,
+    "ast_hash": "16b134291cca20a4c533ecafefb69b4a",
+    "semantic_hash": "16b134291cca20a4c533ecafefb69b4a"
+  },
+  "src/main/java/MidiControl/ContextModel/DcaContextDiscoverer.java": {
+    "mtime": 1795457972.5156155,
+    "seen": 1796115024.1675878,
+    "ast_hash": "3f2aeb263fd106ed43f71036bcf7e52a",
+    "semantic_hash": "3f2aeb263fd106ed43f71036bcf7e52a"
+  },
+  "src/main/java/MidiControl/ContextModel/MatrixContextDiscoverer.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1677525,
+    "ast_hash": "b9d141112d04f633832e91253a3718da",
+    "semantic_hash": "b9d141112d04f633832e91253a3718da"
+  },
+  "src/main/java/MidiControl/ContextModel/MonitorContextDiscoverer.java": {
+    "mtime": 1794959012.08279,
+    "seen": 1796115024.1679208,
+    "ast_hash": "dbab25a4d482a8a2ee027e48c72e7bc8",
+    "semantic_hash": "dbab25a4d482a8a2ee027e48c72e7bc8"
+  },
+  "src/main/java/MidiControl/ContextModel/MuteContextDiscoverer.java": {
+    "mtime": 1794959012.08279,
+    "seen": 1796115024.1680868,
+    "ast_hash": "03b818fa3c74ea0fdc90b4d8744580ff",
+    "semantic_hash": "03b818fa3c74ea0fdc90b4d8744580ff"
+  },
+  "src/main/java/MidiControl/ContextModel/NameContextDiscoverer.java": {
+    "mtime": 1795898718.441777,
+    "seen": 1796115024.168252,
+    "ast_hash": "bbfda2a35719b361e3c7107bdbf386bf",
+    "semantic_hash": "bbfda2a35719b361e3c7107bdbf386bf"
+  },
+  "src/main/java/MidiControl/ContextModel/OutputContextDiscoverer.java": {
+    "mtime": 1794759003.3505547,
+    "seen": 1796115024.1684399,
+    "ast_hash": "5593339e45fda48fe70a49a2fbeecbbf",
+    "semantic_hash": "5593339e45fda48fe70a49a2fbeecbbf"
+  },
+  "src/main/java/MidiControl/ContextModel/OutputSourceMapLoader.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1686032,
+    "ast_hash": "c7cfe5953c237ca0fc21bba96e27cc42",
+    "semantic_hash": "c7cfe5953c237ca0fc21bba96e27cc42"
+  },
+  "src/main/java/MidiControl/ContextModel/PatchViewBuilder.java": {
+    "mtime": 1794759003.3515582,
+    "seen": 1796115024.1687658,
+    "ast_hash": "7baa676d595af8246a3d7192deb33790",
+    "semantic_hash": "7baa676d595af8246a3d7192deb33790"
+  },
+  "src/main/java/MidiControl/ContextModel/ViewBuilder.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1689365,
+    "ast_hash": "7f089c04b4a24463a891d079d5350efb",
+    "semantic_hash": "7f089c04b4a24463a891d079d5350efb"
+  },
+  "src/main/java/MidiControl/ContextModel/ViewBuilders/ChannelDetailViewBuilder.java": {
+    "mtime": 1796065836.217676,
+    "seen": 1796115024.169101,
+    "ast_hash": "5569a3bdb37c431c17da196650a3981d",
+    "semantic_hash": "5569a3bdb37c431c17da196650a3981d"
+  },
+  "src/main/java/MidiControl/ContextModel/ViewBuilders/InputChannelSendsOnFaderViewBuilder.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.169268,
+    "ast_hash": "4317545f2738ea7d9f388b2821fa7c6c",
+    "semantic_hash": "4317545f2738ea7d9f388b2821fa7c6c"
+  },
+  "src/main/java/MidiControl/ContextModel/ViewBuilders/InputChannelStripViewBuilder.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1694417,
+    "ast_hash": "d63dfe62b4dc1d32d1121df917b45bc1",
+    "semantic_hash": "d63dfe62b4dc1d32d1121df917b45bc1"
+  },
+  "src/main/java/MidiControl/ContextModel/ViewBuilders/MixAuxBusViewBuilder.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.169608,
+    "ast_hash": "804d02ed216c694b8795a8c229fc337d",
+    "semantic_hash": "804d02ed216c694b8795a8c229fc337d"
+  },
+  "src/main/java/MidiControl/ContextModel/ViewBuilders/SystemControlsViewBuilder.java": {
+    "mtime": 1795457972.5166173,
+    "seen": 1796115024.1697729,
+    "ast_hash": "57f9cac391bd71ce3bc4467955180756",
+    "semantic_hash": "57f9cac391bd71ce3bc4467955180756"
+  },
+  "src/main/java/MidiControl/ContextModel/ViewControl.java": {
+    "mtime": 1794765334.3995721,
+    "seen": 1796115024.1699367,
+    "ast_hash": "ca594f90860cbd0ba44e1ee49bef4b39",
+    "semantic_hash": "ca594f90860cbd0ba44e1ee49bef4b39"
+  },
+  "src/main/java/MidiControl/ContextModel/ViewRegistry.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1700978,
+    "ast_hash": "dc6c6a71999666682d3a03ada0e61e5b",
+    "semantic_hash": "dc6c6a71999666682d3a03ada0e61e5b"
+  },
+  "src/main/java/MidiControl/ControlServer/CanonicalInputEvent.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1702611,
+    "ast_hash": "65c7a6e2e52da1b788f2656332d618f4",
+    "semantic_hash": "65c7a6e2e52da1b788f2656332d618f4"
+  },
+  "src/main/java/MidiControl/ControlServer/GuiInputHandler.java": {
+    "mtime": 1794074032.9327214,
+    "seen": 1796115024.1704402,
+    "ast_hash": "bf34c42b6e28aeb0d4ca45f928ba96ba",
+    "semantic_hash": "bf34c42b6e28aeb0d4ca45f928ba96ba"
+  },
+  "src/main/java/MidiControl/ControlServer/HardwareInputHandler.java": {
+    "mtime": 1794759003.3515582,
+    "seen": 1796115024.1706176,
+    "ast_hash": "14b78c82e9c292b3df628d3198dfa143",
+    "semantic_hash": "14b78c82e9c292b3df628d3198dfa143"
+  },
+  "src/main/java/MidiControl/Controls/CanonicalRegistry.java": {
+    "mtime": 1794525547.622832,
+    "seen": 1796115024.170779,
+    "ast_hash": "d26cd44820b54680a65aeea5df839f13",
+    "semantic_hash": "d26cd44820b54680a65aeea5df839f13"
+  },
+  "src/main/java/MidiControl/Controls/ControlFactory.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1709526,
+    "ast_hash": "4b695cf3ecafa5715e316daff85805e5",
+    "semantic_hash": "4b695cf3ecafa5715e316daff85805e5"
+  },
+  "src/main/java/MidiControl/Controls/ControlGroup.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1711402,
+    "ast_hash": "b8b2781e9e65cf620e5853fbc1e3ad40",
+    "semantic_hash": "b8b2781e9e65cf620e5853fbc1e3ad40"
+  },
+  "src/main/java/MidiControl/Controls/ControlInstance.java": {
+    "mtime": 1794958603.7944725,
+    "seen": 1796115024.171361,
+    "ast_hash": "3a6a34efdfa8d16d67cf57043997c526",
+    "semantic_hash": "3a6a34efdfa8d16d67cf57043997c526"
+  },
+  "src/main/java/MidiControl/Controls/ControlListener.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1715622,
+    "ast_hash": "65018a316e0713ad7b5f0a3ac8a158a7",
+    "semantic_hash": "65018a316e0713ad7b5f0a3ac8a158a7"
+  },
+  "src/main/java/MidiControl/Controls/DeskProvider.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1717255,
+    "ast_hash": "0fe514b06a7a14daf9d4dd3b10cca339",
+    "semantic_hash": "0fe514b06a7a14daf9d4dd3b10cca339"
+  },
+  "src/main/java/MidiControl/Controls/SourceAllInstances.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1718872,
+    "ast_hash": "c73ced0ce52b3bb5adee3b505ed85b01",
+    "semantic_hash": "c73ced0ce52b3bb5adee3b505ed85b01"
+  },
+  "src/main/java/MidiControl/Controls/SubControl.java": {
+    "mtime": 1796063595.7655737,
+    "seen": 1796115024.1720884,
+    "ast_hash": "e068a668dff61400f2f6703d25d5472d",
+    "semantic_hash": "e068a668dff61400f2f6703d25d5472d"
+  },
+  "src/main/java/MidiControl/Controls/Widgets/ChannelOn.java": {
+    "mtime": 1795457972.5171154,
+    "seen": 1796115024.1722586,
+    "ast_hash": "3372295c27be04259e34aaab5dc1be6a",
+    "semantic_hash": "3372295c27be04259e34aaab5dc1be6a"
+  },
+  "src/main/java/MidiControl/Controls/Widgets/EQ.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1724353,
+    "ast_hash": "97eee8b6dfb1bdd1534a2324ba581c1f",
+    "semantic_hash": "97eee8b6dfb1bdd1534a2324ba581c1f"
+  },
+  "src/main/java/MidiControl/Controls/Widgets/Fader.java": {
+    "mtime": 1795457972.5176148,
+    "seen": 1796115024.1726441,
+    "ast_hash": "60a6876006d87e090ce22ad45e063cd3",
+    "semantic_hash": "60a6876006d87e090ce22ad45e063cd3"
+  },
+  "src/main/java/MidiControl/Controls/Widgets/Generic.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1728714,
+    "ast_hash": "e5986b12cfcdba72c091d8e6f8e4afa1",
+    "semantic_hash": "e5986b12cfcdba72c091d8e6f8e4afa1"
+  },
+  "src/main/java/MidiControl/Controls/Widgets/Pan.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.173062,
+    "ast_hash": "caa8fdd19f7194577df7fda920f0a9e8",
+    "semantic_hash": "caa8fdd19f7194577df7fda920f0a9e8"
+  },
+  "src/main/java/MidiControl/Controls/Widgets/SendMix.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1732545,
+    "ast_hash": "fc7470c4a908857b5207137dcee424fd",
+    "semantic_hash": "fc7470c4a908857b5207137dcee424fd"
+  },
+  "src/main/java/MidiControl/DeskDiscovery/DeskDiscovery.java": {
+    "mtime": 1794525547.6238294,
+    "seen": 1796115024.1734257,
+    "ast_hash": "f142c183c91fa6f7241ee36443ede1ec",
+    "semantic_hash": "f142c183c91fa6f7241ee36443ede1ec"
+  },
+  "src/main/java/MidiControl/DeskDiscovery/DeskDiscoveryResult.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1736276,
+    "ast_hash": "ca340f94eb3b23e6095f5a13792c3889",
+    "semantic_hash": "ca340f94eb3b23e6095f5a13792c3889"
+  },
+  "src/main/java/MidiControl/LivenessMonitor/DeviceLivenessMonitor.java": {
+    "mtime": 1795904995.3101134,
+    "seen": 1796115024.173825,
+    "ast_hash": "d0e108f18cf7150a42a566335be8e04e",
+    "semantic_hash": "d0e108f18cf7150a42a566335be8e04e"
+  },
+  "src/main/java/MidiControl/MidiControlApplication.java": {
+    "mtime": 1794161089.098073,
+    "seen": 1796115024.1739948,
+    "ast_hash": "661a4711bc53a5f8d7cbe848a9ca0a05",
+    "semantic_hash": "661a4711bc53a5f8d7cbe848a9ca0a05"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/CoalesceEngine.java": {
+    "mtime": 1794525547.6243298,
+    "seen": 1796115024.1741645,
+    "ast_hash": "8b16392925ce2584e340aa49cd407460",
+    "semantic_hash": "8b16392925ce2584e340aa49cd407460"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/ConfigChangeListener.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.174336,
+    "ast_hash": "e4a9d55808e58860e67148d0911e025a",
+    "semantic_hash": "e4a9d55808e58860e67148d0911e025a"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/Configs/ConfigDirectoryResolver.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.174515,
+    "ast_hash": "1a229817cdfdbcf5faf1780f8b474996",
+    "semantic_hash": "1a229817cdfdbcf5faf1780f8b474996"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/InputWrapper.java": {
+    "mtime": 1794759003.3525567,
+    "seen": 1796115024.1746874,
+    "ast_hash": "0b069e3da47ee2c45b6a4e6c393ba87c",
+    "semantic_hash": "0b069e3da47ee2c45b6a4e6c393ba87c"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/MidiDeviceDTO.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1748524,
+    "ast_hash": "c23886d3254fb6e7aa65bc03bc19527b",
+    "semantic_hash": "c23886d3254fb6e7aa65bc03bc19527b"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/MidiDeviceUtils.java": {
+    "mtime": 1794759003.3530543,
+    "seen": 1796115024.1750166,
+    "ast_hash": "6d3a5e8fb87b91f4df7bca532bcabf0d",
+    "semantic_hash": "6d3a5e8fb87b91f4df7bca532bcabf0d"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/MidiIOManager.java": {
+    "mtime": 1794759003.3535533,
+    "seen": 1796115024.175181,
+    "ast_hash": "5d0e3ef9995662669e35fe046eda8d77",
+    "semantic_hash": "5d0e3ef9995662669e35fe046eda8d77"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/MidiIngressListener.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1753435,
+    "ast_hash": "a753074e58079bc9284bd9a57054aab1",
+    "semantic_hash": "a753074e58079bc9284bd9a57054aab1"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/MidiInput.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.175511,
+    "ast_hash": "97ac7277f7cabe7c9d104e3bcc92d2f1",
+    "semantic_hash": "97ac7277f7cabe7c9d104e3bcc92d2f1"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/MidiInputReceiver.java": {
+    "mtime": 1794759003.354053,
+    "seen": 1796115024.175679,
+    "ast_hash": "d6bb0c8cff55b8ed8c2570eabf5cf89b",
+    "semantic_hash": "d6bb0c8cff55b8ed8c2570eabf5cf89b"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/MidiOutput.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.175845,
+    "ast_hash": "b4aaf1da2191b59f6267bf75f4745d02",
+    "semantic_hash": "b4aaf1da2191b59f6267bf75f4745d02"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/MidiSendEngine.java": {
+    "mtime": 1794525547.6268303,
+    "seen": 1796115024.176009,
+    "ast_hash": "fbf124ad96a8c8cd964c7d48750c21e1",
+    "semantic_hash": "fbf124ad96a8c8cd964c7d48750c21e1"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/MidiTelemetry.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1761737,
+    "ast_hash": "321535d5b309078dc7750f39cea84ffc",
+    "semantic_hash": "321535d5b309078dc7750f39cea84ffc"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/ReceiverWrapper.java": {
+    "mtime": 1794525547.6273296,
+    "seen": 1796115024.176336,
+    "ast_hash": "081a5108e42b3080e0bce20c534841ec",
+    "semantic_hash": "081a5108e42b3080e0bce20c534841ec"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/ServerSettings.java": {
+    "mtime": 1794759003.3545535,
+    "seen": 1796115024.1765287,
+    "ast_hash": "e270a85ed043d15c4b28f6d726141e03",
+    "semantic_hash": "e270a85ed043d15c4b28f6d726141e03"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/Settings.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1766975,
+    "ast_hash": "89fda2e5a71891d8710f4441dee47fb7",
+    "semantic_hash": "89fda2e5a71891d8710f4441dee47fb7"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/Simulator/M7CLSimulatorMidiDevice.java": {
+    "mtime": 1794525547.6278305,
+    "seen": 1796115024.1768603,
+    "ast_hash": "989a0569131f97293f175716fd6e43f8",
+    "semantic_hash": "989a0569131f97293f175716fd6e43f8"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/Simulator/MeterStream.java": {
+    "mtime": 1794759003.3550532,
+    "seen": 1796115024.1770263,
+    "ast_hash": "e7c99c930ecd417ca4e34c6edf1d7a0d",
+    "semantic_hash": "e7c99c930ecd417ca4e34c6edf1d7a0d"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/Simulator/O1V96iSimulatorMidiDevice.java": {
+    "mtime": 1794759003.355553,
+    "seen": 1796115024.177189,
+    "ast_hash": "62e9e8c2a6612cd6f35d83efdf955886",
+    "semantic_hash": "62e9e8c2a6612cd6f35d83efdf955886"
+  },
+  "src/main/java/MidiControl/MidiDeviceManager/TransportMode.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1773515,
+    "ast_hash": "60681d17c45edb6b032727e5c816144f",
+    "semantic_hash": "60681d17c45edb6b032727e5c816144f"
+  },
+  "src/main/java/MidiControl/NrpnUtils/MappingFiles.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1775153,
+    "ast_hash": "467cc0187dfde33f623e14397d2b5e7d",
+    "semantic_hash": "467cc0187dfde33f623e14397d2b5e7d"
+  },
+  "src/main/java/MidiControl/NrpnUtils/NRPNDispatchTarget.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1776874,
+    "ast_hash": "b5be32ccb32e19c3c0f145754cc67b70",
+    "semantic_hash": "b5be32ccb32e19c3c0f145754cc67b70"
+  },
+  "src/main/java/MidiControl/NrpnUtils/NrpnMapping.java": {
+    "mtime": 1794869790.4265428,
+    "seen": 1796115024.177851,
+    "ast_hash": "0cf2194162585473a6d4893cd9282a71",
+    "semantic_hash": "0cf2194162585473a6d4893cd9282a71"
+  },
+  "src/main/java/MidiControl/NrpnUtils/NrpnMappingLoader.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1780252,
+    "ast_hash": "0e59ef100e4a471dc551356696e473bc",
+    "semantic_hash": "0e59ef100e4a471dc551356696e473bc"
+  },
+  "src/main/java/MidiControl/NrpnUtils/NrpnMessage.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1781864,
+    "ast_hash": "88ec210c172345a84d360f8015e75d6b",
+    "semantic_hash": "88ec210c172345a84d360f8015e75d6b"
+  },
+  "src/main/java/MidiControl/NrpnUtils/NrpnParser.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1783535,
+    "ast_hash": "d3ed07b9016aea8da60009bc61aed401",
+    "semantic_hash": "d3ed07b9016aea8da60009bc61aed401"
+  },
+  "src/main/java/MidiControl/NrpnUtils/NrpnRegistry.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1785185,
+    "ast_hash": "7bf6c88fa225996c1844d152e4f51d3e",
+    "semantic_hash": "7bf6c88fa225996c1844d152e4f51d3e"
+  },
+  "src/main/java/MidiControl/Routing/HardwareOutputRouter.java": {
+    "mtime": 1794958603.7944725,
+    "seen": 1796115024.1786852,
+    "ast_hash": "081962c237a3e4ef0bd8173851929a6d",
+    "semantic_hash": "081962c237a3e4ef0bd8173851929a6d"
+  },
+  "src/main/java/MidiControl/Routing/OutputRequestSender.java": {
+    "mtime": 1794236343.6287787,
+    "seen": 1796115024.1788485,
+    "ast_hash": "e5e0cd12b99b967c1e5b8c3060e27c55",
+    "semantic_hash": "e5e0cd12b99b967c1e5b8c3060e27c55"
+  },
+  "src/main/java/MidiControl/Routing/WebSocketEndpoint.java": {
+    "mtime": 1794525547.6288297,
+    "seen": 1796115024.1790092,
+    "ast_hash": "09c65bf7a850e3eaa07d77e7037e1f70",
+    "semantic_hash": "09c65bf7a850e3eaa07d77e7037e1f70"
+  },
+  "src/main/java/MidiControl/Routing/WebSocketPeerAddressFilter.java": {
+    "mtime": 1794161089.098073,
+    "seen": 1796115024.1791704,
+    "ast_hash": "408e8460560cbd12335ee20148b91fba",
+    "semantic_hash": "408e8460560cbd12335ee20148b91fba"
+  },
+  "src/main/java/MidiControl/Routing/WebSocketPeerAddressRegistry.java": {
+    "mtime": 1794161089.098073,
+    "seen": 1796115024.1793332,
+    "ast_hash": "7230ad4d20982a6e039a4c4d023967ba",
+    "semantic_hash": "7230ad4d20982a6e039a4c4d023967ba"
+  },
+  "src/main/java/MidiControl/Server/ColoredMessageConverter.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.179496,
+    "ast_hash": "b4c5db7bdb18ada66762c023cf60a33f",
+    "semantic_hash": "b4c5db7bdb18ada66762c023cf60a33f"
+  },
+  "src/main/java/MidiControl/Server/DebugController.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1796641,
+    "ast_hash": "516eaabe573179ca48c5d02884bb98d8",
+    "semantic_hash": "516eaabe573179ca48c5d02884bb98d8"
+  },
+  "src/main/java/MidiControl/Server/EventStream/EventObject.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1798518,
+    "ast_hash": "e10466d82957022b14fc254621653722",
+    "semantic_hash": "e10466d82957022b14fc254621653722"
+  },
+  "src/main/java/MidiControl/Server/EventStream/ServerEvents.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1800163,
+    "ast_hash": "df9169281a14da2755019acf64ad2b0c",
+    "semantic_hash": "df9169281a14da2755019acf64ad2b0c"
+  },
+  "src/main/java/MidiControl/Server/EventStream/ServerResponses.java": {
+    "mtime": 1794186998.7275896,
+    "seen": 1796115024.1801789,
+    "ast_hash": "b5c2fcd397f11ae6011cbd636eb71262",
+    "semantic_hash": "b5c2fcd397f11ae6011cbd636eb71262"
+  },
+  "src/main/java/MidiControl/Server/MidiProcessingLoop.java": {
+    "mtime": 1794958603.7954721,
+    "seen": 1796115024.1803405,
+    "ast_hash": "d1085795a606c7d59583193b539799e6",
+    "semantic_hash": "d1085795a606c7d59583193b539799e6"
+  },
+  "src/main/java/MidiControl/Server/MidiServer.java": {
+    "mtime": 1794959012.0847898,
+    "seen": 1796115024.18051,
+    "ast_hash": "43432d281bf00af0ea01cf2fd922e90b",
+    "semantic_hash": "43432d281bf00af0ea01cf2fd922e90b"
+  },
+  "src/main/java/MidiControl/Server/MidiServerListener.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1807077,
+    "ast_hash": "5e4b9e7f7a5e32b79bd8d325c16b1fd1",
+    "semantic_hash": "5e4b9e7f7a5e32b79bd8d325c16b1fd1"
+  },
+  "src/main/java/MidiControl/Server/Protocol/NotifyClients.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1808746,
+    "ast_hash": "1d48f7f6c9009eeb8d7511576ae6f721",
+    "semantic_hash": "1d48f7f6c9009eeb8d7511576ae6f721"
+  },
+  "src/main/java/MidiControl/Server/Protocol/ServerEvent.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1810396,
+    "ast_hash": "ad738b429667cc69ab6bcfcd6c735012",
+    "semantic_hash": "ad738b429667cc69ab6bcfcd6c735012"
+  },
+  "src/main/java/MidiControl/Server/Protocol/ServerEventLevel.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1812034,
+    "ast_hash": "1dab05cd23294e17deb4d2cf56f1b304",
+    "semantic_hash": "1dab05cd23294e17deb4d2cf56f1b304"
+  },
+  "src/main/java/MidiControl/Server/Protocol/ServerEventPublisher.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1813667,
+    "ast_hash": "2c9a860d79e3c8ac9314135767fc1184",
+    "semantic_hash": "2c9a860d79e3c8ac9314135767fc1184"
+  },
+  "src/main/java/MidiControl/Server/Protocol/ServerEventSerializer.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1815383,
+    "ast_hash": "dff4851c781d8659077c0cf1b6922458",
+    "semantic_hash": "dff4851c781d8659077c0cf1b6922458"
+  },
+  "src/main/java/MidiControl/Server/Protocol/ServerRequest.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.18171,
+    "ast_hash": "b04a45b940e3e74095b18cf60b1c4012",
+    "semantic_hash": "b04a45b940e3e74095b18cf60b1c4012"
+  },
+  "src/main/java/MidiControl/Server/Protocol/ServerRequestHandler.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.181879,
+    "ast_hash": "7f6d83fdc38eeede189f711bedb41f0f",
+    "semantic_hash": "7f6d83fdc38eeede189f711bedb41f0f"
+  },
+  "src/main/java/MidiControl/Server/Protocol/ServerRequestParser.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.182045,
+    "ast_hash": "b6436cd3cf2e6d6fd10f6e7f3b893079",
+    "semantic_hash": "b6436cd3cf2e6d6fd10f6e7f3b893079"
+  },
+  "src/main/java/MidiControl/Server/Rehydration/RehydrationListener.java": {
+    "mtime": 1794186998.7275896,
+    "seen": 1796115024.1822088,
+    "ast_hash": "40aa1abe73a2666ec48b61fe3dd0281f",
+    "semantic_hash": "40aa1abe73a2666ec48b61fe3dd0281f"
+  },
+  "src/main/java/MidiControl/Server/Rehydration/RehydrationManager.java": {
+    "mtime": 1795904995.310613,
+    "seen": 1796115024.1823778,
+    "ast_hash": "f2ab932504e9f19f5b3e646f366dcd30",
+    "semantic_hash": "f2ab932504e9f19f5b3e646f366dcd30"
+  },
+  "src/main/java/MidiControl/Server/Rehydration/RehydrationTelemetry.java": {
+    "mtime": 1794074032.9486606,
+    "seen": 1796115024.1825447,
+    "ast_hash": "12ea80688a3c5405ecc0b348e60ff8f8",
+    "semantic_hash": "12ea80688a3c5405ecc0b348e60ff8f8"
+  },
+  "src/main/java/MidiControl/Server/ServerRouter.java": {
+    "mtime": 1795966012.4434595,
+    "seen": 1796115024.182713,
+    "ast_hash": "24eb5fe1c2296477f484875f0c34700c",
+    "semantic_hash": "24eb5fe1c2296477f484875f0c34700c"
+  },
+  "src/main/java/MidiControl/Server/ServerShutdown.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.182875,
+    "ast_hash": "f430a90d177493d56e8e5c70bea48a3e",
+    "semantic_hash": "f430a90d177493d56e8e5c70bea48a3e"
+  },
+  "src/main/java/MidiControl/Server/ServerStatus.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1830354,
+    "ast_hash": "9350de7b767b0a68e15d393e6a84959c",
+    "semantic_hash": "9350de7b767b0a68e15d393e6a84959c"
+  },
+  "src/main/java/MidiControl/Server/ServerStatusWindow.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1831975,
+    "ast_hash": "3ecb50885009a99829142aa311088712",
+    "semantic_hash": "3ecb50885009a99829142aa311088712"
+  },
+  "src/main/java/MidiControl/Server/StartupFailureMessage.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.183359,
+    "ast_hash": "2c41a6b4f9fb280962d00502209d6c3e",
+    "semantic_hash": "2c41a6b4f9fb280962d00502209d6c3e"
+  },
+  "src/main/java/MidiControl/Server/StateRehydrationService.java": {
+    "mtime": 1794499053.062308,
+    "seen": 1796115024.1835213,
+    "ast_hash": "23d86d058862b9bd2fad7d300234be29",
+    "semantic_hash": "23d86d058862b9bd2fad7d300234be29"
+  },
+  "src/main/java/MidiControl/Server/SubscriptionManager.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.18369,
+    "ast_hash": "e64c969b1380fb0e5de1852eb9882690",
+    "semantic_hash": "e64c969b1380fb0e5de1852eb9882690"
+  },
+  "src/main/java/MidiControl/Services/GetServerIP.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.183852,
+    "ast_hash": "d2f5c6c4de4669819dded849a4da9dd1",
+    "semantic_hash": "d2f5c6c4de4669819dded849a4da9dd1"
+  },
+  "src/main/java/MidiControl/Services/LocalServiceDiscovery.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1840143,
+    "ast_hash": "78f775cd6137c721a85655b2da7bd0ac",
+    "semantic_hash": "78f775cd6137c721a85655b2da7bd0ac"
+  },
+  "src/main/java/MidiControl/Services/MidiDeviceProvider.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.184176,
+    "ast_hash": "1d64b34ec648cf4a40d25a67e2cf9f80",
+    "semantic_hash": "1d64b34ec648cf4a40d25a67e2cf9f80"
+  },
+  "src/main/java/MidiControl/Services/MidiDeviceService.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1843357,
+    "ast_hash": "9bcfe15c6724c8020f5531063038716c",
+    "semantic_hash": "9bcfe15c6724c8020f5531063038716c"
+  },
+  "src/main/java/MidiControl/Services/SetSystemPasswordServlet.java": {
+    "mtime": 1794161089.098073,
+    "seen": 1796115024.1845107,
+    "ast_hash": "fcffab0533a9f2947cbf9aab41f50df1",
+    "semantic_hash": "fcffab0533a9f2947cbf9aab41f50df1"
+  },
+  "src/main/java/MidiControl/Services/SystemMidiDeviceProvider.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1846797,
+    "ast_hash": "ee686e8325571405a7d24b6d7a0d4320",
+    "semantic_hash": "ee686e8325571405a7d24b6d7a0d4320"
+  },
+  "src/main/java/MidiControl/SysexUtils/MappingFiles.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1848433,
+    "ast_hash": "46359f9a6f10dab66e9c4cb099d2c0bf",
+    "semantic_hash": "46359f9a6f10dab66e9c4cb099d2c0bf"
+  },
+  "src/main/java/MidiControl/SysexUtils/ModelNumbers.java": {
+    "mtime": 1794525547.6313298,
+    "seen": 1796115024.185005,
+    "ast_hash": "e1460e14865674f13460db7cad302743",
+    "semantic_hash": "e1460e14865674f13460db7cad302743"
+  },
+  "src/main/java/MidiControl/SysexUtils/NativeSysex.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1851704,
+    "ast_hash": "1f3d5afbd7b0ecb7ad87151ca0cd75ed",
+    "semantic_hash": "1f3d5afbd7b0ecb7ad87151ca0cd75ed"
+  },
+  "src/main/java/MidiControl/SysexUtils/RegistryReloadListener.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1853328,
+    "ast_hash": "dbcd48fa29869da327df14d33d00105d",
+    "semantic_hash": "dbcd48fa29869da327df14d33d00105d"
+  },
+  "src/main/java/MidiControl/SysexUtils/SysexMapping.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1854932,
+    "ast_hash": "c3bcd77c159dc9ed6c2d51c830097a74",
+    "semantic_hash": "c3bcd77c159dc9ed6c2d51c830097a74"
+  },
+  "src/main/java/MidiControl/SysexUtils/SysexMappingLoader.java": {
+    "mtime": 1794759003.357553,
+    "seen": 1796115024.1856518,
+    "ast_hash": "62c978fa67928d840d7f96b45ed4bde7",
+    "semantic_hash": "62c978fa67928d840d7f96b45ed4bde7"
+  },
+  "src/main/java/MidiControl/SysexUtils/SysexParser.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1858122,
+    "ast_hash": "314428fb617a7c3ae92765430a08252b",
+    "semantic_hash": "314428fb617a7c3ae92765430a08252b"
+  },
+  "src/main/java/MidiControl/SysexUtils/SysexRegistry.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1859698,
+    "ast_hash": "741a7c88ccddbd320b67139df1b44443",
+    "semantic_hash": "741a7c88ccddbd320b67139df1b44443"
+  },
+  "src/main/java/MidiControl/SystemTools/ConfigDirectoryProvider.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1861284,
+    "ast_hash": "354203fe28d59af9a73da14c3e43e968",
+    "semantic_hash": "354203fe28d59af9a73da14c3e43e968"
+  },
+  "src/main/java/MidiControl/SystemTools/Format.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1863034,
+    "ast_hash": "8c2909312e9ded353bf7ea7c52777058",
+    "semantic_hash": "8c2909312e9ded353bf7ea7c52777058"
+  },
+  "src/main/java/MidiControl/SystemTools/NativeLoader.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1864724,
+    "ast_hash": "5013ca9884156502800d1843c3f8dad5",
+    "semantic_hash": "5013ca9884156502800d1843c3f8dad5"
+  },
+  "src/main/java/MidiControl/Telemetry/SystemTelemetry.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1866314,
+    "ast_hash": "aff8b0088727f096f39fdb7098b0302c",
+    "semantic_hash": "aff8b0088727f096f39fdb7098b0302c"
+  },
+  "src/main/java/MidiControl/Telemetry/TelemetryData.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.186791,
+    "ast_hash": "66a35395690bafc09cc89dc40989717a",
+    "semantic_hash": "66a35395690bafc09cc89dc40989717a"
+  },
+  "src/main/java/MidiControl/Telemetry/TelemetryListener.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1869671,
+    "ast_hash": "0341ccf1d3af09b6aced45eaf486c8e5",
+    "semantic_hash": "0341ccf1d3af09b6aced45eaf486c8e5"
+  },
+  "src/main/java/MidiControl/UserInterface/CanonicalContextResolver.java": {
+    "mtime": 1794765334.400075,
+    "seen": 1796115024.187126,
+    "ast_hash": "3761c7460e2b4d964c16cb3dbc6713bf",
+    "semantic_hash": "3761c7460e2b4d964c16cb3dbc6713bf"
+  },
+  "src/main/java/MidiControl/UserInterface/ChannelName/ChannelNameAssembler.java": {
+    "mtime": 1796059061.3890502,
+    "seen": 1796115024.1872969,
+    "ast_hash": "2a24d7185caaaf5ba2d68b87e6ce8e9a",
+    "semantic_hash": "2a24d7185caaaf5ba2d68b87e6ce8e9a"
+  },
+  "src/main/java/MidiControl/UserInterface/ChannelName/ChannelNameBroadcaster.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.187473,
+    "ast_hash": "b78ccd58c6d8d7d4c8bedb31fec37e5b",
+    "semantic_hash": "b78ccd58c6d8d7d4c8bedb31fec37e5b"
+  },
+  "src/main/java/MidiControl/UserInterface/ChannelName/ChannelNameListener.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1876345,
+    "ast_hash": "dd8ff3730421f90487487b0c7ec9fbcf",
+    "semantic_hash": "dd8ff3730421f90487487b0c7ec9fbcf"
+  },
+  "src/main/java/MidiControl/UserInterface/ChannelName/Codecs/ChannelNameCodec.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1878288,
+    "ast_hash": "33f3f00b217f609de5259d9e940f586f",
+    "semantic_hash": "33f3f00b217f609de5259d9e940f586f"
+  },
+  "src/main/java/MidiControl/UserInterface/ChannelName/Codecs/M7clNameCodec.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.188062,
+    "ast_hash": "89fb301ae948d0b028131ce6ff1d8c67",
+    "semantic_hash": "89fb301ae948d0b028131ce6ff1d8c67"
+  },
+  "src/main/java/MidiControl/UserInterface/ChannelName/Codecs/Packed32Codec.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1882288,
+    "ast_hash": "29e6ce0f66a0cee2353ecab4d2159da3",
+    "semantic_hash": "29e6ce0f66a0cee2353ecab4d2159da3"
+  },
+  "src/main/java/MidiControl/UserInterface/ChannelName/Codecs/PerByteCodec.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1883998,
+    "ast_hash": "e704a00d844660ce88b69e6b197d9fb7",
+    "semantic_hash": "e704a00d844660ce88b69e6b197d9fb7"
+  },
+  "src/main/java/MidiControl/UserInterface/DTO/ControlUpdateDTO.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1885784,
+    "ast_hash": "e21a0c942378f38edcba5aa5746f9921",
+    "semantic_hash": "e21a0c942378f38edcba5aa5746f9921"
+  },
+  "src/main/java/MidiControl/UserInterface/DTO/DTOMapper.java": {
+    "mtime": 1794959012.0857902,
+    "seen": 1796115024.1888204,
+    "ast_hash": "a62ae087a627bc0eb45922d3a647b8ff",
+    "semantic_hash": "a62ae087a627bc0eb45922d3a647b8ff"
+  },
+  "src/main/java/MidiControl/UserInterface/DTO/UiBankDTO.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1889923,
+    "ast_hash": "0a577025c9b65eaf787762607dcd473a",
+    "semantic_hash": "0a577025c9b65eaf787762607dcd473a"
+  },
+  "src/main/java/MidiControl/UserInterface/DTO/UiModelDTO.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1891592,
+    "ast_hash": "5cc846dbe8c77e20ff0cca340d633b0a",
+    "semantic_hash": "5cc846dbe8c77e20ff0cca340d633b0a"
+  },
+  "src/main/java/MidiControl/UserInterface/DTO/ViewControlDTO.java": {
+    "mtime": 1794959012.0857902,
+    "seen": 1796115024.1893277,
+    "ast_hash": "ec219d9906e6d003abce1b4c261c4b01",
+    "semantic_hash": "ec219d9906e6d003abce1b4c261c4b01"
+  },
+  "src/main/java/MidiControl/UserInterface/Frontend/GuiBroadcastListener.java": {
+    "mtime": 1794765334.4005723,
+    "seen": 1796115024.1894946,
+    "ast_hash": "711b026278dde40aa22fe83869d6c643",
+    "semantic_hash": "711b026278dde40aa22fe83869d6c643"
+  },
+  "src/main/java/MidiControl/UserInterface/Frontend/GuiBroadcaster.java": {
+    "mtime": 1794765334.401072,
+    "seen": 1796115024.1897004,
+    "ast_hash": "a6d9289ec0fa20f0e6318e20e5227a87",
+    "semantic_hash": "a6d9289ec0fa20f0e6318e20e5227a87"
+  },
+  "src/main/java/MidiControl/UserInterface/Frontend/WebSocketGuiBroadcaster.java": {
+    "mtime": 1794765334.401574,
+    "seen": 1796115024.1898804,
+    "ast_hash": "c7f96718077827a8c577411ec40b5fab",
+    "semantic_hash": "c7f96718077827a8c577411ec40b5fab"
+  },
+  "src/main/java/MidiControl/UserInterface/Layout.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1900492,
+    "ast_hash": "9a50bf687dbf8bc8ecb401a55711bda2",
+    "semantic_hash": "9a50bf687dbf8bc8ecb401a55711bda2"
+  },
+  "src/main/java/MidiControl/UserInterface/LayoutPresets.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1902878,
+    "ast_hash": "9003c87dbefe51a4eab8fd6f61434e20",
+    "semantic_hash": "9003c87dbefe51a4eab8fd6f61434e20"
+  },
+  "src/main/java/MidiControl/UserInterface/Meter/MeterBatchSerializer.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1904705,
+    "ast_hash": "643c298b50ef42d4b93bf295731bddc5",
+    "semantic_hash": "643c298b50ef42d4b93bf295731bddc5"
+  },
+  "src/main/java/MidiControl/UserInterface/Meter/MeterBroadcaster.java": {
+    "mtime": 1794525547.631829,
+    "seen": 1796115024.1906471,
+    "ast_hash": "1e6cb81c1aebbc65da7c2939281ba023",
+    "semantic_hash": "1e6cb81c1aebbc65da7c2939281ba023"
+  },
+  "src/main/java/MidiControl/UserInterface/Meter/MeterCategory.java": {
+    "mtime": 1794186998.7313874,
+    "seen": 1796115024.1908224,
+    "ast_hash": "fcdf7e47d22d25d149de31d1440000e0",
+    "semantic_hash": "fcdf7e47d22d25d149de31d1440000e0"
+  },
+  "src/main/java/MidiControl/UserInterface/Meter/MeterDTO.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1909857,
+    "ast_hash": "f6ad441ea383bdfcc4cc3679f030d374",
+    "semantic_hash": "f6ad441ea383bdfcc4cc3679f030d374"
+  },
+  "src/main/java/MidiControl/UserInterface/Meter/MeterRequest.java": {
+    "mtime": 1794525547.632329,
+    "seen": 1796115024.1911492,
+    "ast_hash": "6191cf5f75cf173971cdc724771d5ba4",
+    "semantic_hash": "6191cf5f75cf173971cdc724771d5ba4"
+  },
+  "src/main/java/MidiControl/UserInterface/Meter/MeterSimpleParser.java": {
+    "mtime": 1794759003.358053,
+    "seen": 1796115024.1913204,
+    "ast_hash": "575b1c70ecc06e9ecea23568fa704177",
+    "semantic_hash": "575b1c70ecc06e9ecea23568fa704177"
+  },
+  "src/main/java/MidiControl/UserInterface/Meter/MeterSource.java": {
+    "mtime": 1794525547.633332,
+    "seen": 1796115024.1914868,
+    "ast_hash": "3cd7d6bca8de4bba02f962e942a04db2",
+    "semantic_hash": "3cd7d6bca8de4bba02f962e942a04db2"
+  },
+  "src/main/java/MidiControl/UserInterface/Meter/MeterTools.java": {
+    "mtime": 1794525547.633832,
+    "seen": 1796115024.1916487,
+    "ast_hash": "343ea365975e04bc6736e725700ae86c",
+    "semantic_hash": "343ea365975e04bc6736e725700ae86c"
+  },
+  "src/main/java/MidiControl/UserInterface/Meter/MeterUpdateListener.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1918106,
+    "ast_hash": "e60f612a100de8c74518e43c6e057a64",
+    "semantic_hash": "e60f612a100de8c74518e43c6e057a64"
+  },
+  "src/main/java/MidiControl/UserInterface/NavigationModel/NavigationCategory.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1919725,
+    "ast_hash": "fd35d9c9b9197ee5bdca8e8c97b66718",
+    "semantic_hash": "fd35d9c9b9197ee5bdca8e8c97b66718"
+  },
+  "src/main/java/MidiControl/UserInterface/NavigationModel/NavigationContextFactory.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1921372,
+    "ast_hash": "986a1c3edcd46939f36919f0d83d9154",
+    "semantic_hash": "986a1c3edcd46939f36919f0d83d9154"
+  },
+  "src/main/java/MidiControl/UserInterface/NavigationModel/NavigationItem.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1923084,
+    "ast_hash": "7d039b5397f9e6a667f9e4f6a0424fe6",
+    "semantic_hash": "7d039b5397f9e6a667f9e4f6a0424fe6"
+  },
+  "src/main/java/MidiControl/UserInterface/NavigationModel/NavigationModel.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1924834,
+    "ast_hash": "19d4d528031c6030e2bfea46b429d90c",
+    "semantic_hash": "19d4d528031c6030e2bfea46b429d90c"
+  },
+  "src/main/java/MidiControl/UserInterface/UiBankFactory.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1926441,
+    "ast_hash": "e18e4fbeafd0e31efda586b76910db0d",
+    "semantic_hash": "e18e4fbeafd0e31efda586b76910db0d"
+  },
+  "src/main/java/MidiControl/UserInterface/UiContextIndex.java": {
+    "mtime": 1794765334.4025724,
+    "seen": 1796115024.1928065,
+    "ast_hash": "27c039a35c44b54d0da10ea0b838d689",
+    "semantic_hash": "27c039a35c44b54d0da10ea0b838d689"
+  },
+  "src/main/java/MidiControl/UserInterface/UiModel.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1929665,
+    "ast_hash": "859ae7563fd2d31d1aaf1166cf12c811",
+    "semantic_hash": "859ae7563fd2d31d1aaf1166cf12c811"
+  },
+  "src/main/java/MidiControl/UserInterface/UiModelFactory.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1931267,
+    "ast_hash": "9079ab99687d444a8068670e011ee929",
+    "semantic_hash": "9079ab99687d444a8068670e011ee929"
+  },
+  "src/main/java/MidiControl/UserInterface/UiModelService.java": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1932945,
+    "ast_hash": "1d654d07e0500dac7d68c9e0661db33a",
+    "semantic_hash": "1d654d07e0500dac7d68c9e0661db33a"
+  },
+  "src/main/python/decode-m7xl-text.py": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1934552,
+    "ast_hash": "a2a45f106838fb0ffe67ec45b497bcf2",
+    "semantic_hash": "a2a45f106838fb0ffe67ec45b497bcf2"
+  },
+  "src/main/python/generateQRCodes.py": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1936486,
+    "ast_hash": "ba39c1ab253dbe97d24faf3016813b8d",
+    "semantic_hash": "ba39c1ab253dbe97d24faf3016813b8d"
+  },
+  "src/main/python/generate_01v96i_nrpn_block.py": {
+    "mtime": 1794759003.358553,
+    "seen": 1796115024.1938066,
+    "ast_hash": "7026d24a73d0510903ad79996f761d45",
+    "semantic_hash": "7026d24a73d0510903ad79996f761d45"
+  },
+  "src/main/python/generate_m7cl_nrpn_block.py": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1939645,
+    "ast_hash": "d5b4d0e7748b5d57b0cd922b7aa56426",
+    "semantic_hash": "d5b4d0e7748b5d57b0cd922b7aa56426"
+  },
+  "src/main/python/parse_01v96i_sysex_paramsheet.py": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1941235,
+    "ast_hash": "b7fa99ad562b43ed624e7230d8086466",
+    "semantic_hash": "b7fa99ad562b43ed624e7230d8086466"
+  },
+  "src/main/python/parse_m7cl_sysex_paramsheet.py": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.19429,
+    "ast_hash": "82420386e39454eff24729bbdcbd4fd7",
+    "semantic_hash": "82420386e39454eff24729bbdcbd4fd7"
+  },
+  "src/main/python/summarise_sysex_mappings.py": {
+    "mtime": 1794074032.9643328,
+    "seen": 1796115024.1944566,
+    "ast_hash": "a2fe7efd2bd5a4a9eaec879763c201ca",
+    "semantic_hash": "a2fe7efd2bd5a4a9eaec879763c201ca"
+  },
+  "src/main/python/test-executables/list-devices.py": {
+    "mtime": 1794074032.9801834,
+    "seen": 1796115024.1946154,
+    "ast_hash": "b83e020e4f633c181a257403e49ee54c",
+    "semantic_hash": "b83e020e4f633c181a257403e49ee54c"
+  },
+  "src/main/python/test_generate_01v96i_nrpn_block.py": {
+    "mtime": 1794759003.359553,
+    "seen": 1796115024.1947875,
+    "ast_hash": "718ae9996b7f77bb7e3442d204960740",
+    "semantic_hash": "718ae9996b7f77bb7e3442d204960740"
+  },
+  "src/main/python/test_generate_HAPhantom.py": {
+    "mtime": 1794074032.9801834,
+    "seen": 1796115024.1949463,
+    "ast_hash": "f4de88803ae13a4bc7927b8aa65d4f05",
+    "semantic_hash": "f4de88803ae13a4bc7927b8aa65d4f05"
+  },
+  "src/main/resources/MidiControl/01v96i_sysex_mappings.json": {
+    "mtime": 1794074032.9801834,
+    "seen": 1796115024.1951056,
+    "ast_hash": "fdd37486a1871df9b58e2fcab21a875a",
+    "semantic_hash": "fdd37486a1871df9b58e2fcab21a875a",
+    "ast_empty": true
+  },
+  "src/main/resources/MidiControl/desks/yamaha_01v96i/defaults.json": {
+    "mtime": 1794074032.9801834,
+    "seen": 1796115024.1951082,
+    "ast_hash": "6e3a51a198f10f85c7c33b1ebdc803e7",
+    "semantic_hash": "6e3a51a198f10f85c7c33b1ebdc803e7",
+    "ast_empty": true
+  },
+  "src/main/resources/MidiControl/desks/yamaha_01v96i/destinations.json": {
+    "mtime": 1794074032.9801834,
+    "seen": 1796115024.1951098,
+    "ast_hash": "d14bfd1e423f8303eab8bcfb93a9cf97",
+    "semantic_hash": "d14bfd1e423f8303eab8bcfb93a9cf97",
+    "ast_empty": true
+  },
+  "src/main/resources/MidiControl/desks/yamaha_01v96i/sources.json": {
+    "mtime": 1794074032.9801834,
+    "seen": 1796115024.1951115,
+    "ast_hash": "60f7a221a4dd2c1b87147d35b1293270",
+    "semantic_hash": "60f7a221a4dd2c1b87147d35b1293270",
+    "ast_empty": true
+  },
+  "src/main/resources/MidiControl/desks/yamaha_m7cl/defaults.json": {
+    "mtime": 1794074032.9801834,
+    "seen": 1796115024.1951132,
+    "ast_hash": "98c21aab90914cd200a7ddc755403502",
+    "semantic_hash": "98c21aab90914cd200a7ddc755403502",
+    "ast_empty": true
+  },
+  "src/main/resources/MidiControl/desks/yamaha_m7cl/destinations.json": {
+    "mtime": 1794074032.9801834,
+    "seen": 1796115024.195115,
+    "ast_hash": "51f235a847bc5235d76260fd4cd1dfcd",
+    "semantic_hash": "51f235a847bc5235d76260fd4cd1dfcd",
+    "ast_empty": true
+  },
+  "src/main/resources/MidiControl/desks/yamaha_m7cl/sources.json": {
+    "mtime": 1794074032.9801834,
+    "seen": 1796115024.1951165,
+    "ast_hash": "cd1088e752391afc83cea50658013826",
+    "semantic_hash": "cd1088e752391afc83cea50658013826",
+    "ast_empty": true
+  },
+  "src/main/resources/MidiControl/discovery/known-desks.json": {
+    "mtime": 1794074032.9801834,
+    "seen": 1796115024.1951184,
+    "ast_hash": "b79638c9e5a46e2933b69acc6e014df3",
+    "semantic_hash": "b79638c9e5a46e2933b69acc6e014df3",
+    "ast_empty": true
+  },
+  "src/main/resources/MidiControl/m7cl_sysex_mappings.json": {
+    "mtime": 1794074032.9801834,
+    "seen": 1796115024.1951199,
+    "ast_hash": "b42730c8b9b3baa5b29b12f73e957541",
+    "semantic_hash": "b42730c8b9b3baa5b29b12f73e957541",
+    "ast_empty": true
+  },
+  "src/main/resources/MidiControl/meter/01v96i_meter.json": {
+    "mtime": 1794074032.9801834,
+    "seen": 1796115024.1951215,
+    "ast_hash": "5f70e1795d3895f2b36b1c23f0451591",
+    "semantic_hash": "5f70e1795d3895f2b36b1c23f0451591",
+    "ast_empty": true
+  },
+  "src/main/resources/MidiControl/meter/m7cl_meter.json": {
+    "mtime": 1794074032.9801834,
+    "seen": 1796115024.1951232,
+    "ast_hash": "2a7c62bcdfa65e21486857cd04b870c6",
+    "semantic_hash": "2a7c62bcdfa65e21486857cd04b870c6",
+    "ast_empty": true
+  },
+  "src/main/resources/MidiControl/nrpn/01v96i_nrpn_mappings.json": {
+    "mtime": 1794958603.7974722,
+    "seen": 1796115024.1951246,
+    "ast_hash": "179822a435a43925c27c58369d61cad4",
+    "semantic_hash": "179822a435a43925c27c58369d61cad4",
+    "ast_empty": true
+  },
+  "src/main/resources/MidiControl/nrpn/m7cl_nrpn_mappings.json": {
+    "mtime": 1794074032.9961398,
+    "seen": 1796115024.1951263,
+    "ast_hash": "8662f21b9149f41b8dd78f566b8ae20e",
+    "semantic_hash": "8662f21b9149f41b8dd78f566b8ae20e",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/authentication.css": {
+    "mtime": 1794236343.6317773,
+    "seen": 1796115024.1951277,
+    "ast_hash": "93b0e0c60d9e6ee73cf5635883401327",
+    "semantic_hash": "93b0e0c60d9e6ee73cf5635883401327",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/basic-view-style.css": {
+    "mtime": 1794236343.6317773,
+    "seen": 1796115024.1951299,
+    "ast_hash": "a622db82d0ccbb0221efd0146ad4a26b",
+    "semantic_hash": "a622db82d0ccbb0221efd0146ad4a26b",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/channel-detail-style.css": {
+    "mtime": 1794958603.7984722,
+    "seen": 1796115024.1951313,
+    "ast_hash": "4c9df797991d97a125811a52c9acc77f",
+    "semantic_hash": "4c9df797991d97a125811a52c9acc77f",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/control-colors.css": {
+    "mtime": 1796081933.2126696,
+    "seen": 1796115024.1951332,
+    "ast_hash": "b6607e33abdfcf0a14f1fdab1b9dda04",
+    "semantic_hash": "b6607e33abdfcf0a14f1fdab1b9dda04",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/fader-style.css": {
+    "mtime": 1795820432.200018,
+    "seen": 1796115024.1951346,
+    "ast_hash": "35c1e6a728e0b47100c577994c922aa0",
+    "semantic_hash": "35c1e6a728e0b47100c577994c922aa0",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/index-style.css": {
+    "mtime": 1794236343.6337776,
+    "seen": 1796115024.1951365,
+    "ast_hash": "73f8514f1bf180934abc9f36d5c96571",
+    "semantic_hash": "73f8514f1bf180934abc9f36d5c96571",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/meter-style.css": {
+    "mtime": 1795820432.2010188,
+    "seen": 1796115024.1951377,
+    "ast_hash": "dc475eb3ab02f045069b7220db682dc6",
+    "semantic_hash": "dc475eb3ab02f045069b7220db682dc6",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/mix-phone-landscape.css": {
+    "mtime": 1794236343.6337776,
+    "seen": 1796115024.1951394,
+    "ast_hash": "47638a86defe2ace0af6c2b1888fb70c",
+    "semantic_hash": "47638a86defe2ace0af6c2b1888fb70c",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/mix-vars.css": {
+    "mtime": 1796081608.5112011,
+    "seen": 1796115024.1951408,
+    "ast_hash": "041212dad869bb909808e691125f2d4b",
+    "semantic_hash": "041212dad869bb909808e691125f2d4b",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/page-navigation.css": {
+    "mtime": 1795774522.189419,
+    "seen": 1796115024.1951425,
+    "ast_hash": "3ea6627e20a436b92e4a58148b98f180",
+    "semantic_hash": "3ea6627e20a436b92e4a58148b98f180",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/setting-style.css": {
+    "mtime": 1794959012.0867903,
+    "seen": 1796115024.1951437,
+    "ast_hash": "667079a81e35284b7f4d7f355e535101",
+    "semantic_hash": "667079a81e35284b7f4d7f355e535101",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/settings-vars.css": {
+    "mtime": 1794267112.2225175,
+    "seen": 1796115024.1951451,
+    "ast_hash": "a9ae74de7b1bbeb35a40b5d604c2b017",
+    "semantic_hash": "a9ae74de7b1bbeb35a40b5d604c2b017",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/sof-panel-style.css": {
+    "mtime": 1794959012.0867903,
+    "seen": 1796115024.195147,
+    "ast_hash": "0b85efd4458cce4d74e9663f14a98fbf",
+    "semantic_hash": "0b85efd4458cce4d74e9663f14a98fbf",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/soft-key-style.css": {
+    "mtime": 1794267112.2225175,
+    "seen": 1796115024.1951482,
+    "ast_hash": "828d51322debf0ac465ebd550f650fcd",
+    "semantic_hash": "828d51322debf0ac465ebd550f650fcd",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/widgets/channel-detail-visualizations.css": {
+    "mtime": 1794958603.799471,
+    "seen": 1796115024.1951501,
+    "ast_hash": "1770657e200eae22289a529e76a6b51a",
+    "semantic_hash": "1770657e200eae22289a529e76a6b51a",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/widgets/dynamics-widget.css": {
+    "mtime": 1794074032.9961398,
+    "seen": 1796115024.1951516,
+    "ast_hash": "3847e7970f204296cde24a1f00b99c57",
+    "semantic_hash": "3847e7970f204296cde24a1f00b99c57",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/widgets/eq-widget.css": {
+    "mtime": 1794074032.9961398,
+    "seen": 1796115024.1951532,
+    "ast_hash": "62e72318e1edbb4fc59d4785775354f8",
+    "semantic_hash": "62e72318e1edbb4fc59d4785775354f8",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/widgets/generic.css": {
+    "mtime": 1794957700.7898483,
+    "seen": 1796115024.1951547,
+    "ast_hash": "047fed4dd274456e3482d08297de9b86",
+    "semantic_hash": "047fed4dd274456e3482d08297de9b86",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/widgets/liveness.css": {
+    "mtime": 1794236343.6377783,
+    "seen": 1796115024.1951559,
+    "ast_hash": "ab2e6e834f135ad1c40ba1db8dbc5a5b",
+    "semantic_hash": "ab2e6e834f135ad1c40ba1db8dbc5a5b",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/widgets/patch-matrix.css": {
+    "mtime": 1794074032.9961398,
+    "seen": 1796115024.1951575,
+    "ast_hash": "7e6b2fad805e5a3f834c209556d8dee9",
+    "semantic_hash": "7e6b2fad805e5a3f834c209556d8dee9",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/widgets/preamp-widget.css": {
+    "mtime": 1796082601.337518,
+    "seen": 1796115024.195159,
+    "ast_hash": "9524d6d9f4f169eb684880f6f6df0aec",
+    "semantic_hash": "9524d6d9f4f169eb684880f6f6df0aec",
+    "ast_empty": true
+  },
+  "src/main/webapp/css/widgets/widget-vars.css": {
+    "mtime": 1794074032.9961398,
+    "seen": 1796115024.1951606,
+    "ast_hash": "ca383f985c5d262947ad7d24b016266e",
+    "semantic_hash": "ca383f985c5d262947ad7d24b016266e",
+    "ast_empty": true
+  },
+  "src/main/webapp/js/authToken.js": {
+    "mtime": 1794161089.098073,
+    "seen": 1796115024.195162,
+    "ast_hash": "7224f7b46698d3ff792343a919bff024",
+    "semantic_hash": "7224f7b46698d3ff792343a919bff024"
+  },
+  "src/main/webapp/js/authentication.js": {
+    "mtime": 1794161089.098073,
+    "seen": 1796115024.1953354,
+    "ast_hash": "73c67dbd0131bc8e019efd1910d17507",
+    "semantic_hash": "73c67dbd0131bc8e019efd1910d17507"
+  },
+  "src/main/webapp/js/channel-detail-renderer.js": {
+    "mtime": 1796080194.580168,
+    "seen": 1796115024.1954958,
+    "ast_hash": "b038c75d1c5b416ec95b0151744a16cd",
+    "semantic_hash": "b038c75d1c5b416ec95b0151744a16cd"
+  },
+  "src/main/webapp/js/control-renderer.js": {
+    "mtime": 1794958603.8004758,
+    "seen": 1796115024.1956553,
+    "ast_hash": "c9ab8ec2aba470eead2342b9cc709b4b",
+    "semantic_hash": "c9ab8ec2aba470eead2342b9cc709b4b"
+  },
+  "src/main/webapp/js/new-ui-renderer.js": {
+    "mtime": 1794958603.8014762,
+    "seen": 1796115024.1958148,
+    "ast_hash": "72b2101d0a42371c3773f3e856a2ec66",
+    "semantic_hash": "72b2101d0a42371c3773f3e856a2ec66"
+  },
+  "src/main/webapp/js/partial-update.js": {
+    "mtime": 1794958603.8014762,
+    "seen": 1796115024.1959743,
+    "ast_hash": "1b89cba6cfdd7567cfbffd4d46f4aeae",
+    "semantic_hash": "1b89cba6cfdd7567cfbffd4d46f4aeae"
+  },
+  "src/main/webapp/js/settings.js": {
+    "mtime": 1794959012.0887904,
+    "seen": 1796115024.1961343,
+    "ast_hash": "6cdd364ebf98b5443e4a9cedc0d34191",
+    "semantic_hash": "6cdd364ebf98b5443e4a9cedc0d34191"
+  },
+  "src/main/webapp/js/strip-renderer.js": {
+    "mtime": 1795820481.119723,
+    "seen": 1796115024.196337,
+    "ast_hash": "4d45fdcd5d5e98ac07d0eeb836cbaa28",
+    "semantic_hash": "4d45fdcd5d5e98ac07d0eeb836cbaa28"
+  },
+  "src/main/webapp/js/utils/canonical.js": {
+    "mtime": 1794074032.9961398,
+    "seen": 1796115024.1965053,
+    "ast_hash": "63da42d1cfd242826372560ad912536f",
+    "semantic_hash": "63da42d1cfd242826372560ad912536f"
+  },
+  "src/main/webapp/js/utils/channel-name.js": {
+    "mtime": 1794074032.9961398,
+    "seen": 1796115024.1966672,
+    "ast_hash": "539e5172b5e93ec3b47eb3987a9a8543",
+    "semantic_hash": "539e5172b5e93ec3b47eb3987a9a8543"
+  },
+  "src/main/webapp/js/utils/classify.js": {
+    "mtime": 1794236343.6407745,
+    "seen": 1796115024.1968257,
+    "ast_hash": "eabe7dac0d61f9f6aeccc5be1e2189ae",
+    "semantic_hash": "eabe7dac0d61f9f6aeccc5be1e2189ae"
+  },
+  "src/main/webapp/js/utils/controls-behaviours.js": {
+    "mtime": 1794958603.803476,
+    "seen": 1796115024.1969845,
+    "ast_hash": "f6d214f9208c2cca73af9542ec5ab7d4",
+    "semantic_hash": "f6d214f9208c2cca73af9542ec5ab7d4"
+  },
+  "src/main/webapp/js/utils/math.js": {
+    "mtime": 1794074032.9961398,
+    "seen": 1796115024.1971445,
+    "ast_hash": "fbd6350333b7bcc76ce8a4cf8435f644",
+    "semantic_hash": "fbd6350333b7bcc76ce8a4cf8435f644"
+  },
+  "src/main/webapp/js/view-ribbon.js": {
+    "mtime": 1794958603.803476,
+    "seen": 1796115024.1973126,
+    "ast_hash": "45028783268878a76be19606dc837860",
+    "semantic_hash": "45028783268878a76be19606dc837860"
+  },
+  "src/main/webapp/js/websocketClient.js": {
+    "mtime": 1795904995.3121164,
+    "seen": 1796115024.1974723,
+    "ast_hash": "79f94dac87761e367a0c878aa6770570",
+    "semantic_hash": "79f94dac87761e367a0c878aa6770570"
+  },
+  "src/main/webapp/js/widgets/button.js": {
+    "mtime": 1794074032.9961398,
+    "seen": 1796115024.1976297,
+    "ast_hash": "703bbd312ad7ed93c654f67cd8ec545b",
+    "semantic_hash": "703bbd312ad7ed93c654f67cd8ec545b"
+  },
+  "src/main/webapp/js/widgets/channel-detail-visualizations.js": {
+    "mtime": 1794958603.8044724,
+    "seen": 1796115024.197817,
+    "ast_hash": "64db491ac63c1756499e634144964aa4",
+    "semantic_hash": "64db491ac63c1756499e634144964aa4"
+  },
+  "src/main/webapp/js/widgets/channel-on.js": {
+    "mtime": 1794074032.9961398,
+    "seen": 1796115024.197992,
+    "ast_hash": "178fd044966960f69f93bb27e1592ba6",
+    "semantic_hash": "178fd044966960f69f93bb27e1592ba6"
+  },
+  "src/main/webapp/js/widgets/dynamics.js": {
+    "mtime": 1794958603.8054743,
+    "seen": 1796115024.1981523,
+    "ast_hash": "02250d62a292ce43d059a5609a3c438d",
+    "semantic_hash": "02250d62a292ce43d059a5609a3c438d"
+  },
+  "src/main/webapp/js/widgets/eq.js": {
+    "mtime": 1794958603.8054743,
+    "seen": 1796115024.1983194,
+    "ast_hash": "8a34ada60ef4b48fbf446e5c80720425",
+    "semantic_hash": "8a34ada60ef4b48fbf446e5c80720425"
+  },
+  "src/main/webapp/js/widgets/fader.js": {
+    "mtime": 1794958603.8064804,
+    "seen": 1796115024.198496,
+    "ast_hash": "f665ff6b7df134cc4c7c9255cc6090c5",
+    "semantic_hash": "f665ff6b7df134cc4c7c9255cc6090c5"
+  },
+  "src/main/webapp/js/widgets/knob.js": {
+    "mtime": 1794958603.8064804,
+    "seen": 1796115024.1986573,
+    "ast_hash": "aed9f327c95151a38bd848a451591b18",
+    "semantic_hash": "aed9f327c95151a38bd848a451591b18"
+  },
+  "src/main/webapp/js/widgets/liveness.js": {
+    "mtime": 1794958603.807479,
+    "seen": 1796115024.1988192,
+    "ast_hash": "d774c888feac388dc9e5cf0d0eb29ce7",
+    "semantic_hash": "d774c888feac388dc9e5cf0d0eb29ce7"
+  },
+  "src/main/webapp/js/widgets/meter.js": {
+    "mtime": 1794267112.2225175,
+    "seen": 1796115024.1989808,
+    "ast_hash": "ca4ed0352fba32485a4dc2b4ae7c1c15",
+    "semantic_hash": "ca4ed0352fba32485a4dc2b4ae7c1c15"
+  },
+  "src/main/webapp/js/widgets/patch-matrix.js": {
+    "mtime": 1794074032.9961398,
+    "seen": 1796115024.1991425,
+    "ast_hash": "164f79d765893532eb3f6e6d2c296ecb",
+    "semantic_hash": "164f79d765893532eb3f6e6d2c296ecb"
+  },
+  "src/main/webapp/js/widgets/preamp.js": {
+    "mtime": 1796082102.595993,
+    "seen": 1796115024.1993105,
+    "ast_hash": "3d654eb4d38ef45a584bb7161cb601e2",
+    "semantic_hash": "3d654eb4d38ef45a584bb7161cb601e2"
+  },
+  "src/main/webapp/js/widgets/select.js": {
+    "mtime": 1794765334.405072,
+    "seen": 1796115024.1994724,
+    "ast_hash": "e4d1802375c3239d7497fd8984faa35c",
+    "semantic_hash": "e4d1802375c3239d7497fd8984faa35c"
+  },
+  "src/main/webapp/js/widgets/sliderHorizontal.js": {
+    "mtime": 1794958603.807479,
+    "seen": 1796115024.1996353,
+    "ast_hash": "92dc9d5b9cefd3ff70ed3775db5bfd4a",
+    "semantic_hash": "92dc9d5b9cefd3ff70ed3775db5bfd4a"
+  },
+  "src/main/webapp/js/widgets/stringDisplay.js": {
+    "mtime": 1794786488.3356197,
+    "seen": 1796115024.1997986,
+    "ast_hash": "90c7c2d6316bf9da51d589359502164c",
+    "semantic_hash": "90c7c2d6316bf9da51d589359502164c"
+  },
+  "src/main/webapp/js/widgets/toggle.js": {
+    "mtime": 1794765334.405571,
+    "seen": 1796115024.1999598,
+    "ast_hash": "05e88d3197fd827e45135b9845637b5c",
+    "semantic_hash": "05e88d3197fd827e45135b9845637b5c"
+  },
+  "src/test/java/MidiControl/LivenessMonitor/DeviceLivenessMonitorTest.java": {
+    "mtime": 1794759003.362553,
+    "seen": 1796115024.2001212,
+    "ast_hash": "402e79d85b8de33d6790191b44f06e59",
+    "semantic_hash": "402e79d85b8de33d6790191b44f06e59"
+  },
+  "src/test/java/MidiControl/Mocks/FakeSession.java": {
+    "mtime": 1794236343.644778,
+    "seen": 1796115024.2002935,
+    "ast_hash": "4b1c34be958bc367df592a861e6b5e97",
+    "semantic_hash": "4b1c34be958bc367df592a861e6b5e97"
+  },
+  "src/test/java/MidiControl/Mocks/FakeSysexMapping.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2004695,
+    "ast_hash": "8bcd97ea6ccdc3314d4232597d6006df",
+    "semantic_hash": "8bcd97ea6ccdc3314d4232597d6006df"
+  },
+  "src/test/java/MidiControl/Mocks/MockCanonicalRegistry.java": {
+    "mtime": 1795457972.5191183,
+    "seen": 1796115024.2006328,
+    "ast_hash": "0563ab731fb928c3f82f7464194d7b61",
+    "semantic_hash": "0563ab731fb928c3f82f7464194d7b61"
+  },
+  "src/test/java/MidiControl/Mocks/MockHttpServletRequest.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2007954,
+    "ast_hash": "14ab327d65242071d0d665fb96c5b08a",
+    "semantic_hash": "14ab327d65242071d0d665fb96c5b08a"
+  },
+  "src/test/java/MidiControl/Mocks/MockHttpServletResponse.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.200963,
+    "ast_hash": "d0c4402125f6a813cebcd1a72677d9f1",
+    "semantic_hash": "d0c4402125f6a813cebcd1a72677d9f1"
+  },
+  "src/test/java/MidiControl/Mocks/MockMidiDevice.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2011244,
+    "ast_hash": "64179481487208bbd41ed5325df34ce0",
+    "semantic_hash": "64179481487208bbd41ed5325df34ce0"
+  },
+  "src/test/java/MidiControl/Mocks/MockMidiDeviceProvider.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2012937,
+    "ast_hash": "0ac283f55d27393b1e2bd1415464916e",
+    "semantic_hash": "0ac283f55d27393b1e2bd1415464916e"
+  },
+  "src/test/java/MidiControl/Mocks/MockMidiIOManager.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.201456,
+    "ast_hash": "668ca543ef87452360ae4de9ef4174d7",
+    "semantic_hash": "668ca543ef87452360ae4de9ef4174d7"
+  },
+  "src/test/java/MidiControl/Mocks/MockMidiOut.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2016246,
+    "ast_hash": "81a87fcc6df30977c4c1cc059f73b1d8",
+    "semantic_hash": "81a87fcc6df30977c4c1cc059f73b1d8"
+  },
+  "src/test/java/MidiControl/Mocks/MockMidiServer.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.201785,
+    "ast_hash": "90ee4bbb6bfd971102ecc18ddc10eab5",
+    "semantic_hash": "90ee4bbb6bfd971102ecc18ddc10eab5"
+  },
+  "src/test/java/MidiControl/Mocks/MockReceiver.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2019453,
+    "ast_hash": "0ca66746e45724c58ad69b5c00dd1a6b",
+    "semantic_hash": "0ca66746e45724c58ad69b5c00dd1a6b"
+  },
+  "src/test/java/MidiControl/Mocks/MockRehydrationManager.java": {
+    "mtime": 1794525547.636333,
+    "seen": 1796115024.2021055,
+    "ast_hash": "c813d38f10bfc371002afa8b0eb1fad9",
+    "semantic_hash": "c813d38f10bfc371002afa8b0eb1fad9"
+  },
+  "src/test/java/MidiControl/Mocks/MockServletConfig.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2022734,
+    "ast_hash": "71f8d809f40dd5abb8709980bb1259d2",
+    "semantic_hash": "71f8d809f40dd5abb8709980bb1259d2"
+  },
+  "src/test/java/MidiControl/Mocks/MockServletContext.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2024424,
+    "ast_hash": "de91120ebf5bc639fba8f4f187f9bc5c",
+    "semantic_hash": "de91120ebf5bc639fba8f4f187f9bc5c"
+  },
+  "src/test/java/MidiControl/Mocks/MockSubscriptionManager.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2026043,
+    "ast_hash": "bc62a3649e3f6ae0c45faeec823157a0",
+    "semantic_hash": "bc62a3649e3f6ae0c45faeec823157a0"
+  },
+  "src/test/java/MidiControl/Mocks/MockTransmitter.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2027667,
+    "ast_hash": "e3b69b2dd54075eacc8394b27ef28719",
+    "semantic_hash": "e3b69b2dd54075eacc8394b27ef28719"
+  },
+  "src/test/java/MidiControl/Mocks/MockUiModelFactory.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2029274,
+    "ast_hash": "e2aac8aa245f8f575b85c8fe347a1543",
+    "semantic_hash": "e2aac8aa245f8f575b85c8fe347a1543"
+  },
+  "src/test/java/MidiControl/TestUtilities/M7clNameSysexLearnRawMain.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2030878,
+    "ast_hash": "0d9130b36bc3d40308fc9faa72a2aed4",
+    "semantic_hash": "0d9130b36bc3d40308fc9faa72a2aed4"
+  },
+  "src/test/java/MidiControl/TestUtilities/M7clNrpnHardwareLearnTestMain.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2032616,
+    "ast_hash": "5650d86da0744a6bc2d492bcffad3a38",
+    "semantic_hash": "5650d86da0744a6bc2d492bcffad3a38"
+  },
+  "src/test/java/MidiControl/TestUtilities/MidiDebugMain.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2034345,
+    "ast_hash": "975b03f2233f25673f132fd3e2f60d38",
+    "semantic_hash": "975b03f2233f25673f132fd3e2f60d38"
+  },
+  "src/test/java/MidiControl/TestUtilities/MidiOutboundTestMain.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2035968,
+    "ast_hash": "bcf9a9a0ad2983b5aa4d6fb2f480b19c",
+    "semantic_hash": "bcf9a9a0ad2983b5aa4d6fb2f480b19c"
+  },
+  "src/test/java/MidiControl/TestUtilities/MidiTestUtils.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2037585,
+    "ast_hash": "4b28bb470fb1441cc0b0858e38f4e820",
+    "semantic_hash": "4b28bb470fb1441cc0b0858e38f4e820"
+  },
+  "src/test/java/MidiControl/TestUtilities/NrpnControlDiagnosticTest.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.203919,
+    "ast_hash": "a95f7ed866c7421b04f1ad4d6f7f6f0c",
+    "semantic_hash": "a95f7ed866c7421b04f1ad4d6f7f6f0c"
+  },
+  "src/test/java/MidiControl/TestUtilities/NrpnLearnMain.java": {
+    "mtime": 1794759003.3630528,
+    "seen": 1796115024.2040803,
+    "ast_hash": "d38d1c782a0ac337784db58b5e940a1a",
+    "semantic_hash": "d38d1c782a0ac337784db58b5e940a1a"
+  },
+  "src/test/java/MidiControl/TestUtilities/NrpnLearnMainTest.java": {
+    "mtime": 1794759003.3635533,
+    "seen": 1796115024.2042449,
+    "ast_hash": "addc95aec75ec8a15d38e7846d572886",
+    "semantic_hash": "addc95aec75ec8a15d38e7846d572886"
+  },
+  "src/test/java/MidiControl/TestUtilities/NrpnMocker.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2044253,
+    "ast_hash": "0bc3cf599a772ee0ed1f027ef279cd33",
+    "semantic_hash": "0bc3cf599a772ee0ed1f027ef279cd33"
+  },
+  "src/test/java/MidiControl/TestUtilities/TestFileUtils.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2046826,
+    "ast_hash": "fc41d46e39b079b1cf28258b094d580b",
+    "semantic_hash": "fc41d46e39b079b1cf28258b094d580b"
+  },
+  "src/test/java/MidiControl/TestUtilities/TestListener.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2048628,
+    "ast_hash": "a04052a6a7812bbbfe3c8f8eadb94184",
+    "semantic_hash": "a04052a6a7812bbbfe3c8f8eadb94184"
+  },
+  "src/test/java/MidiControl/TestUtilities/TestSocket.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2050307,
+    "ast_hash": "fc5fbae9f436c78a35364f431b2309b9",
+    "semantic_hash": "fc5fbae9f436c78a35364f431b2309b9"
+  },
+  "src/test/java/MidiControl/TestUtilities/TriggerNameTest.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.205198,
+    "ast_hash": "84ea16285507a15fafe6d35aacd2a4d9",
+    "semantic_hash": "84ea16285507a15fafe6d35aacd2a4d9"
+  },
+  "src/test/java/MidiControl/TestUtilities/probeSysex.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2053645,
+    "ast_hash": "641f9012e5017501ad0d24ac026a0e20",
+    "semantic_hash": "641f9012e5017501ad0d24ac026a0e20"
+  },
+  "src/test/java/MidiControl/functional/CanonicalRegistry/ServerToHardwareTest.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2055314,
+    "ast_hash": "ecb3b719620134a2f84975d6e7275b2b",
+    "semantic_hash": "ecb3b719620134a2f84975d6e7275b2b"
+  },
+  "src/test/java/MidiControl/functional/ContextModel/BankContextTest.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2057104,
+    "ast_hash": "e8c3132696b52ad53fd828ee93338259",
+    "semantic_hash": "e8c3132696b52ad53fd828ee93338259"
+  },
+  "src/test/java/MidiControl/functional/ContextModel/ChannelDetailViewBuilderTest.java": {
+    "mtime": 1796078895.515692,
+    "seen": 1796115024.205884,
+    "ast_hash": "8db52ce87a1bd61b2fec2795da4c6b2b",
+    "semantic_hash": "8db52ce87a1bd61b2fec2795da4c6b2b"
+  },
+  "src/test/java/MidiControl/functional/ContextModel/ContextFactoryTest.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2060542,
+    "ast_hash": "4e6096abc0bed1f559796e83940667ec",
+    "semantic_hash": "4e6096abc0bed1f559796e83940667ec"
+  },
+  "src/test/java/MidiControl/functional/ContextModel/DcaContextDiscovererTest.java": {
+    "mtime": 1795457972.519616,
+    "seen": 1796115024.206224,
+    "ast_hash": "259586d5e79e5ffc9f5cfe6c07cf7689",
+    "semantic_hash": "259586d5e79e5ffc9f5cfe6c07cf7689"
+  },
+  "src/test/java/MidiControl/functional/ContextModel/NameDiscoveryTest.java": {
+    "mtime": 1795898718.443277,
+    "seen": 1796115024.2063944,
+    "ast_hash": "c17f8f16fa49ca5e5e65caba9f601fb2",
+    "semantic_hash": "c17f8f16fa49ca5e5e65caba9f601fb2"
+  },
+  "src/test/java/MidiControl/functional/ContextModel/SystemControlsViewBuilderTest.java": {
+    "mtime": 1794959012.0907903,
+    "seen": 1796115024.2065642,
+    "ast_hash": "2f5d88731b661065230f315af6a40d92",
+    "semantic_hash": "2f5d88731b661065230f315af6a40d92"
+  },
+  "src/test/java/MidiControl/functional/Control/ControlInstanceTest.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2067375,
+    "ast_hash": "949bd1b5533a748779af4ff98a7e1c8e",
+    "semantic_hash": "949bd1b5533a748779af4ff98a7e1c8e"
+  },
+  "src/test/java/MidiControl/functional/Control/DiscoveryTest.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2069044,
+    "ast_hash": "e0ee4b8ac297bff60fa7f49f043f06c8",
+    "semantic_hash": "e0ee4b8ac297bff60fa7f49f043f06c8"
+  },
+  "src/test/java/MidiControl/functional/GuiToHardware/GuiToHardwareChangeTest.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2070682,
+    "ast_hash": "e93720046c403b328593e26ac2cfbcc7",
+    "semantic_hash": "e93720046c403b328593e26ac2cfbcc7"
+  },
+  "src/test/java/MidiControl/functional/HardwareToServer/SendNrpnChangeTest.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2072318,
+    "ast_hash": "0581d962241857745b45382e0d773d5c",
+    "semantic_hash": "0581d962241857745b45382e0d773d5c"
+  },
+  "src/test/java/MidiControl/functional/HardwareToServer/SendSysexChangeTest.java": {
+    "mtime": 1794186998.7349968,
+    "seen": 1796115024.2073977,
+    "ast_hash": "b9b641e1be6eb88718386ede34264885",
+    "semantic_hash": "b9b641e1be6eb88718386ede34264885"
+  },
+  "src/test/java/MidiControl/functional/HardwareToServer/SendSysexToWebSocketTest.java": {
+    "mtime": 1794236343.6457748,
+    "seen": 1796115024.2075715,
+    "ast_hash": "4bd6e73c50f920f6bfd0d00142fb171f",
+    "semantic_hash": "4bd6e73c50f920f6bfd0d00142fb171f"
+  },
+  "src/test/java/MidiControl/functional/MidiServer/MidiServerSysexTest.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2077487,
+    "ast_hash": "8fb8ae301dcf6657f67544e6d24fa32f",
+    "semantic_hash": "8fb8ae301dcf6657f67544e6d24fa32f"
+  },
+  "src/test/java/MidiControl/functional/MidiServer/MidiServerTest.java": {
+    "mtime": 1795078958.8419745,
+    "seen": 1796115024.20792,
+    "ast_hash": "66c63b4cf9f0772dc36d927184250779",
+    "semantic_hash": "66c63b4cf9f0772dc36d927184250779"
+  },
+  "src/test/java/MidiControl/functional/Services/GetServerIPTest.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2080905,
+    "ast_hash": "bf3ecce16c0c3ec89a896677e0528d48",
+    "semantic_hash": "bf3ecce16c0c3ec89a896677e0528d48"
+  },
+  "src/test/java/MidiControl/functional/Services/MidiDeviceServiceTest.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.20826,
+    "ast_hash": "9242725ad0aa5d7ff0cb72ec26680589",
+    "semantic_hash": "9242725ad0aa5d7ff0cb72ec26680589"
+  },
+  "src/test/java/MidiControl/functional/UserInterface/NameAssemblerFunctional01V96iTest.java": {
+    "mtime": 1795898718.443777,
+    "seen": 1796115024.2084367,
+    "ast_hash": "0c1941f6e53ac5a71f18c293a3d1b70e",
+    "semantic_hash": "0c1941f6e53ac5a71f18c293a3d1b70e"
+  },
+  "src/test/java/MidiControl/functional/UserInterface/NameAssemblerFunctionalm7clTest.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2086163,
+    "ast_hash": "4b5e521ead5fcb98f9efac08a1525fc7",
+    "semantic_hash": "4b5e521ead5fcb98f9efac08a1525fc7"
+  },
+  "src/test/java/MidiControl/integration/EmbeddedPatchEndpointsTest.java": {
+    "mtime": 1795969149.632014,
+    "seen": 1796115024.2087963,
+    "ast_hash": "46681397deaf08bba9cecc4b930bfe01",
+    "semantic_hash": "46681397deaf08bba9cecc4b930bfe01"
+  },
+  "src/test/java/MidiControl/performance/ResolveSysexTest.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2089655,
+    "ast_hash": "a12ae705bd04ddcf203182e452ae31da",
+    "semantic_hash": "a12ae705bd04ddcf203182e452ae31da"
+  },
+  "src/test/java/MidiControl/unit/Access/AuthenticateTest.java": {
+    "mtime": 1794161089.1102607,
+    "seen": 1796115024.209134,
+    "ast_hash": "c67cc44f695bb177904b6b1dbbdf5ca8",
+    "semantic_hash": "c67cc44f695bb177904b6b1dbbdf5ca8"
+  },
+  "src/test/java/MidiControl/unit/Access/CredentialStoreTest.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2093046,
+    "ast_hash": "9c8ca4974939bca5d4616bf0c5422b3f",
+    "semantic_hash": "9c8ca4974939bca5d4616bf0c5422b3f"
+  },
+  "src/test/java/MidiControl/unit/Access/PasswordManagerTest.java": {
+    "mtime": 1794161089.1112688,
+    "seen": 1796115024.209475,
+    "ast_hash": "cde54ea0705cf9be1aa7946911e10738",
+    "semantic_hash": "cde54ea0705cf9be1aa7946911e10738"
+  },
+  "src/test/java/MidiControl/unit/BroadcastBufferTest.java": {
+    "mtime": 1794074033.0118444,
+    "seen": 1796115024.2096446,
+    "ast_hash": "7ab9d5acf3c4eae60749747022cbbd94",
+    "semantic_hash": "7ab9d5acf3c4eae60749747022cbbd94"
+  },
+  "src/test/java/MidiControl/unit/ContextModel/BusContextDiscovererTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2098227,
+    "ast_hash": "cb6af4f14215a321fc12e91fc0e2e9e3",
+    "semantic_hash": "cb6af4f14215a321fc12e91fc0e2e9e3"
+  },
+  "src/test/java/MidiControl/unit/ContextModel/ChannelContextDiscovererTest.java": {
+    "mtime": 1794765334.4075708,
+    "seen": 1796115024.2100172,
+    "ast_hash": "0928c58a96f1183d28b9a1b9562461e1",
+    "semantic_hash": "0928c58a96f1183d28b9a1b9562461e1"
+  },
+  "src/test/java/MidiControl/unit/ContextModel/ContextDiscoveryTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2101994,
+    "ast_hash": "6e285b5b63d0ff825de675a7d489b92f",
+    "semantic_hash": "6e285b5b63d0ff825de675a7d489b92f"
+  },
+  "src/test/java/MidiControl/unit/ContextModel/ContextFactoryTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2103791,
+    "ast_hash": "333a97886690d9adc01c7c7791f482d7",
+    "semantic_hash": "333a97886690d9adc01c7c7791f482d7"
+  },
+  "src/test/java/MidiControl/unit/ContextModel/ContextTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2105584,
+    "ast_hash": "b89045b7dea3db59893a46713afbc04f",
+    "semantic_hash": "b89045b7dea3db59893a46713afbc04f"
+  },
+  "src/test/java/MidiControl/unit/ContextModel/ControlSchemaTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2107286,
+    "ast_hash": "2c48d6d3bc7bd7d1338601d0fc45e6e9",
+    "semantic_hash": "2c48d6d3bc7bd7d1338601d0fc45e6e9"
+  },
+  "src/test/java/MidiControl/unit/ContextModel/DcaContextDiscovererTest.java": {
+    "mtime": 1795457972.5201144,
+    "seen": 1796115024.2109106,
+    "ast_hash": "5d30e14ac9b2da4ba4bd044b228b3692",
+    "semantic_hash": "5d30e14ac9b2da4ba4bd044b228b3692"
+  },
+  "src/test/java/MidiControl/unit/ContextModel/InputChannelSendsOnFaderViewBuilderTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2110817,
+    "ast_hash": "2f86dd9de76041703f8ec2b33347266d",
+    "semantic_hash": "2f86dd9de76041703f8ec2b33347266d"
+  },
+  "src/test/java/MidiControl/unit/ContextModel/InputChannelStripViewBuilderTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2112613,
+    "ast_hash": "5e2be2176e265ade420139ffc17cfc01",
+    "semantic_hash": "5e2be2176e265ade420139ffc17cfc01"
+  },
+  "src/test/java/MidiControl/unit/ContextModel/MixAuxBusViewBuilderTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2114604,
+    "ast_hash": "4f9e5d86b2d936f9e25686d3c1fde671",
+    "semantic_hash": "4f9e5d86b2d936f9e25686d3c1fde671"
+  },
+  "src/test/java/MidiControl/unit/ContextModel/SystemControlsViewBuilderDcaTest.java": {
+    "mtime": 1795457972.5206144,
+    "seen": 1796115024.211634,
+    "ast_hash": "b6f71b0ac4a0dec746d394c9056116d6",
+    "semantic_hash": "b6f71b0ac4a0dec746d394c9056116d6"
+  },
+  "src/test/java/MidiControl/unit/Control/CanonicalControl/CanonicalMappingTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.211834,
+    "ast_hash": "38696ce3447dde797df2720f5a8ef007",
+    "semantic_hash": "38696ce3447dde797df2720f5a8ef007"
+  },
+  "src/test/java/MidiControl/unit/Control/CanonicalRegistry/CanonicalRegistryTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2120078,
+    "ast_hash": "4dfa5798ecac258bed24ea03020d9198",
+    "semantic_hash": "4dfa5798ecac258bed24ea03020d9198"
+  },
+  "src/test/java/MidiControl/unit/Control/CanonicalRegistry/CanonicalUpdateTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2121797,
+    "ast_hash": "f135e8d9577644e85e88d6994a9ff852",
+    "semantic_hash": "f135e8d9577644e85e88d6994a9ff852"
+  },
+  "src/test/java/MidiControl/unit/Control/ControlInstanceTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2123492,
+    "ast_hash": "abe35a57d617dfcad0c8de3a52ad901a",
+    "semantic_hash": "abe35a57d617dfcad0c8de3a52ad901a"
+  },
+  "src/test/java/MidiControl/unit/GuiTest/GuiBroadcastListenerTest.java": {
+    "mtime": 1794765334.4080708,
+    "seen": 1796115024.2125342,
+    "ast_hash": "b5118ce446161c938b07a800f0ce7d1a",
+    "semantic_hash": "b5118ce446161c938b07a800f0ce7d1a"
+  },
+  "src/test/java/MidiControl/unit/GuiTest/GuiInputHandlerTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.212706,
+    "ast_hash": "6e52c4fee98aa0c8d9cd7af6724fbcc3",
+    "semantic_hash": "6e52c4fee98aa0c8d9cd7af6724fbcc3"
+  },
+  "src/test/java/MidiControl/unit/LocalServiceDiscoveryTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.212875,
+    "ast_hash": "45e6e0e1c158f497d3967ea2edde8aec",
+    "semantic_hash": "45e6e0e1c158f497d3967ea2edde8aec"
+  },
+  "src/test/java/MidiControl/unit/MidiDeviceManager/ConfigDirectoryTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2130442,
+    "ast_hash": "36ca9782686429499cc212070b74b8c9",
+    "semantic_hash": "36ca9782686429499cc212070b74b8c9"
+  },
+  "src/test/java/MidiControl/unit/MidiDeviceManager/DeskDiscoveryTest.java": {
+    "mtime": 1794525547.6368327,
+    "seen": 1796115024.2132177,
+    "ast_hash": "00125e7f01bade7b6163228506939627",
+    "semantic_hash": "00125e7f01bade7b6163228506939627"
+  },
+  "src/test/java/MidiControl/unit/MidiDeviceManager/M7CLSimulatorMidiDeviceTest.java": {
+    "mtime": 1794525547.6373322,
+    "seen": 1796115024.2134004,
+    "ast_hash": "c6bd0bc1db027cc14384d8ef0862e309",
+    "semantic_hash": "c6bd0bc1db027cc14384d8ef0862e309"
+  },
+  "src/test/java/MidiControl/unit/MidiDeviceManager/MidiDeviceUtilsTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2135963,
+    "ast_hash": "64e6e738a74e80b948deef541e060f04",
+    "semantic_hash": "64e6e738a74e80b948deef541e060f04"
+  },
+  "src/test/java/MidiControl/unit/MidiDeviceManager/MidiIoManagerTest.java": {
+    "mtime": 1794525547.637832,
+    "seen": 1796115024.2137792,
+    "ast_hash": "e12584989f07ea3bcc30faba38bdf091",
+    "semantic_hash": "e12584989f07ea3bcc30faba38bdf091"
+  },
+  "src/test/java/MidiControl/unit/MidiDeviceManager/MidiSendEnginePriorityTest.java": {
+    "mtime": 1794525547.637832,
+    "seen": 1796115024.2139494,
+    "ast_hash": "3406b0612fb584c6898b26fe4bcb9b8a",
+    "semantic_hash": "3406b0612fb584c6898b26fe4bcb9b8a"
+  },
+  "src/test/java/MidiControl/unit/MidiDeviceManager/MidiSendEngineStressTest.java": {
+    "mtime": 1794236343.6467755,
+    "seen": 1796115024.2141206,
+    "ast_hash": "4e27d183e81f9b3b8783e12ee779d1ba",
+    "semantic_hash": "4e27d183e81f9b3b8783e12ee779d1ba"
+  },
+  "src/test/java/MidiControl/unit/MidiDeviceManager/O1V96iSimulatorMidiDeviceTest.java": {
+    "mtime": 1794759003.364053,
+    "seen": 1796115024.2142966,
+    "ast_hash": "1a7f87657084f642795f5fe59598c33b",
+    "semantic_hash": "1a7f87657084f642795f5fe59598c33b"
+  },
+  "src/test/java/MidiControl/unit/MidiDeviceManager/ReceiverWrapperTest.java": {
+    "mtime": 1794525547.6388323,
+    "seen": 1796115024.214476,
+    "ast_hash": "a826603dfa56c168cc6930408bc9a9e9",
+    "semantic_hash": "a826603dfa56c168cc6930408bc9a9e9"
+  },
+  "src/test/java/MidiControl/unit/MidiDeviceManager/SettingsTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2146392,
+    "ast_hash": "0222d5a0bb946a8c3f9e99487d8dc5be",
+    "semantic_hash": "0222d5a0bb946a8c3f9e99487d8dc5be"
+  },
+  "src/test/java/MidiControl/unit/MidiDeviceManager/TelemetryTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.214802,
+    "ast_hash": "95654718c182a64c771b664de25e3922",
+    "semantic_hash": "95654718c182a64c771b664de25e3922"
+  },
+  "src/test/java/MidiControl/unit/MidiDeviceManager/TransmitterWrapperTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.214964,
+    "ast_hash": "e599c0061d6a8b169d1d80ca5bd3ebc9",
+    "semantic_hash": "e599c0061d6a8b169d1d80ca5bd3ebc9"
+  },
+  "src/test/java/MidiControl/unit/MidiInputReceiverTest.java": {
+    "mtime": 1794525547.6393318,
+    "seen": 1796115024.2151444,
+    "ast_hash": "e87e10765ade89aa2be3de92ec5271b5",
+    "semantic_hash": "e87e10765ade89aa2be3de92ec5271b5"
+  },
+  "src/test/java/MidiControl/unit/NrpnUtils/NrpnMappingLoaderTest.java": {
+    "mtime": 1794958603.8094811,
+    "seen": 1796115024.2153158,
+    "ast_hash": "6baa9bc6b57fbde5fe404419da409e94",
+    "semantic_hash": "6baa9bc6b57fbde5fe404419da409e94"
+  },
+  "src/test/java/MidiControl/unit/NrpnUtils/NrpnMappingTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.215486,
+    "ast_hash": "802cbd8b399db44458dc0460cb43116a",
+    "semantic_hash": "802cbd8b399db44458dc0460cb43116a"
+  },
+  "src/test/java/MidiControl/unit/NrpnUtils/NrpnParserTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2156482,
+    "ast_hash": "4d970d5554890130fdad48bf12f5b416",
+    "semantic_hash": "4d970d5554890130fdad48bf12f5b416"
+  },
+  "src/test/java/MidiControl/unit/NrpnUtils/NrpnRegistryTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2158103,
+    "ast_hash": "8320cb53b1aa72ac9da330ccc4840b83",
+    "semantic_hash": "8320cb53b1aa72ac9da330ccc4840b83"
+  },
+  "src/test/java/MidiControl/unit/Routing/OutputRouterTest.java": {
+    "mtime": 1794958603.8104804,
+    "seen": 1796115024.2159722,
+    "ast_hash": "bd3a579f6b38aae551f61818f1e321d6",
+    "semantic_hash": "bd3a579f6b38aae551f61818f1e321d6"
+  },
+  "src/test/java/MidiControl/unit/Routing/ServerRouterEnvelopeTest.java": {
+    "mtime": 1794525547.639832,
+    "seen": 1796115024.216135,
+    "ast_hash": "2603bb994a30fce039261c99d6e8fcba",
+    "semantic_hash": "2603bb994a30fce039261c99d6e8fcba"
+  },
+  "src/test/java/MidiControl/unit/Routing/ServerRouterTest.java": {
+    "mtime": 1794759003.3650532,
+    "seen": 1796115024.216304,
+    "ast_hash": "bef0fa307a45339c1754f2dd6a4c9007",
+    "semantic_hash": "bef0fa307a45339c1754f2dd6a4c9007"
+  },
+  "src/test/java/MidiControl/unit/Routing/SubscriptionManagerBasicTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2164764,
+    "ast_hash": "45ed5a1eb17629b5b4f0a983ab96ca21",
+    "semantic_hash": "45ed5a1eb17629b5b4f0a983ab96ca21"
+  },
+  "src/test/java/MidiControl/unit/Routing/WebSocketDeliveryStressTest.java": {
+    "mtime": 1794236343.6467755,
+    "seen": 1796115024.2166424,
+    "ast_hash": "aff1aaf273a150b1e1a3d7eae6677080",
+    "semantic_hash": "aff1aaf273a150b1e1a3d7eae6677080"
+  },
+  "src/test/java/MidiControl/unit/Routing/WebSocketEndpointTest.java": {
+    "mtime": 1794525547.6408322,
+    "seen": 1796115024.2168055,
+    "ast_hash": "a31fe98694b5100db7cd74c4ac995b99",
+    "semantic_hash": "a31fe98694b5100db7cd74c4ac995b99"
+  },
+  "src/test/java/MidiControl/unit/Routing/WebSocketPeerAddressRegistryTest.java": {
+    "mtime": 1794161089.1112688,
+    "seen": 1796115024.2169685,
+    "ast_hash": "cfac79570bbe4a111f774fdca07e55ff",
+    "semantic_hash": "cfac79570bbe4a111f774fdca07e55ff"
+  },
+  "src/test/java/MidiControl/unit/ServerShutdownTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2171314,
+    "ast_hash": "a8324f2fe82e18c0ff0695fc56aa44ff",
+    "semantic_hash": "a8324f2fe82e18c0ff0695fc56aa44ff"
+  },
+  "src/test/java/MidiControl/unit/ServerStatusTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2172995,
+    "ast_hash": "a8e250fd09f39548466451dcbc44d4c5",
+    "semantic_hash": "a8e250fd09f39548466451dcbc44d4c5"
+  },
+  "src/test/java/MidiControl/unit/Server/MidiServerListenerTest.java": {
+    "mtime": 1794765334.4085708,
+    "seen": 1796115024.2174647,
+    "ast_hash": "beccf866941ba038c3d3b75e33be4c96",
+    "semantic_hash": "beccf866941ba038c3d3b75e33be4c96"
+  },
+  "src/test/java/MidiControl/unit/Server/MidiServerTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2176507,
+    "ast_hash": "2ac84ed531a48c4bdaab093f24df71af",
+    "semantic_hash": "2ac84ed531a48c4bdaab093f24df71af"
+  },
+  "src/test/java/MidiControl/unit/Server/Protocol/NotifyClientTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2178128,
+    "ast_hash": "a3d60a4b520cc8a01604471f83193076",
+    "semantic_hash": "a3d60a4b520cc8a01604471f83193076"
+  },
+  "src/test/java/MidiControl/unit/Server/Protocol/ServerEventSerializerTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2179768,
+    "ast_hash": "61ef112f7c3be33c158a40fa69d45587",
+    "semantic_hash": "61ef112f7c3be33c158a40fa69d45587"
+  },
+  "src/test/java/MidiControl/unit/Server/Protocol/ServerEventTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2181408,
+    "ast_hash": "f2aea3a00f8ec9705c9890fc7a9b3515",
+    "semantic_hash": "f2aea3a00f8ec9705c9890fc7a9b3515"
+  },
+  "src/test/java/MidiControl/unit/Server/Protocol/ServerRequestParserTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2183113,
+    "ast_hash": "e86ffd5103656eb101ea0e5b1b93c627",
+    "semantic_hash": "e86ffd5103656eb101ea0e5b1b93c627"
+  },
+  "src/test/java/MidiControl/unit/Server/Protocol/ServerRequestTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2184823,
+    "ast_hash": "8f9b69c80373d4e74cf8828e654a6f6b",
+    "semantic_hash": "8f9b69c80373d4e74cf8828e654a6f6b"
+  },
+  "src/test/java/MidiControl/unit/Server/RehydrationManagerTest.java": {
+    "mtime": 1794525547.641332,
+    "seen": 1796115024.2186472,
+    "ast_hash": "68764612c5faf403ffbba454b425c9fb",
+    "semantic_hash": "68764612c5faf403ffbba454b425c9fb"
+  },
+  "src/test/java/MidiControl/unit/Services/SetSystemPasswordServletTest.java": {
+    "mtime": 1794161089.1122663,
+    "seen": 1796115024.2188087,
+    "ast_hash": "bbd19973da4ea2343c03d9d04a8e5108",
+    "semantic_hash": "bbd19973da4ea2343c03d9d04a8e5108"
+  },
+  "src/test/java/MidiControl/unit/StartupFailureMessageTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2189724,
+    "ast_hash": "771fca76665e2216128d5accaf9719f0",
+    "semantic_hash": "771fca76665e2216128d5accaf9719f0"
+  },
+  "src/test/java/MidiControl/unit/SysexUtils/MappingFilesTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2191353,
+    "ast_hash": "32677c061379f8eb0ad2eda379be5dc5",
+    "semantic_hash": "32677c061379f8eb0ad2eda379be5dc5"
+  },
+  "src/test/java/MidiControl/unit/SysexUtils/ModelNumbersTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.219306,
+    "ast_hash": "f225f3bec6bf0d980482d6671c1f7e82",
+    "semantic_hash": "f225f3bec6bf0d980482d6671c1f7e82"
+  },
+  "src/test/java/MidiControl/unit/SysexUtils/SysexMappingLoaderTest.java": {
+    "mtime": 1794759003.3655534,
+    "seen": 1796115024.219472,
+    "ast_hash": "c7453439b1d7c4582d52f5e63a61b3ef",
+    "semantic_hash": "c7453439b1d7c4582d52f5e63a61b3ef"
+  },
+  "src/test/java/MidiControl/unit/SysexUtils/SysexParserInitTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2196352,
+    "ast_hash": "85d5a95a31eecb78320c5e47dadece7c",
+    "semantic_hash": "85d5a95a31eecb78320c5e47dadece7c"
+  },
+  "src/test/java/MidiControl/unit/SysexUtils/SysexParserNoMappingsTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2197967,
+    "ast_hash": "826fca1bf3a1e54e2fc2f9eee15619bd",
+    "semantic_hash": "826fca1bf3a1e54e2fc2f9eee15619bd"
+  },
+  "src/test/java/MidiControl/unit/SysexUtils/SysexParserTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.219959,
+    "ast_hash": "7c81cc07e31877c7cffcd7c1f968976c",
+    "semantic_hash": "7c81cc07e31877c7cffcd7c1f968976c"
+  },
+  "src/test/java/MidiControl/unit/SysexUtils/SysexRegistryTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2201223,
+    "ast_hash": "3c2ad75e067c70c5ce47ccb9a54987ad",
+    "semantic_hash": "3c2ad75e067c70c5ce47ccb9a54987ad"
+  },
+  "src/test/java/MidiControl/unit/Telemetry/FakeSendEngine.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2202957,
+    "ast_hash": "397afb481f2ef643189d7dc7e170c535",
+    "semantic_hash": "397afb481f2ef643189d7dc7e170c535"
+  },
+  "src/test/java/MidiControl/unit/Telemetry/MidiTelemetryTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2204788,
+    "ast_hash": "09aff5df4303d55a186d9de3883d20aa",
+    "semantic_hash": "09aff5df4303d55a186d9de3883d20aa"
+  },
+  "src/test/java/MidiControl/unit/TestDispatchTarget.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2206423,
+    "ast_hash": "470acdf51a745dbac1034a46359f6c91",
+    "semantic_hash": "470acdf51a745dbac1034a46359f6c91"
+  },
+  "src/test/java/MidiControl/unit/UserInterface/Bank/UiBankFactoryTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2208054,
+    "ast_hash": "d6d645dabc83c84a38685b11c2144af5",
+    "semantic_hash": "d6d645dabc83c84a38685b11c2144af5"
+  },
+  "src/test/java/MidiControl/unit/UserInterface/Codec/ChannelNameAssemblerTriggerTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.220971,
+    "ast_hash": "f0947a40efa15649754172716ec44837",
+    "semantic_hash": "f0947a40efa15649754172716ec44837"
+  },
+  "src/test/java/MidiControl/unit/UserInterface/Codec/Packed32CodecTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.221183,
+    "ast_hash": "87ea784858d8441f705b42450a59e0bf",
+    "semantic_hash": "87ea784858d8441f705b42450a59e0bf"
+  },
+  "src/test/java/MidiControl/unit/UserInterface/Codec/PerByteCodecTest.java": {
+    "mtime": 1794074033.0275943,
+    "seen": 1796115024.2214043,
+    "ast_hash": "ad3ccf38ae305e3a5fc04b371583ca83",
+    "semantic_hash": "ad3ccf38ae305e3a5fc04b371583ca83"
+  },
+  "src/test/java/MidiControl/unit/UserInterface/DynamicNavigationModelTest.java": {
+    "mtime": 1794074033.0432787,
+    "seen": 1796115024.2215822,
+    "ast_hash": "0ac96ad94371bc948732db36164abc4a",
+    "semantic_hash": "0ac96ad94371bc948732db36164abc4a"
+  },
+  "src/test/java/MidiControl/unit/UserInterface/DynamicUiInputModelTest.java": {
+    "mtime": 1794074033.0432787,
+    "seen": 1796115024.2217531,
+    "ast_hash": "3e1dc2b33ededd2b432446c3ee207516",
+    "semantic_hash": "3e1dc2b33ededd2b432446c3ee207516"
+  },
+  "src/test/java/MidiControl/unit/UserInterface/DynamicUiModelTestForAuxMix.java": {
+    "mtime": 1794074033.0432787,
+    "seen": 1796115024.2219415,
+    "ast_hash": "4cacb1cf01bb4bf26dd0a59dbdee7862",
+    "semantic_hash": "4cacb1cf01bb4bf26dd0a59dbdee7862"
+  },
+  "src/test/java/MidiControl/unit/UserInterface/M7clCodecTest.java": {
+    "mtime": 1794074033.0432787,
+    "seen": 1796115024.2221472,
+    "ast_hash": "5705130d59ae30aec856a177a5a66a12",
+    "semantic_hash": "5705130d59ae30aec856a177a5a66a12"
+  },
+  "src/test/java/MidiControl/unit/UserInterface/Meter/MeterBatchSerializerTest.java": {
+    "mtime": 1794074033.0432787,
+    "seen": 1796115024.2223468,
+    "ast_hash": "59f27e1094fc72d3548f87d401795e61",
+    "semantic_hash": "59f27e1094fc72d3548f87d401795e61"
+  },
+  "src/test/java/MidiControl/unit/UserInterface/Meter/MeterRequestTest.java": {
+    "mtime": 1794525547.641832,
+    "seen": 1796115024.2225513,
+    "ast_hash": "059ae80a6ba53fab24ae5ac271fa3853",
+    "semantic_hash": "059ae80a6ba53fab24ae5ac271fa3853"
+  },
+  "src/test/java/MidiControl/unit/UserInterface/Meter/MeterSimpleParserTest.java": {
+    "mtime": 1794759003.366053,
+    "seen": 1796115024.222721,
+    "ast_hash": "5f86dc7623e4ab51ab89fa4f9ef61070",
+    "semantic_hash": "5f86dc7623e4ab51ab89fa4f9ef61070"
+  },
+  "src/test/java/MidiControl/unit/UserInterface/Meter/MeterToolsTest.java": {
+    "mtime": 1794759003.3665547,
+    "seen": 1796115024.2228901,
+    "ast_hash": "32a34d052a0e8aa3754710a539a10dfd",
+    "semantic_hash": "32a34d052a0e8aa3754710a539a10dfd"
+  },
+  "src/test/java/MidiControl/unit/UserInterface/NameAssemblerTest.java": {
+    "mtime": 1795898718.4442763,
+    "seen": 1796115024.2230859,
+    "ast_hash": "b5ba5cd0ef776020dc30a6239dc739de",
+    "semantic_hash": "b5ba5cd0ef776020dc30a6239dc739de"
+  },
+  "src/test/webapp/run-strip-pool.mjs": {
+    "mtime": 1794958603.8114796,
+    "seen": 1796115024.2232664,
+    "ast_hash": "8db8c351ab624a6f419b4622b4e5f1b5",
+    "semantic_hash": "8db8c351ab624a6f419b4622b4e5f1b5"
+  }
+}
