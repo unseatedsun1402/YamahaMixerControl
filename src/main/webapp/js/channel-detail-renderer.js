@@ -36,18 +36,18 @@ const SECTION_TITLES = {
  */
 const SECTION_ORDER = [
     "input.control",
-    "channel.mute",
     "channel.solo",
-    "channel.mute-groups",
+    "channel.mute",
     "channel.pair",
     "input.pan",
     "bus.pan",
+    "channel.mute-groups",
     "channel.attenuation",
     "input.patch",
     "input.eq",
-    "input.bus-routing",
     "input.dynamics",
     "input.send",
+    "input.bus-routing",
     "input.fader",
     "bus.fader"
 ];
@@ -61,12 +61,12 @@ const COLUMN_GROUPS = {
         "channel.pair",
         "input.pan",
         "bus.pan",
-        "input.patch",
-        "input.dynamics"
+        "channel.attenuation",
+        "input.patch"
     ]),
     center: new Set([
-        "channel.attenuation",
-        "input.eq"
+        "input.eq",
+        "input.dynamics"
     ]),
     right: new Set([
         "input.send",
@@ -137,8 +137,9 @@ export function renderChannelDetail(model) {
         grouped[c.uiGroup].push(c);
     }
 
-    if (grouped["input.eq"] && grouped["channel.attenuation"]) {
-        grouped["input.eq"].push(...grouped["channel.attenuation"]);
+    if (grouped["channel.attenuation"]) {
+        if (!grouped["input.patch"]) grouped["input.patch"] = [];
+        grouped["input.patch"].push(...grouped["channel.attenuation"]);
         delete grouped["channel.attenuation"];
     }
 
@@ -171,6 +172,10 @@ export function renderChannelDetail(model) {
             for (const control of controls) {
                 section.appendChild(renderControl(control));
             }
+        }
+
+        if (controls.length === 1) {
+            section.classList.add("detail-section-single-control");
         }
 
         columns[columnName].appendChild(section);
@@ -234,6 +239,18 @@ export function getDetailPanel() {
  */
 function enhanceCompositeWidgets(panel) {
     panel.querySelectorAll(".section").forEach(section => {
+        const preampControls = section.querySelectorAll(
+            '[data-role="INPUT_PATCH"], [data-role="INPUT_ATTENUATION"], ' +
+            '[data-role="INPUT_HA_GAIN"], [data-role="INPUT_HA_PHANTOM"], ' +
+            '[data-role="INPUT_PHASE"]'
+        );
+        if (section.dataset.group === "input.patch" || preampControls.length > 1) {
+            const grid = document.createElement("div");
+            grid.className = "preamp-grid";
+            preampControls.forEach(control => grid.appendChild(control));
+            section.appendChild(grid);
+        }
+
         const hasChannelOn =
             section.querySelector('[data-role="INPUT_CHANNEL_ON"]');
         const hasDynamics =

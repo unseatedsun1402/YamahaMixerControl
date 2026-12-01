@@ -141,7 +141,7 @@ function setThumbPosition(thumb, value, min, max) {
     );
     thumb.style.setProperty(
         "--fader-position-y",
-        `calc(${(1 - pct) * 100}% - 20px)`
+        `clamp(20px, ${(1 - pct) * 100}%, calc(100% - 20px))`
     );
 }
 
