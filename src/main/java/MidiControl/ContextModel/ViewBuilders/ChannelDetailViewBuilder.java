@@ -160,7 +160,7 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
         ControlInstance ha = findInstance(all, "kInputAttenuator", "kAtt");
         if (ha != null) {
             result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
-                    ha, "ATTENUATION", "channel.attenuation", "Attenuation",
+                    ha, "ATTENUATION", "input.patch", "Attenuation",
                     ControlType.KNOB, VIEW_TYPE, viewSuffix,
                     "INPUT_ATTENUATION", null));
         }
@@ -173,6 +173,30 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
                     "Input source", ControlType.SELECT, viewSuffix, "INPUT_PATCH", null);
             patch.options = ChannelMapLoader.loadSources(registry.getDeskType());
             result.add(patch);
+        }
+
+        ControlInstance haGain = registry.find(channelIndex, "kInputHA", "kHAGain");
+        if (haGain != null) {
+            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
+                    haGain, "HA_GAIN", "input.patch", "HA Gain",
+                    ControlType.KNOB, VIEW_TYPE, viewSuffix,
+                    "INPUT_HA_GAIN", null));
+        }
+
+        ControlInstance phantom = registry.find(channelIndex, "kInputHA", "kHAPhantom");
+        if (phantom != null) {
+            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
+                    phantom, "HA_PHANTOM", "input.patch", "48V",
+                    ControlType.TOGGLE, VIEW_TYPE, viewSuffix,
+                    "INPUT_HA_PHANTOM", null));
+        }
+
+        ControlInstance phase = findInstance(all, "kInputPhase", "kPhase");
+        if (phase != null) {
+            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
+                    phase, "HA_PHASE", "input.patch", "\u03A9",
+                    ControlType.TOGGLE, VIEW_TYPE, viewSuffix,
+                    "INPUT_PHASE", null));
         }
 
         addMuteGroups(result, all, "kInputMute", "kInputGroup", viewSuffix);

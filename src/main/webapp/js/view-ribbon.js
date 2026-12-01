@@ -14,6 +14,34 @@ export function buildViewRibbonFromModel(
     panel.replaceChildren();
     if (deskStatusElement) panel.appendChild(deskStatusElement);
 
+    let longFaders = false;
+    try {
+        longFaders = localStorage.getItem("mixer.longFaders") === "true";
+    } catch {
+        longFaders = false;
+    }
+
+    document.body.classList.toggle("long-faders", longFaders);
+
+    const longFaderBtn = document.createElement("button");
+    longFaderBtn.type = "button";
+    longFaderBtn.className = "sof-btn soft-key long-faders-btn";
+    longFaderBtn.textContent = "LONG FADERS";
+    longFaderBtn.setAttribute("aria-pressed", String(longFaders));
+    longFaderBtn.classList.toggle("active", longFaders);
+    longFaderBtn.addEventListener("click", () => {
+        const enabled = !document.body.classList.contains("long-faders");
+        document.body.classList.toggle("long-faders", enabled);
+        longFaderBtn.classList.toggle("active", enabled);
+        longFaderBtn.setAttribute("aria-pressed", String(enabled));
+        try {
+            localStorage.setItem("mixer.longFaders", String(enabled));
+        } catch {
+            // Long-fader mode remains active for this page session.
+        }
+    });
+    panel.appendChild(longFaderBtn);
+
     const settingsLink = document.createElement("a");
     settingsLink.className = "sof-btn soft-key page-nav-link";
     settingsLink.href = "/MidiControl/settings.html";
@@ -116,31 +144,6 @@ export function buildViewRibbonFromModel(
             btn
         );
     }
-
-    // EDIT
-    const editBtn =
-        document.createElement(
-            "button"
-        );
-
-    editBtn.className =
-        "sof-btn soft-key edit-btn off";
-
-    editBtn.textContent =
-        "EDIT";
-
-    editBtn.addEventListener(
-        "click",
-        () => {
-            handleSofSelection(
-                "EDIT"
-            );
-        }
-    );
-
-    panel.appendChild(
-        editBtn
-    );
 
 }
 

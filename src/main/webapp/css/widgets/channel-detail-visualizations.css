@@ -10,12 +10,13 @@
 }
 
 .eq-response-graph {
-    max-height: 150px;
+    height: var(--mix-detail-graph-height);
+    max-height: var(--mix-detail-graph-height);
 }
 
 .gate-response-graph,
 .compressor-response-graph {
-    height: 64px;
+    height: var(--mix-detail-dynamics-height);
     margin: 0;
     overflow: hidden;
 }

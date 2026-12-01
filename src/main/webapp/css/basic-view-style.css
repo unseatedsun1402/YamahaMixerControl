@@ -82,6 +82,14 @@ body {
     box-shadow: inset 0 1px 0 var(--mix-color-strip-highlight), 0 2px 6px var(--mix-color-strip-shadow);
 }
 
+.channel-strip::before {
+    content: "";
+    height: 2px;
+    flex: 0 0 2px;
+    margin: -8px -8px 6px;
+    background: var(--mix-color-display-blue-bright);
+}
+
 .strip-top {
     flex-shrink: 0;
     margin-bottom: 8px;
@@ -147,6 +155,30 @@ body {
     border-top: 1px solid var(--mix-color-section-border);
 }
 
+body.long-faders .strip-scroll-area {
+    display: none;
+}
+
+body.long-faders .channel-strip {
+    overflow: hidden;
+}
+
+body.long-faders .strip-fader-area {
+    flex: 1 1 auto;
+    max-height: none;
+}
+
+body.long-faders .strip-fader-area > .section {
+    margin-top: 0;
+    border-top: 0;
+}
+
+body.long-faders .strip-fader-area .fader-container {
+    height: 100%;
+    max-height: none;
+    min-height: calc(100% - 12px);
+}
+
 .context-header {
     display: flex;
     align-items: center;
@@ -161,6 +193,21 @@ body {
     font-size: 0.78rem;
     font-weight: 700;
     letter-spacing: 0.025em;
+}
+
+.channel-edit-btn {
+    min-width: 52px;
+    min-height: 24px;
+    padding: 3px 8px;
+    background: linear-gradient(160deg, var(--mix-color-button), var(--mix-color-strip-inset));
+    border: 1px solid var(--mix-color-strip-border);
+    border-bottom: 2px solid var(--mix-color-strip-inset);
+    border-radius: 3px;
+    color: var(--mix-color-text);
+    font-family: var(--mix-font-readout);
+    font-size: 0.68rem;
+    text-align: center;
+    text-decoration: none;
 }
 
 .led-meter {

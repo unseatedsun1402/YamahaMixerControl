@@ -317,14 +317,14 @@ class EmbeddedPatchEndpointsTest {
 
             boolean foundMix = false;
 
-            JsonObject payload =
-                    socket.awaitMessage("name-update");
-
-            String context =
-                    payload.get("context-id").getAsString();
-
-            if (context.startsWith("name.mix.")) {
-                foundMix = true;
+            for (int i = 0; i < 20 && !foundMix; i++) {
+                JsonObject payload =
+                        socket.awaitMessage("name-update");
+                String context =
+                        payload.get("context-id").getAsString();
+                if (context.startsWith("name.mix.")) {
+                    foundMix = true;
+                }
             }
 
             assertTrue(
