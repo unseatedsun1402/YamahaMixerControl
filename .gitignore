@@ -15,7 +15,6 @@ build/logs/
 build/jacoco/
 build/libs/*.jar
 .gradle/*
-graphify-out/cache
 .vscode/*
 .continue/*
 bin/*
@@ -28,3 +27,10 @@ ParamChangeList_V350_M7CL.xls
 m7cl_nrpn_mappings.json
 nrpn_learn_report.txt
 src/main/python/__pycache__
+
+# Graphify: keep only instructions, ignore generated graphs and cache
+graphify-out/
+!graphify-out/.graphifyignore
+# (Note: .copilot-instructions.md, scripts/graphify-extract.ps1, 
+#  and .graphifyrc ARE committed for team collaboration)
+
