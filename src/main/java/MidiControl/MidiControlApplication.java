@@ -8,6 +8,7 @@ import MidiControl.Server.ServerStatusWindow;
 import MidiControl.Server.StartupFailureMessage;
 import MidiControl.Services.GetServerIP;
 import MidiControl.Services.LocalServiceDiscovery;
+import MidiControl.Services.MidiControlCompatibilityFilter;
 import MidiControl.Services.SetSystemPasswordServlet;
 import jakarta.servlet.http.HttpServlet;
 import java.awt.GraphicsEnvironment;
@@ -105,6 +106,15 @@ public class MidiControlApplication {
   @Bean
   ServletRegistrationBean<GetServerIP> getServerIpServlet() {
     return new ServletRegistrationBean<>(new GetServerIP(), "/get-server-ip");
+  }
+
+  @Bean
+  FilterRegistrationBean<MidiControlCompatibilityFilter> midiControlCompatibilityFilter() {
+    FilterRegistrationBean<MidiControlCompatibilityFilter> registration =
+        new FilterRegistrationBean<>(new MidiControlCompatibilityFilter());
+    registration.addUrlPatterns("/MidiControl/*");
+    registration.setOrder(1);
+    return registration;
   }
 
   @Bean

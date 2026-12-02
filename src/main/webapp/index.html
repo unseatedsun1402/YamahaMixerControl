@@ -51,8 +51,7 @@
 
   <script>
     // Fetch the server base URL from your servlet
-  const contextPath = window.location.pathname.split('/')[1];
-  const serveUrl = `http://${location.host}/${contextPath}/get-server-ip`;
+  const serveUrl = `http://${location.host}/get-server-ip`;
   fetch(serveUrl)
       .then(r => r.text())
       .then(txt => {

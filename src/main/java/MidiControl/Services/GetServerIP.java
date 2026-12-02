@@ -44,9 +44,9 @@ public class GetServerIP extends HttpServlet {
             return;
         }
 
-        String base = req.getScheme() + "://" +
-                      detectLanIp() + ":" +
-                      req.getServerPort() + "/MidiControl";
+        int serverPort = req.getServerPort();
+        String port = serverPort == 80 ? "" : ":" + serverPort;
+        String base = req.getScheme() + "://" + detectLanIp() + port + "/";
 
         String json = String.format(
             "{\"type\":\"loc-request\",\"payload\":\"%s\"}", 

@@ -245,8 +245,13 @@ class EmbeddedPatchEndpointsTest {
         assertEquals("loc-request", payload.get("type").getAsString());
         String address = payload.get("payload").getAsString();
         assertTrue(address.startsWith("http://"));
-        assertTrue(address.contains(":" + port + "/MidiControl"),
-                "Address should use the embedded server's actual port");
+        if (port == 80) {
+            assertTrue(address.endsWith("/"),
+                    "Address should omit the default port");
+        } else {
+            assertTrue(address.contains(":" + port + "/"),
+                    "Address should use the embedded server's actual port");
+        }
     }
 
     @Test

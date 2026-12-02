@@ -20,8 +20,7 @@
         console.log(">>> MidiControl UI bootstrap running <<<");
 
         // Build WebSocket URL
-        const contextPath = window.location.pathname.split('/')[1];
-        const wsUrl = `ws://${location.host}/${contextPath}/endpoint`;
+        const wsUrl = `ws://${location.host}/endpoint`;
 
         // Create WebSocket client
         const ws = new WebSocketClient(wsUrl);
