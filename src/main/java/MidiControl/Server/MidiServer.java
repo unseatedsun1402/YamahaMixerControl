@@ -75,6 +75,7 @@ public class MidiServer implements Runnable, UiModelService {
   private static final GuiBroadcastListener NO_OP_LISTENER =
       new GuiBroadcastListener((json, ctx) -> {}, canonicalId -> null);
   private RehydrationManager rehydrationManager;
+  private LinkedControlCoordinator linkedControlCoordinator;
   private DeskDiscovery deskDiscovery;
   private DeviceLivenessMonitor livenessMonitor;
 
@@ -88,6 +89,7 @@ public class MidiServer implements Runnable, UiModelService {
         // SysexMappingLoader.loadMappingsFromResource("MidiControl/m7cl_sysex_mappings.json");
         SysexMappingLoader.loadMappingsFromResource("MidiControl/01v96i_sysex_mappings.json");
     this.canonicalRegistry = new CanonicalRegistry(sysexMappings, new SysexParser(sysexMappings));
+    this.canonicalRegistry.setDeskType("YAMAHA_01V96I");
 
     this.canonicalRegistry.addReloadListener(this::onRegistryReloaded);
     this.viewBuilders = new ViewRegistry();
@@ -121,6 +123,8 @@ public class MidiServer implements Runnable, UiModelService {
             serverRouter.getOutputRouter(),
             this.canonicalRegistry,
             Executors.newSingleThreadScheduledExecutor());
+    this.linkedControlCoordinator =
+        new LinkedControlCoordinator(serverRouter.getOutputRouter(), this.canonicalRegistry);
     systemTelemetry.registerRehydrationTelemetry(rehydrationManager.getRehydrationTelemetry());
     initContextIndex();
     serverRouter.injectApp(new StateRehydrationService(rehydrationManager, deviceManager));
@@ -149,6 +153,8 @@ public class MidiServer implements Runnable, UiModelService {
             serverRouter.getOutputRouter(),
             this.canonicalRegistry,
             Executors.newSingleThreadScheduledExecutor());
+    this.linkedControlCoordinator =
+        new LinkedControlCoordinator(serverRouter.getOutputRouter(), this.canonicalRegistry);
   }
 
   // 3. Test/production constructor (registry + real listener)
@@ -174,6 +180,8 @@ public class MidiServer implements Runnable, UiModelService {
             serverRouter.getOutputRouter(),
             this.canonicalRegistry,
             Executors.newSingleThreadScheduledExecutor());
+    this.linkedControlCoordinator =
+        new LinkedControlCoordinator(serverRouter.getOutputRouter(), this.canonicalRegistry);
   }
 
   public void setGuiBroadcastListener(GuiBroadcastListener listener) {
@@ -190,6 +198,9 @@ public class MidiServer implements Runnable, UiModelService {
 
   public void setCanonicalRegistry(CanonicalRegistry registry) {
     this.canonicalRegistry = registry;
+    if (linkedControlCoordinator != null) {
+      linkedControlCoordinator.setRegistry(registry);
+    }
   }
 
   public ConcurrentLinkedQueue<MidiMessage> getInputBuffer() {
@@ -268,6 +279,7 @@ public class MidiServer implements Runnable, UiModelService {
     }
     systemTelemetry.stop();
     rehydrationManager.shutdown();
+    linkedControlCoordinator.close();
     nameAssemblers.forEach(ChannelNameAssembler::shutdown);
     nameAssemblers.clear();
     deviceManager.shutdown();
@@ -442,6 +454,8 @@ public class MidiServer implements Runnable, UiModelService {
 
     rehydrationManager.injectNewRegistry(newRegistry);
     logger.info(String.format("Injected registry to rehydrationManager on registry reload"));
+    linkedControlCoordinator.setRegistry(newRegistry);
+    logger.info("Injected registry to linkedControlCoordinator on registry reload");
 
     recreateNameAssemblers();
 
@@ -459,5 +473,9 @@ public class MidiServer implements Runnable, UiModelService {
 
   public RehydrationManager getRehydrationManager() {
     return this.rehydrationManager;
+  }
+
+  public LinkedControlCoordinator getLinkedControlCoordinator() {
+    return this.linkedControlCoordinator;
   }
 }
