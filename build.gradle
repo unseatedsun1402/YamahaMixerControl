@@ -121,6 +121,11 @@ jacoco {
 tasks.register('unitTest', Test) {
     description = 'Runs unit tests (MidiControl.unit.*).'
     group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform {
+        excludeTags 'stress'
+    }
     include 'MidiControl/unit/**'
 }
 
@@ -137,13 +142,120 @@ tasks.register('unitTestCoverageReport', JacocoReport) {
 
     reports {
         xml.required = true
+        xml.outputLocation = layout.buildDirectory.file('reports/jacoco/unitTestCoverageReport.xml')
         html.required = true
+        html.outputLocation = layout.buildDirectory.dir('reports/jacoco/unitTestCoverageReport')
         csv.required = false
+    }
+}
+
+tasks.register('unitTestCoverageSummary') {
+    description = 'Prints a short unit-test coverage summary and lists source files with missed coverage.'
+    group = 'verification'
+    dependsOn tasks.named('unitTestCoverageReport')
+
+    def reportFile = layout.buildDirectory.file('reports/jacoco/unitTestCoverageReport.xml').get().asFile
+    def htmlReportDirectory = layout.buildDirectory.dir('reports/jacoco/unitTestCoverageReport').get().asFile
+
+    doLast {
+        if (!reportFile.isFile()) {
+            throw new GradleException("JaCoCo XML report not found: ${reportFile}")
+        }
+
+        def xmlText = reportFile.getText('UTF-8').replaceFirst(
+                '<!DOCTYPE[^>]*>',
+                ''
+        )
+        def root = new groovy.xml.XmlSlurper(false, false).parseText(xmlText)
+
+        def thresholds = [
+                LINE: 0.63,
+                BRANCH: 0.48,
+                METHOD: 0.63
+        ]
+
+        def counterValues = { String type ->
+            def counter = root.counter.find { it.@type.text() == type }
+            if (counter == null) {
+                return [missed: 0, covered: 0]
+            }
+            def missedText = counter.@missed.text()
+            def coveredText = counter.@covered.text()
+            [
+                    missed: missedText ? missedText as int : 0,
+                    covered: coveredText ? coveredText as int : 0
+            ]
+        }
+
+        def formatCounter = { String label, String type ->
+            def values = counterValues(type)
+            def total = values.missed + values.covered
+            def ratio = total == 0 ? 1.0 : values.covered / total
+            def percent = String.format(Locale.ROOT, '%.1f%%', ratio * 100)
+            def minimum = thresholds[type]
+            def thresholdStatus = ratio >= minimum ? 'PASS' : 'FAIL'
+            println "${label}: ${percent} (${values.covered}/${total} covered, ${values.missed} uncovered) [${thresholdStatus} >= ${String.format(Locale.ROOT, '%.1f%%', minimum * 100)}]"
+        }
+
+        println ''
+        println 'Unit test coverage summary'
+        formatCounter('LINES   ', 'LINE')
+        formatCounter('BRANCHES', 'BRANCH')
+        formatCounter('METHODS ', 'METHOD')
+
+        def uncoveredFiles = []
+        root.package.each { packageNode ->
+            def packageName = packageNode.@name.text()
+            packageNode.sourcefile.each { sourceFile ->
+                def counters = { String type ->
+                    def counter = sourceFile.counter.find { it.@type.text() == type }
+                    if (counter == null) {
+                        return [missed: 0, covered: 0]
+                    }
+                    def missedText = counter.@missed.text()
+                    def coveredText = counter.@covered.text()
+                    [
+                            missed: missedText ? missedText as int : 0,
+                            covered: coveredText ? coveredText as int : 0
+                    ]
+                }
+
+                def line = counters('LINE')
+                def branch = counters('BRANCH')
+                def method = counters('METHOD')
+                if (line.missed + branch.missed + method.missed > 0) {
+                    uncoveredFiles << [
+                            name: "${packageName}/${sourceFile.@name.text()}",
+                            lines: line.missed,
+                            branches: branch.missed,
+                            methods: method.missed
+                    ]
+                }
+            }
+        }
+
+        println ''
+        println 'Source files with uncovered code (highest missed-line risk first)'
+        if (uncoveredFiles.isEmpty()) {
+            println '  None'
+        } else {
+            uncoveredFiles.sort {
+                a, b -> ((b.lines <=> a.lines) ?: (b.branches <=> a.branches) ?: (b.methods <=> a.methods) ?: (a.name <=> b.name))
+            }
+            uncoveredFiles.take(25).eachWithIndex { file, index ->
+                println "  ${index + 1}. ${file.name} - ${file.lines} lines, ${file.branches} branches, ${file.methods} methods missed"
+            }
+            if (uncoveredFiles.size() > 25) {
+                println "  ... ${uncoveredFiles.size() - 25} more files"
+            }
+        }
+        println "Report: ${htmlReportDirectory}"
     }
 }
 
 tasks.register('unitTestCoverageVerification', JacocoCoverageVerification) {
     dependsOn tasks.named('unitTest')
+    dependsOn tasks.named('unitTestCoverageSummary')
 
     executionData fileTree(buildDir).include(
             "jacoco/unitTest.exec",
@@ -159,6 +271,16 @@ tasks.register('unitTestCoverageVerification', JacocoCoverageVerification) {
 
             limit {
                 counter = 'LINE'
+                value = 'COVEREDRATIO'
+                minimum = 0.63
+            }
+            limit {
+                counter = 'BRANCH'
+                value = 'COVEREDRATIO'
+                minimum = 0.48
+            }
+            limit {
+                counter = 'METHOD'
                 value = 'COVEREDRATIO'
                 minimum = 0.63
             }

@@ -44,7 +44,10 @@ jobs:
         if: always()
         with:
           name: unit-test-reports
-          path: build/reports/tests/unitTest
+          path: |
+            build/reports/tests/unitTest
+            build/reports/jacoco/unitTestCoverageReport
+            build/reports/jacoco/unitTestCoverageReport.xml
 
   functional-tests:
     name: Functional tests
