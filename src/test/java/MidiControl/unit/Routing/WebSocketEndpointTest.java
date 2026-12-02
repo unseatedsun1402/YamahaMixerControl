@@ -3,6 +3,7 @@ package MidiControl.unit.Routing;
 import MidiControl.Mocks.FakeSession;
 import MidiControl.Mocks.MockCanonicalRegistry;
 import MidiControl.Mocks.MockMidiIOManager;
+import MidiControl.Access.Authenticate;
 import MidiControl.Routing.WebSocketEndpoint;
 import MidiControl.Routing.WebSocketPeerAddressRegistry;
 import MidiControl.Server.MidiServer;
@@ -12,6 +13,7 @@ import MidiControl.Server.SubscriptionManager;
 
 import MidiControl.ContextModel.*;
 import MidiControl.Controls.CanonicalRegistry;
+import MidiControl.Server.DiagnosticsHistory;
 import MidiControl.UserInterface.UiBankFactory;
 
 import MidiControl.UserInterface.DTO.UiModelDTO;
@@ -31,6 +33,7 @@ import java.util.UUID;
 import java.util.Set;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.TimeUnit;
+import java.lang.reflect.Constructor;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -40,6 +43,8 @@ class WebSocketEndpointTest {
     void resetStatics() throws Exception {
         WebSocketEndpoint.lastSent = null;
         clearStaticSessions();
+        DiagnosticsHistory.clear();
+        clearResumeState();
     }
 
     @SuppressWarnings("unchecked")
@@ -57,6 +62,69 @@ class WebSocketEndpointTest {
         f = WebSocketEndpoint.class.getDeclaredField("outboundDeliveryStates");
         f.setAccessible(true);
         ((Map<?, ?>) f.get(null)).clear();
+    }
+
+    private static void clearResumeState() throws Exception {
+        Field logicalField = WebSocketEndpoint.class.getDeclaredField("logicalSessions");
+        logicalField.setAccessible(true);
+        ((Map<?, ?>) logicalField.get(null)).clear();
+
+        Field resumeField = WebSocketEndpoint.class.getDeclaredField("sessionResumeIds");
+        resumeField.setAccessible(true);
+        ((Map<?, ?>) resumeField.get(null)).clear();
+    }
+
+    private static void setEndpointSubscriptions(WebSocketEndpoint endpoint,
+                                                  SubscriptionManager subscriptions) throws Exception {
+        Field field = WebSocketEndpoint.class.getDeclaredField("subscriptions");
+        field.setAccessible(true);
+        field.set(endpoint, subscriptions);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void setRemoteAuthenticatedState(FakeSession session)
+            throws Exception {
+        Class<?> connectionStateClass = null;
+        for (Class<?> nested : WebSocketEndpoint.class.getDeclaredClasses()) {
+            if (nested.getSimpleName().equals("ConnectionState")) {
+                connectionStateClass = nested;
+                break;
+            }
+        }
+        assertNotNull(connectionStateClass);
+
+        Constructor<?> constructor = connectionStateClass
+                .getDeclaredConstructor(boolean.class, String.class, String.class, boolean.class);
+        constructor.setAccessible(true);
+        Object state = constructor.newInstance(true, "test-salt", "a".repeat(64), true);
+
+        Field field = WebSocketEndpoint.class.getDeclaredField("connectionStates");
+        field.setAccessible(true);
+        Map<Object, Object> states = (Map<Object, Object>) field.get(null);
+        states.put(session, state);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void setRemoteAuthenticationChallenge(FakeSession session)
+            throws Exception {
+        Class<?> connectionStateClass = null;
+        for (Class<?> nested : WebSocketEndpoint.class.getDeclaredClasses()) {
+            if (nested.getSimpleName().equals("ConnectionState")) {
+                connectionStateClass = nested;
+                break;
+            }
+        }
+        assertNotNull(connectionStateClass);
+
+        Constructor<?> constructor = connectionStateClass
+                .getDeclaredConstructor(boolean.class, String.class, String.class, boolean.class);
+        constructor.setAccessible(true);
+        Object state = constructor.newInstance(true, "test-salt", "a".repeat(64), false);
+
+        Field field = WebSocketEndpoint.class.getDeclaredField("connectionStates");
+        field.setAccessible(true);
+        Map<Object, Object> states = (Map<Object, Object>) field.get(null);
+        states.put(session, state);
     }
 
     private static FakeSession localSession(String id) {
@@ -395,6 +463,157 @@ class WebSocketEndpointTest {
 
         assertEquals(incoming, router.lastMessage);
         assertEquals(session, router.lastSession);
+    }
+
+    @Test
+    void heartbeatRefreshesLogicalSessionWithoutExtendingForever() throws Exception {
+        FakeSession session = new FakeSession("heartbeat");
+        SubscriptionManager subscriptions = new SubscriptionManager();
+        WebSocketEndpoint endpoint = new WebSocketEndpoint();
+        setEndpointSubscriptions(endpoint, subscriptions);
+        setRemoteAuthenticatedState(session);
+
+        endpoint.onMessage("""
+                {"type":"resume-session","payload":{"resumeId":"resume-heartbeat","sessionType":"settings"}}
+                """, session);
+
+        Field logicalField = WebSocketEndpoint.class.getDeclaredField("logicalSessions");
+        logicalField.setAccessible(true);
+        Map<?, ?> logicalSessions = (Map<?, ?>) logicalField.get(null);
+        assertTrue(logicalSessions.containsKey("resume-heartbeat"));
+
+        Object logical = logicalSessions.get("resume-heartbeat");
+        Field heartbeatField = logical.getClass().getDeclaredField("lastHeartbeatEpochMs");
+        heartbeatField.setAccessible(true);
+
+        long staleTimestamp = System.currentTimeMillis() - 10 * 60 * 1000L;
+        heartbeatField.setLong(logical, staleTimestamp);
+
+        endpoint.onMessage("""
+                {"type":"heartbeat","payload":{"timestamp":1234}}
+                """, session);
+
+        assertTrue(heartbeatField.getLong(logical) > staleTimestamp);
+    }
+
+    @Test
+    void staleLogicalSessionExpiresAndClosesActiveSocket() throws Exception {
+        FakeSession session = new FakeSession("stale");
+        SubscriptionManager subscriptions = new SubscriptionManager();
+        WebSocketEndpoint endpoint = new WebSocketEndpoint();
+        setEndpointSubscriptions(endpoint, subscriptions);
+        setRemoteAuthenticatedState(session);
+
+        endpoint.onMessage("""
+                {"type":"resume-session","payload":{"resumeId":"resume-stale","sessionType":"settings"}}
+                """, session);
+
+        Field logicalField = WebSocketEndpoint.class.getDeclaredField("logicalSessions");
+        logicalField.setAccessible(true);
+        Map<?, ?> logicalSessions = (Map<?, ?>) logicalField.get(null);
+        Object logical = logicalSessions.get("resume-stale");
+
+        Field heartbeatField = logical.getClass().getDeclaredField("lastHeartbeatEpochMs");
+        heartbeatField.setAccessible(true);
+        heartbeatField.setLong(logical, System.currentTimeMillis() - 6 * 60 * 1000L);
+
+        WebSocketEndpoint.expireStaleSessionsNow();
+
+        assertFalse(session.isOpen());
+        assertFalse(logicalSessions.containsKey("resume-stale"));
+
+        JsonObject snapshot = DiagnosticsHistory.snapshot();
+        JsonArray events = snapshot.getAsJsonArray("events");
+        boolean expiryReported = false;
+        for (int i = 0; i < events.size(); i++) {
+            JsonObject envelope = events.get(i).getAsJsonObject();
+            JsonObject payload = envelope.getAsJsonObject("payload");
+            if ("SESSION".equals(payload.get("category").getAsString())
+                    && payload.get("message").getAsString()
+                    .contains("heartbeat timeout")) {
+                expiryReported = true;
+            }
+        }
+        assertTrue(expiryReported, "Expected stale-session expiry in diagnostics history");
+    }
+
+    @Test
+    void authenticationFailureReportsAttemptsAndClosesAfterFiveFailures() throws Exception {
+        FakeSession session = new FakeSession("auth-failures");
+        WebSocketEndpoint endpoint = new WebSocketEndpoint();
+        setRemoteAuthenticationChallenge(session);
+
+        for (int attempt = 1; attempt <= 5; attempt++) {
+            endpoint.onMessage("""
+                    {"type":"authenticate","payload":{"token":"0000000000000000000000000000000000000000000000000000000000000000"}}
+                    """, session);
+
+            assertNotNull(session.lastSent);
+            JsonObject envelope = JsonParser.parseString(session.lastSent).getAsJsonObject();
+            assertEquals("auth-result", envelope.get("type").getAsString());
+            JsonObject payload = envelope.getAsJsonObject("payload");
+            assertFalse(payload.get("authenticated").getAsBoolean());
+            assertEquals(attempt, payload.get("attempt").getAsInt());
+            assertEquals(5 - attempt, payload.get("attemptsRemaining").getAsInt());
+            assertEquals(5, payload.get("maximumAttempts").getAsInt());
+            assertEquals(attempt == 5, payload.get("rejected").getAsBoolean());
+        }
+
+        assertFalse(session.isOpen());
+
+        JsonObject snapshot = DiagnosticsHistory.snapshot();
+        JsonArray events = snapshot.getAsJsonArray("events");
+        int authFailureEvents = 0;
+        boolean rejectionReported = false;
+        for (int i = 0; i < events.size(); i++) {
+            JsonObject envelope = events.get(i).getAsJsonObject();
+            JsonObject payload = envelope.getAsJsonObject("payload");
+            if ("AUTH".equals(payload.get("category").getAsString())) {
+                authFailureEvents++;
+                if (payload.get("message").getAsString()
+                        .contains("rejected after five")) {
+                    rejectionReported = true;
+                }
+            }
+        }
+        assertTrue(authFailureEvents >= 5);
+        assertTrue(rejectionReported);
+    }
+
+    @Test
+    void successfulAuthenticationReportsAuthenticatedResultAndAuthEvent() throws Exception {
+        FakeSession session = new FakeSession("auth-success");
+        WebSocketEndpoint endpoint = new WebSocketEndpoint();
+        setRemoteAuthenticationChallenge(session);
+
+        String token = Authenticate.generateChallengeToken(
+                "test-salt",
+                "a".repeat(64),
+                session.getId());
+
+        endpoint.onMessage("""
+                {"type":"authenticate","payload":{"token":"%s"}}
+                """.formatted(token), session);
+
+        assertNotNull(session.lastSent);
+        JsonObject envelope = JsonParser.parseString(session.lastSent).getAsJsonObject();
+        assertEquals("auth-result", envelope.get("type").getAsString());
+        JsonObject payload = envelope.getAsJsonObject("payload");
+        assertTrue(payload.get("authenticated").getAsBoolean());
+
+        JsonObject snapshot = DiagnosticsHistory.snapshot();
+        JsonArray events = snapshot.getAsJsonArray("events");
+        boolean successReported = false;
+        for (int i = 0; i < events.size(); i++) {
+            JsonObject eventEnvelope = events.get(i).getAsJsonObject();
+            JsonObject eventPayload = eventEnvelope.getAsJsonObject("payload");
+            if ("AUTH".equals(eventPayload.get("category").getAsString())
+                    && eventPayload.get("message").getAsString()
+                    .contains("authenticated")) {
+                successReported = true;
+            }
+        }
+        assertTrue(successReported);
     }
 
     @Test

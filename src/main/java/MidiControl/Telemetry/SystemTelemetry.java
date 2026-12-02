@@ -11,6 +11,7 @@ import com.google.gson.JsonObject;
 import MidiControl.MidiDeviceManager.MidiTelemetry;
 import MidiControl.Routing.WebSocketEndpoint;
 import MidiControl.Server.Rehydration.RehydrationTelemetry;
+import MidiControl.Server.DiagnosticsHistory;
 
 public final class SystemTelemetry {
 
@@ -82,11 +83,13 @@ public final class SystemTelemetry {
 
     public void publish(String json) {
         if (json == null) return;
+        DiagnosticsHistory.addTelemetry(json);
         WebSocketEndpoint.broadcast(json);
     }
 
     public void publish(JsonObject json) {
         if (json == null) return;
+        DiagnosticsHistory.addTelemetryEnvelope(json);
         WebSocketEndpoint.broadcast(json.toString());
     }
 }
