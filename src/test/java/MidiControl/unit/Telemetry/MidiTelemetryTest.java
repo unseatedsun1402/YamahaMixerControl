@@ -2,11 +2,8 @@ package MidiControl.unit.Telemetry;
 
 import MidiControl.MidiDeviceManager.MidiTelemetry;
 import MidiControl.Telemetry.TelemetryData;
-import MidiControl.Telemetry.TelemetryListener;
 
 import org.junit.jupiter.api.Test;
-
-import com.google.gson.JsonObject;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -16,9 +13,9 @@ public class MidiTelemetryTest {
     public void sentAndReceivedUpdateSessionPeakInflight() {
         MidiTelemetry t = new MidiTelemetry(new FakeSendEngine(75));
 
-        t.sent(10);
-        t.sent(5);
-        t.received(8);
+        t.enqueued(10);
+        t.enqueued(5);
+        t.sent(8);
 
         assertEquals(15, t.getPeakInflightSession());
     }
@@ -39,8 +36,8 @@ public class MidiTelemetryTest {
         FakeSendEngine engine = new FakeSendEngine(42);
         MidiTelemetry t = new MidiTelemetry(engine);
 
-        t.sent(100);
-        t.received(40);
+        t.enqueued(100);
+        t.sent(40);
         t.dropped(12);
 
         TelemetryData s1 = t.snapshotAndResetPeriod();
@@ -49,7 +46,7 @@ public class MidiTelemetryTest {
         assertEquals(12, s1.getMessagesDropped());
         assertEquals(42, s1.getRemainingCapacity());
 
-        t.sent(5);
+        t.enqueued(5);
         t.dropped(2);
 
         TelemetryData s2 = t.snapshotAndResetPeriod();
@@ -65,6 +62,7 @@ public class MidiTelemetryTest {
     public void snapshotAveragesAreNonNegativeAndCombinedIsAtLeastComponents() {
         MidiTelemetry t = new MidiTelemetry(new FakeSendEngine(100));
 
+        t.enqueued(20);
         t.sent(20);
         t.received(10);
 
@@ -89,5 +87,32 @@ public class MidiTelemetryTest {
 
         TelemetryData s2 = t.snapshotAndResetPeriod();
         assertEquals(80, s2.getRemainingCapacity());
+    }
+
+    @Test
+    public void incomingTrafficDoesNotFulfillOutboundMessages() {
+        MidiTelemetry t = new MidiTelemetry(new FakeSendEngine(100));
+
+        t.enqueued(58);
+        t.received(58);
+
+        TelemetryData snapshot = t.snapshotAndResetPeriod();
+
+        assertEquals(58, snapshot.getInFlightBytes());
+        assertEquals(58, t.getPeakInflightSession());
+    }
+
+    @Test
+    public void snapshotReportsBacklogUntilItIsTransmitted() {
+        MidiTelemetry t = new MidiTelemetry(new FakeSendEngine(100));
+
+        t.enqueued(58);
+
+        assertEquals(58, t.snapshotAndResetPeriod().getInFlightBytes());
+        assertEquals(58, t.snapshotAndResetPeriod().getInFlightBytes());
+
+        t.sent(58);
+
+        assertEquals(0, t.snapshotAndResetPeriod().getInFlightBytes());
     }
 }
