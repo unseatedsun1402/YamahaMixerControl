@@ -8,8 +8,7 @@ import java.util.concurrent.atomic.AtomicLong;
 
 public final class ControlActivityTelemetry {
   private static final int LIMIT = 10;
-  private final ConcurrentHashMap<String, AtomicLong> counts =
-      new ConcurrentHashMap<>();
+  private final ConcurrentHashMap<String, AtomicLong> counts = new ConcurrentHashMap<>();
 
   public ControlActivityTelemetry() {}
 
@@ -29,8 +28,7 @@ public final class ControlActivityTelemetry {
       }
     }
     activity.sort(
-        Comparator.comparing(Activity::updates).reversed()
-            .thenComparing(Activity::canonicalId));
+        Comparator.comparing(Activity::updates).reversed().thenComparing(Activity::canonicalId));
     if (activity.size() > LIMIT) {
       return new ArrayList<>(activity.subList(0, LIMIT));
     }

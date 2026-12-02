@@ -19,14 +19,14 @@ public class MidiProcessingLoop implements Runnable {
 
   private static final Logger logger = Logger.getLogger(MidiProcessingLoop.class.getName());
   private static boolean debug = false;
-  private static boolean shutdownFlag = false;
+  private volatile boolean shutdownFlag = false;
 
   public static void enableDebug() {
     debug = true;
     logger.info("Debug Logs On");
   }
 
-  public static void shutdown() {
+  public void shutdown() {
     shutdownFlag = true;
   }
 

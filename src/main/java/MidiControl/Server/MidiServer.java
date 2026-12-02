@@ -293,7 +293,9 @@ public class MidiServer implements Runnable, UiModelService {
     nameAssemblers.forEach(ChannelNameAssembler::shutdown);
     nameAssemblers.clear();
     deviceManager.shutdown();
-    MidiProcessingLoop.shutdown();
+    if (processingLoop != null) {
+      processingLoop.shutdown();
+    }
     logger.info("Shutdown finished");
   }
 

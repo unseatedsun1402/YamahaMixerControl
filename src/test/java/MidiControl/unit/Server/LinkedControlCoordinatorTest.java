@@ -14,8 +14,8 @@ import MidiControl.SysexUtils.SysexParser;
 import java.time.Duration;
 import java.util.List;
 import java.util.concurrent.BlockingQueue;
-import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
 import org.junit.jupiter.api.Test;
@@ -24,7 +24,8 @@ class LinkedControlCoordinatorTest {
 
   @Test
   void pairsRequestTheAdjacentChannelForEveryCanonicalParameter() throws Exception {
-    CanonicalRegistry registry = registry("MidiControl/01v96i_sysex_mappings.json", "YAMAHA_01V96I");
+    CanonicalRegistry registry =
+        registry("MidiControl/01v96i_sysex_mappings.json", "YAMAHA_01V96I");
     RecordingOutput output = new RecordingOutput();
     LinkedControlCoordinator coordinator = new LinkedControlCoordinator(output, registry);
 
@@ -32,7 +33,8 @@ class LinkedControlCoordinatorTest {
       find(registry, "kInputPair.kPair.0").updateValue(1);
       find(registry, "kInputEQ.kEQLowG.0").updateValue(100);
 
-      assertEquals("kInputEQ.kEQLowG.1", output.requests.poll(1, java.util.concurrent.TimeUnit.SECONDS));
+      assertEquals(
+          "kInputEQ.kEQLowG.1", output.requests.poll(1, java.util.concurrent.TimeUnit.SECONDS));
     } finally {
       coordinator.close();
     }
@@ -40,7 +42,8 @@ class LinkedControlCoordinatorTest {
 
   @Test
   void faderMembershipUnionsOverlapping01v96iGroups() throws Exception {
-    CanonicalRegistry registry = registry("MidiControl/01v96i_sysex_mappings.json", "YAMAHA_01V96I");
+    CanonicalRegistry registry =
+        registry("MidiControl/01v96i_sysex_mappings.json", "YAMAHA_01V96I");
     RecordingOutput output = new RecordingOutput();
     LinkedControlCoordinator coordinator = new LinkedControlCoordinator(output, registry);
 
@@ -52,8 +55,7 @@ class LinkedControlCoordinatorTest {
 
       find(registry, "kInputFader.kFader.0").updateValue(600);
 
-      await().atMost(Duration.ofSeconds(1))
-          .until(() -> output.requests.size() == 2);
+      await().atMost(Duration.ofSeconds(1)).until(() -> output.requests.size() == 2);
       assertEquals(
           List.of("kInputFader.kFader.2", "kInputFader.kFader.3"),
           output.requests.stream().sorted().toList());
@@ -75,7 +77,8 @@ class LinkedControlCoordinatorTest {
 
       find(registry, "kInputEQ.kEQ1G.0").updateValue(12);
 
-      assertEquals("kInputEQ.kEQ1G.3", output.requests.poll(1, java.util.concurrent.TimeUnit.SECONDS));
+      assertEquals(
+          "kInputEQ.kEQ1G.3", output.requests.poll(1, java.util.concurrent.TimeUnit.SECONDS));
     } finally {
       coordinator.close();
     }
@@ -100,7 +103,8 @@ class LinkedControlCoordinatorTest {
 
   @Test
   void outputGroupMembershipUsesTheMatchingBusDomain() throws Exception {
-    CanonicalRegistry registry = registry("MidiControl/01v96i_sysex_mappings.json", "YAMAHA_01V96I");
+    CanonicalRegistry registry =
+        registry("MidiControl/01v96i_sysex_mappings.json", "YAMAHA_01V96I");
     RecordingOutput output = new RecordingOutput();
     LinkedControlCoordinator coordinator = new LinkedControlCoordinator(output, registry);
 
@@ -109,7 +113,8 @@ class LinkedControlCoordinatorTest {
       find(registry, "kBusOutGroup.kBusGroupFader1.4").updateValue(1);
       find(registry, "kBusFader.kFader.0").updateValue(700);
 
-      assertEquals("kBusFader.kFader.4", output.requests.poll(1, java.util.concurrent.TimeUnit.SECONDS));
+      assertEquals(
+          "kBusFader.kFader.4", output.requests.poll(1, java.util.concurrent.TimeUnit.SECONDS));
     } finally {
       coordinator.close();
     }
@@ -117,7 +122,8 @@ class LinkedControlCoordinatorTest {
 
   @Test
   void linkedResponseDoesNotReciprocateAndRequestsAreCoalesced() throws Exception {
-    CanonicalRegistry registry = registry("MidiControl/01v96i_sysex_mappings.json", "YAMAHA_01V96I");
+    CanonicalRegistry registry =
+        registry("MidiControl/01v96i_sysex_mappings.json", "YAMAHA_01V96I");
     RecordingOutput output = new RecordingOutput();
     LinkedControlCoordinator coordinator = new LinkedControlCoordinator(output, registry);
 
@@ -129,7 +135,8 @@ class LinkedControlCoordinatorTest {
       source.updateValue(500);
       source.updateValue(501);
 
-      assertEquals("kInputFader.kFader.1", output.requests.poll(1, java.util.concurrent.TimeUnit.SECONDS));
+      assertEquals(
+          "kInputFader.kFader.1", output.requests.poll(1, java.util.concurrent.TimeUnit.SECONDS));
       peer.updateValue(501);
       assertNull(output.requests.poll(100, java.util.concurrent.TimeUnit.MILLISECONDS));
     } finally {
@@ -141,8 +148,7 @@ class LinkedControlCoordinatorTest {
   void registryReplacementCancelsQueuedRequestsAndOldListeners() throws Exception {
     CanonicalRegistry oldRegistry =
         registry("MidiControl/01v96i_sysex_mappings.json", "YAMAHA_01V96I");
-    CanonicalRegistry newRegistry =
-        registry("MidiControl/m7cl_sysex_mappings.json", "YAMAHA_M7CL");
+    CanonicalRegistry newRegistry = registry("MidiControl/m7cl_sysex_mappings.json", "YAMAHA_M7CL");
     RecordingOutput output = new RecordingOutput();
     ScheduledExecutorService scheduler = Executors.newSingleThreadScheduledExecutor();
 
@@ -179,9 +185,7 @@ class LinkedControlCoordinatorTest {
       find(registry, "kInputPair.kPair.0").updateValue(1);
       find(registry, "kInputEQ.kEQLowG.0").updateValue(100);
 
-      assertEquals(
-          "kInputEQ.kEQLowG.1",
-          output.requests.poll(1, TimeUnit.SECONDS));
+      assertEquals("kInputEQ.kEQLowG.1", output.requests.poll(1, TimeUnit.SECONDS));
     } finally {
       coordinator.close();
     }
