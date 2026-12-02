@@ -1,5 +1,5 @@
 package MidiControl.Controls;
 
 public interface ControlListener {
-    void onControlChanged(ControlInstance instance, int newValue);
+  void onControlChanged(ControlInstance instance, int newValue);
 }

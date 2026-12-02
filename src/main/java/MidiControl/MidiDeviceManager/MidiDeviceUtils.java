@@ -1,26 +1,26 @@
 package MidiControl.MidiDeviceManager;
 
+import MidiControl.MidiDeviceManager.Simulator.M7CLSimulatorMidiDevice;
+import MidiControl.MidiDeviceManager.Simulator.O1V96iSimulatorMidiDevice;
+import java.util.Arrays;
 import javax.sound.midi.MidiDevice;
 import javax.sound.midi.MidiSystem;
 import javax.sound.midi.MidiUnavailableException;
-import java.util.Arrays;
-
-import MidiControl.MidiDeviceManager.Simulator.M7CLSimulatorMidiDevice;
-import MidiControl.MidiDeviceManager.Simulator.O1V96iSimulatorMidiDevice;
 
 public final class MidiDeviceUtils {
 
   private MidiDeviceUtils() {} // prevent instantiation
+
   public static MidiDevice.Info[] overrideDeviceInfos = null;
   public static MidiDevice overrideDevice = null;
 
   public static MidiDevice.Info[] getDeviceInfos() {
     MidiDevice.Info[] physicalInfos = MidiSystem.getMidiDeviceInfo();
     MidiDevice.Info[] simulatorInfos = {
-        M7CLSimulatorMidiDevice.getSimulatorInfo(), O1V96iSimulatorMidiDevice.getSimulatorInfo()
+      M7CLSimulatorMidiDevice.getSimulatorInfo(), O1V96iSimulatorMidiDevice.getSimulatorInfo()
     };
-    MidiDevice.Info[] infos = Arrays.copyOf(
-        physicalInfos, physicalInfos.length + simulatorInfos.length);
+    MidiDevice.Info[] infos =
+        Arrays.copyOf(physicalInfos, physicalInfos.length + simulatorInfos.length);
     System.arraycopy(simulatorInfos, 0, infos, physicalInfos.length, simulatorInfos.length);
     return infos;
   }

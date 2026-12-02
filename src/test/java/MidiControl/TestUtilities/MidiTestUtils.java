@@ -38,8 +38,7 @@ public class MidiTestUtils {
       SysexMessage msg = new SysexMessage();
       msg.setMessage(data, data.length);
       return msg;
-    }
-    catch (Exception e) {
+    } catch (Exception e) {
       System.err.println(e);
     }
     return null;

@@ -1,9 +1,9 @@
 package MidiControl.functional.MidiServer;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
-import javax.sound.midi.SysexMessage;
 
 import MidiControl.Server.MidiServer;
+import javax.sound.midi.SysexMessage;
 
 public class MidiServerSysexTest {
   @org.junit.jupiter.api.Test
@@ -14,7 +14,7 @@ public class MidiServerSysexTest {
     SysexMessage sysex = new SysexMessage();
     sysex.setMessage(sysexData, sysexData.length);
     assertArrayEquals(sysexData, sysex.getMessage());
-    
+
     server.addtoinputqueue(sysex);
     // assertDoesNotThrow(() -> server.run(), "SysEx parsing should not throw exceptions");
   }
