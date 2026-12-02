@@ -29,7 +29,15 @@ function addEqResponseGraph(section) {
 
     const graph = createGraph("eq-response-graph", "EQ frequency response");
     graph.setAttribute("preserveAspectRatio", "none");
-    widget.insertBefore(graph, widget.querySelector(".eq-preset-label"));
+    const anchor =
+        widget.querySelector(".eq-detailed-filters")
+        || widget.querySelector(".eq-detailed-bands")
+        || widget.querySelector(".eq-preset-label");
+    if (anchor) {
+        widget.insertBefore(graph, anchor);
+    } else {
+        widget.appendChild(graph);
+    }
 
     const update = () => {
         const bands = Array.from({ length: EQ_BAND_COUNT }, (_, index) => {
@@ -43,6 +51,31 @@ function addEqResponseGraph(section) {
             const visibleGain = Number(
                 gainRow?.querySelector('.slider-container input[type="range"]')?.value
             );
+            const shape = findControl(
+                section,
+                band === 1 ? "INPUT_EQ1_TYPE" : band === 4 ? "INPUT_EQ4_TYPE" : ""
+            );
+            const shapeEnable = findControl(
+                section,
+                band === 1 ? "INPUT_EQ1_HPF_ON" : band === 4 ? "INPUT_EQ4_LPF_ON" : ""
+            );
+            const shapeEnabled = shapeEnable
+                ? Number(shapeEnable.controlMeta?.value ?? shapeEnable.dataset.value ?? 0) > 0
+                : false;
+            const shapeType = shape
+                ? Number(shape.controlMeta?.value ?? shape.dataset.value ?? 0)
+                : 0;
+            const lowFilterControl =
+                band === 1
+                    ? findControl(section, "INPUT_HPFON")
+                        ?? findControl(section, "INPUT_HPF_ON")
+                    : null;
+            const lowFilterEnabled = lowFilterControl
+                ? Number(lowFilterControl.controlMeta?.value
+                    ?? lowFilterControl.dataset.value ?? 0) > 0
+                : false;
+            const dedicatedHpfFrequency = findControl(section, "INPUT_HPFFREQ");
+            const lowFilterIsDedicated = Boolean(dedicatedHpfFrequency);
 
             return {
                 gainDb: gainToDb(
@@ -50,14 +83,39 @@ function addEqResponseGraph(section) {
                     Number.isFinite(visibleGain) ? visibleGain : controlValue(gain)
                 ),
                 frequencyHz: frequencyToHz(frequency),
-                q: qToValue(q)
+                q: qToValue(q),
+                shape: lowFilterEnabled && !lowFilterIsDedicated
+                    ? 2
+                    : shapeEnabled
+                        ? (band === 1 ? 1 : shapeType)
+                        : 0
             };
         }).filter(Boolean);
 
-        drawEqResponse(graph, bands);
+        const hpf = findControl(section, "INPUT_HPFON")
+            ?? findControl(section, "INPUT_HPF_ON");
+        const hpfFrequency = findControl(section, "INPUT_HPFFREQ");
+        const lpf = findControl(section, "INPUT_LPF")
+            ?? findControl(section, "INPUT_LPF_ON");
+        const lowBand = bands[0];
+        const highBand = bands[3];
+        const highShape = highBand?.shape;
+        const filters = {
+            hpfEnabled: hpf ? Number(hpf.controlMeta?.value ?? hpf.dataset.value ?? 0) > 0 : false,
+            hpfFrequencyHz: hpfFrequency
+                ? frequencyToHz(hpfFrequency)
+                : lowBand?.frequencyHz,
+            lpfEnabled: highShape === 2
+                || (lpf ? Number(lpf.controlMeta?.value ?? lpf.dataset.value ?? 0) > 0 : false),
+            lpfFrequencyHz: highBand?.frequencyHz
+        };
+
+        drawEqResponse(graph, bands, filters);
     };
 
-    section.querySelectorAll('[data-role^="INPUT_EQ"]').forEach(control => {
+    section.querySelectorAll(
+        '[data-role^="INPUT_EQ"], [data-role^="INPUT_HPF"], [data-role^="INPUT_LPF"]'
+    ).forEach(control => {
         control.addEventListener("control-update", update);
     });
     widget.addEventListener("input", update);
@@ -176,7 +234,7 @@ function preparePlot(svg, xTicks, yTicks, xLabel, yLabel) {
     return group;
 }
 
-function drawEqResponse(svg, bands) {
+function drawEqResponse(svg, bands, filters = {}) {
     const group = preparePlot(
         svg,
         [
@@ -198,9 +256,9 @@ function drawEqResponse(svg, bands) {
             EQ_MAX_FREQUENCY / EQ_MIN_FREQUENCY
         ) ** (index / sampleCount);
         const gainDb = bands.reduce(
-            (total, band) => total + biquadGainDb(frequency, band),
+            (total, band, index) => total + eqBandGainDb(frequency, band, index),
             0
-        );
+        ) + eqFilterGainDb(frequency, filters);
         points.push([
             PLOT.left + (GRAPH_WIDTH - PLOT.left - PLOT.right) * index / sampleCount,
             plotY(Math.max(-18, Math.min(18, gainDb)), -18, 18)
@@ -339,6 +397,47 @@ function ratioToValue(control) {
     const index = Math.round(normalizedValue(control) * (COMPRESSOR_RATIOS.length - 1));
     const ratio = COMPRESSOR_RATIOS[index];
     return Number.isFinite(ratio) ? ratio : 20;
+}
+
+function eqBandGainDb(frequency, band, index) {
+    if (index === 0 && band.shape === 2) {
+        return 0;
+    }
+    if (index === 3 && band.shape === 2) {
+        return 0;
+    }
+    if (index === 0 && band.shape === 1) {
+        return lowShelfGainDb(frequency, band.frequencyHz, band.gainDb);
+    }
+    if (index === 3 && band.shape === 1) {
+        return highShelfGainDb(frequency, band.frequencyHz, band.gainDb);
+    }
+    return biquadGainDb(frequency, band);
+}
+
+function eqFilterGainDb(frequency, filters) {
+    let gainDb = 0;
+    if (filters.hpfEnabled && filters.hpfFrequencyHz) {
+        const ratio = frequency / filters.hpfFrequencyHz;
+        gainDb -= 6 * Math.log10(1 + 1 / (ratio ** 4));
+    }
+    if (filters.lpfEnabled && filters.lpfFrequencyHz) {
+        const ratio = frequency / filters.lpfFrequencyHz;
+        gainDb -= 6 * Math.log10(1 + ratio ** 4);
+    }
+    return gainDb;
+}
+
+function lowShelfGainDb(frequency, centerHz, gainDb) {
+    const ratio = Math.log2(Math.max(1, frequency) / Math.max(1, centerHz));
+    const blend = 0.5 - 0.5 * Math.tanh(ratio);
+    return gainDb * blend;
+}
+
+function highShelfGainDb(frequency, centerHz, gainDb) {
+    const ratio = Math.log2(Math.max(1, frequency) / Math.max(1, centerHz));
+    const blend = 0.5 + 0.5 * Math.tanh(ratio);
+    return gainDb * blend;
 }
 
 function biquadGainDb(frequency, band) {

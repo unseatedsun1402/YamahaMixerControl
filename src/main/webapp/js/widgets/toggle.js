@@ -38,6 +38,13 @@ export function renderToggle(control) {
                 : control.max;
 
         button.classList.toggle("active");
+        control.value = nextValue;
+        if (control.controlMeta) {
+            control.controlMeta.value = nextValue;
+        }
+        button.closest(".control")?.dispatchEvent(new CustomEvent("control-update", {
+            detail: { value: nextValue, rawValue: nextValue }
+        }));
 
         window.wsClient?.sendControlChange(
             canonicalIdFor(control),
@@ -61,6 +68,9 @@ export function updateToggle(el, value) {
         "active",
         value > 0
     );
+    if (el.controlMeta) {
+        el.controlMeta.value = value;
+    }
 
     el.dispatchEvent(
         new CustomEvent(
