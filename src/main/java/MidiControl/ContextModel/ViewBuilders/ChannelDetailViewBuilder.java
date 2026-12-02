@@ -194,7 +194,7 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
         ControlInstance phase = findInstance(all, "kInputPhase", "kPhase");
         if (phase != null) {
             result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
-                    phase, "HA_PHASE", "input.patch", "\u03A9",
+                    phase, "HA_PHASE", "input.patch", "Phase",
                     ControlType.TOGGLE, VIEW_TYPE, viewSuffix,
                     "INPUT_PHASE", null));
         }
