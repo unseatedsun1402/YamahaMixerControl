@@ -61,6 +61,7 @@ public class MidiSendEngine implements MidiIngressListener {
     private long ingressWindowStartNs;
     private long ingressBytesInWindow;
     private double ingressBpsEwma;
+    private boolean ingressEstimateInitialized;
 
     private static final long INGRESS_WINDOW_NS = 500_000_000L;
     private static final double INGRESS_EWMA_ALPHA = 0.25;
@@ -89,6 +90,7 @@ public class MidiSendEngine implements MidiIngressListener {
             this.ingressWindowStartNs = now;
             this.ingressBytesInWindow = 0;
             this.ingressBpsEwma = 0.0;
+            this.ingressEstimateInitialized = false;
         }
     }
 
@@ -110,16 +112,26 @@ public class MidiSendEngine implements MidiIngressListener {
     public boolean offer(byte[] msg) {
         if (isRealtime(msg)) {
             logger.info("Realtime message - skipping sysex buffer: " + SysexParser.bytesToHex(msg));
-            return realtimeLane.offer(msg);
+            return offerTracked(realtimeLane, msg);
         }
-        return normalLane.offer(msg);
+        return offerTracked(normalLane, msg);
     }
 
     public boolean offerPriority(byte[] msg) {
         if (isRealtime(msg)) {
-            return realtimeLane.offer(msg);
+            return offerTracked(realtimeLane, msg);
         }
-        return priorityLane.offer(msg);
+        return offerTracked(priorityLane, msg);
+    }
+
+    private boolean offerTracked(BlockingQueue<byte[]> lane, byte[] msg) {
+        boolean accepted = lane.offer(msg);
+        if (accepted) {
+            telemetry.enqueued(msg.length);
+        } else {
+            telemetry.dropped(msg.length);
+        }
+        return accepted;
     }
 
     public void start() {
@@ -207,18 +219,26 @@ public class MidiSendEngine implements MidiIngressListener {
 
     private void sendWithPacing(byte[] msg) throws Exception {
         int cost = msg.length;
+        boolean transmitted = false;
 
-        waitForTokens(cost);
-        enforceInterMessageSilence(msg);
+        try {
+            waitForTokens(cost);
+            enforceInterMessageSilence(msg);
 
-        midiOut.sendMessage(msg);
+            midiOut.sendMessage(msg);
+            transmitted = true;
 
-        if (!isRealtime(msg)) {
-            lastNonRealtimeSendNs = System.nanoTime();
+            if (!isRealtime(msg)) {
+                lastNonRealtimeSendNs = System.nanoTime();
+            }
+
+            consumeTokens(cost);
+            telemetry.sent(cost);
+        } finally {
+            if (!transmitted) {
+                telemetry.failed(cost);
+            }
         }
-
-        consumeTokens(cost);
-        telemetry.sent(cost);
     }
 
     private void enforceInterMessageSilence(byte[] msg) throws InterruptedException {
@@ -294,31 +314,57 @@ public class MidiSendEngine implements MidiIngressListener {
             return p.bytesPerSecond;
         }
 
-        double in;
+        long now = System.nanoTime();
         synchronized (tokenLock) {
-            in = ingressBpsEwma;
+            updateIngressEstimateLocked(now);
+            double in = ingressBpsEwma;
+            int eff = (int) Math.floor(p.bytesPerSecond - in);
+            return Math.max(0, eff);
         }
-
-        int eff = (int) Math.floor(p.bytesPerSecond - in);
-        return Math.max(0, eff);
     }
 
     private void updateIngressRate(int byteCount) {
         long now = System.nanoTime();
         synchronized (tokenLock) {
             ingressBytesInWindow += byteCount;
-            long elapsed = now - ingressWindowStartNs;
-            if (elapsed < INGRESS_WINDOW_NS) return;
+            updateIngressEstimateLocked(now);
+        }
+    }
 
-            double seconds = elapsed / 1_000_000_000.0;
-            double bps = ingressBytesInWindow / seconds;
+    private void updateIngressEstimateLocked(long now) {
+        long elapsed = now - ingressWindowStartNs;
+        if (elapsed < INGRESS_WINDOW_NS) return;
 
-            ingressBpsEwma = (ingressBpsEwma == 0.0)
-                    ? bps
-                    : (ingressBpsEwma * (1.0 - INGRESS_EWMA_ALPHA) + bps * INGRESS_EWMA_ALPHA);
+        double seconds = elapsed / 1_000_000_000.0;
+        double bps = ingressBytesInWindow / seconds;
+        if (!ingressEstimateInitialized && bps > 0) {
+            ingressBpsEwma = bps;
+            ingressEstimateInitialized = true;
+        } else if (ingressEstimateInitialized) {
+            long windows = Math.max(1, elapsed / INGRESS_WINDOW_NS);
+            if (ingressBytesInWindow == 0) {
+                ingressBpsEwma *= Math.pow(1.0 - INGRESS_EWMA_ALPHA, windows);
+            } else {
+                ingressBpsEwma = (ingressBpsEwma * (1.0 - INGRESS_EWMA_ALPHA))
+                        + (bps * INGRESS_EWMA_ALPHA);
+            }
+        }
+        ingressBytesInWindow = 0;
+        ingressWindowStartNs = now;
+    }
 
-            ingressBytesInWindow = 0;
-            ingressWindowStartNs = now;
+    public int getSysexQueueRemainingPercent() {
+        synchronized (sysexLock) {
+            int remaining = priorityLane.remainingCapacity()
+                    + normalLane.remainingCapacity()
+                    + realtimeLane.remainingCapacity()
+                    + pendingSysexCapacity - pendingSysex.size();
+            int capacity = priorityLane.size() + priorityLane.remainingCapacity()
+                    + normalLane.size() + normalLane.remainingCapacity()
+                    + realtimeLane.size() + realtimeLane.remainingCapacity()
+                    + pendingSysexCapacity;
+            if (capacity <= 0) return 0;
+            return (int) ((remaining * 100L) / capacity);
         }
     }
 
@@ -341,14 +387,6 @@ public class MidiSendEngine implements MidiIngressListener {
 
     public CoalesceEngine getCoalesceEngine() {
         return this.coalesceEngine;
-    }
-
-    public int getSysexQueueRemainingPercent() {
-        synchronized (sysexLock) {
-            int remaining = pendingSysexCapacity - pendingSysex.size();
-            if (remaining <= 0) return 0;
-            return (int) ((remaining * 100L) / pendingSysexCapacity);
-        }
     }
 
     public int getQueuedMessageCount() {
