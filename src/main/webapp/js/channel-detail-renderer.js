@@ -157,7 +157,7 @@ export function renderChannelDetail(model) {
         const section = document.createElement("div");
         section.className = "section detail-section";
         section.dataset.group = groupName;
-        if (controls.some(c => c.type === "KNOB")) {
+        if (controls.some(c => c.type === "KNOB") && groupName !== "input.patch") {
             section.classList.add("section-knob-grid");
         }
 
@@ -247,7 +247,18 @@ function enhanceCompositeWidgets(panel) {
         if (section.dataset.group === "input.patch" || preampControls.length > 1) {
             const grid = document.createElement("div");
             grid.className = "preamp-grid";
-            preampControls.forEach(control => grid.appendChild(control));
+            const roleOrder = [
+                "INPUT_PATCH",
+                "INPUT_HA_GAIN",
+                "INPUT_HA_PHANTOM",
+                "INPUT_PHASE",
+                "INPUT_ATTENUATION"
+            ];
+            for (const role of roleOrder) {
+                const control = Array.from(preampControls)
+                    .find(candidate => candidate.dataset.role === role);
+                if (control) grid.appendChild(control);
+            }
             section.appendChild(grid);
         }
 
@@ -262,14 +273,6 @@ function enhanceCompositeWidgets(panel) {
         if (hasDynamics)  createDynamicsWidget(section);
         if (hasEQ) {
             createEQWidget(section);
-            const attenuation = section.querySelector('[data-role="INPUT_ATTENUATION"]');
-            const heading = section.querySelector(".eq-widget h4");
-            if (attenuation && heading) {
-                const header = document.createElement("div");
-                header.className = "detail-eq-header";
-                heading.replaceWith(header);
-                header.append(heading, attenuation);
-            }
         }
     });
 }
