@@ -12,7 +12,7 @@ console.log(">>> settings.js LOADED <<<");
 const ws = new WebSocketClient(`ws://${location.host}/MidiControl/endpoint`);
 installAuthentication(ws);
 const SERVER_LOG_LIMIT = 50;
-const serverLogBuffer = [];
+let serverLogBuffer = [];
 window.addEventListener("beforeunload", saveLogsToLocalStorage);
 
 const serverLog = document.getElementById("server-log");
@@ -70,6 +70,7 @@ ws.on("connected", () => {
 
 ws.on("telemetry", updateTelemetry);
 ws.on("server-event", handleServerEvent)
+ws.on("diagnostics-history", restoreDiagnosticsHistory);
 ws.on("REGISTRY_CHANGED", handleRegistryChanged);
 
 ws.on("midi-device-list", (devices) => {
@@ -511,6 +512,34 @@ function handleServerEvent(event) {
 
     if (event.level === "ERROR") {
         showGlobalAlert(line.text);
+    }
+}
+
+function restoreDiagnosticsHistory(history) {
+    if (Array.isArray(history?.telemetry)) {
+        for (const telemetry of history.telemetry) {
+            updateTelemetry(telemetry);
+        }
+    }
+
+    if (Array.isArray(history?.events)) {
+        serverLogBuffer = [];
+        for (const envelope of history.events) {
+            const event = envelope?.payload;
+            if (!event) continue;
+            const time = new Date(event.timestamp).toLocaleTimeString();
+            if (event.category === "LIVENESS") {
+                deskStatusWidget.update(event);
+            }
+            serverLogBuffer.push({
+                level: event.level,
+                text: `[${time}] [${event.category}] ${event.message}`
+            });
+        }
+        if (serverLogBuffer.length > SERVER_LOG_LIMIT) {
+            serverLogBuffer = serverLogBuffer.slice(-SERVER_LOG_LIMIT);
+        }
+        renderServerLog();
     }
 }
 

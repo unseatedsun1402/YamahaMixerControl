@@ -1,5 +1,5 @@
 plugins {
-    
+
     id 'java'
     id 'jacoco'
     id 'org.springframework.boot' version '3.5.6'
@@ -184,7 +184,66 @@ tasks.register('functionalTest', Test) {
 tasks.register('lintJava') {
     description = 'Compiles main and test sources with -Xlint and -Werror.'
     group = 'verification'
-    dependsOn 'lintMainJava', 'lintTestJava'
+    dependsOn 'lintLineEndings', 'lintMainJava', 'lintTestJava'
+}
+
+tasks.register('lintLineEndings') {
+    description = 'Ensures repository text sources use CRLF line endings.'
+    group = 'verification'
+
+    def rootPath = layout.projectDirectory.asFile.toPath()
+
+    doLast {
+        def offenders = []
+        def textExtensions = [
+            '.java', '.js', '.html', '.css', '.json', '.gradle',
+            '.properties', '.xml', '.yml', '.yaml', '.md'
+        ] as Set
+
+        def roots = [
+            rootPath.resolve('src'),
+            rootPath.resolve('.github'),
+            rootPath.resolve('build.gradle'),
+            rootPath.resolve('settings.gradle')
+        ]
+
+        for (def root : roots) {
+            if (!java.nio.file.Files.exists(root)) continue
+            def candidates = []
+            if (java.nio.file.Files.isDirectory(root)) {
+                java.nio.file.Files.walk(root).withCloseable { stream ->
+                    stream
+                        .filter { java.nio.file.Files.isRegularFile(it) }
+                        .filter { path ->
+                            def name = path.fileName.toString().toLowerCase(Locale.ROOT)
+                            textExtensions.any { name.endsWith(it) }
+                        }
+                        .forEach { candidates << it }
+                }
+            } else {
+                candidates << root
+            }
+
+            for (def candidate : candidates) {
+                def bytes = java.nio.file.Files.readAllBytes(candidate)
+                if (bytes.length == 0) continue
+                for (int i = 0; i < bytes.length; i++) {
+                    int value = bytes[i] & 0xff
+                    if (value == 0x0a && (i == 0 || (bytes[i - 1] & 0xff) != 0x0d)) {
+                        offenders << rootPath.relativize(candidate).toString().replace('\\', '/')
+                        break
+                    }
+                }
+            }
+        }
+
+        if (!offenders.isEmpty()) {
+            throw new GradleException(
+                "Line-ending lint failed. Use CRLF in:\n" +
+                offenders.sort().join('\n')
+            )
+        }
+    }
 }
 
 tasks.register('lintMainJava', JavaCompile) {

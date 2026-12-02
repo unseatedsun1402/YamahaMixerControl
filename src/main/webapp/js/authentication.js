@@ -106,6 +106,19 @@ export function installAuthentication(ws) {
       return;
     }
 
+    if (payload.rejected) {
+      status.textContent =
+        `Authentication rejected after ${payload.maximumAttempts || 5} failed attempts.`;
+      submitButton.disabled = true;
+      showDialog(status.textContent);
+      return;
+    }
+
+    if (typeof payload.attemptsRemaining === "number") {
+      status.textContent =
+        `Password was not accepted. ${payload.attemptsRemaining} attempt(s) remaining.`;
+    }
+
     if (!challenge && payload.message) {
       status.textContent = payload.message;
       submitButton.disabled = true;

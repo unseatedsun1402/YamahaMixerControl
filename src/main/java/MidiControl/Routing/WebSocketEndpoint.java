@@ -11,6 +11,7 @@ import MidiControl.Server.MidiServerListener;
 import MidiControl.Server.SubscriptionManager;
 import MidiControl.UserInterface.UiBankFactory;
 import MidiControl.UserInterface.DTO.UiBankDTO;
+import MidiControl.Server.DiagnosticsHistory;
 
 import jakarta.websocket.OnOpen;
 import jakarta.websocket.OnMessage;
@@ -26,6 +27,9 @@ import java.util.Set;
 import java.net.InetAddress;
 import java.net.UnknownHostException;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.Executors;
+import java.util.concurrent.ScheduledExecutorService;
+import java.util.concurrent.TimeUnit;
 import java.util.logging.Logger;
 
 import com.google.gson.Gson;
@@ -54,6 +58,31 @@ public class WebSocketEndpoint{
 
     private static final long LOG_DEBOUNCE_MS = 5000;
     private static final int MAX_AUTHENTICATION_ATTEMPTS = 5;
+    private static final long SESSION_TIMEOUT_MS = 5 * 60 * 1000L;
+    private static final long SESSION_SCAN_MS = 30 * 1000L;
+
+    private static final class LogicalSession {
+        private volatile Session activeSession;
+        private volatile long lastHeartbeatEpochMs;
+    }
+
+    private static final Map<String, LogicalSession> logicalSessions = new ConcurrentHashMap<>();
+    private static final Map<Session, String> sessionResumeIds = new ConcurrentHashMap<>();
+    private static volatile SubscriptionManager sharedSubscriptions;
+    private static final ScheduledExecutorService sessionExpiryScheduler =
+            Executors.newSingleThreadScheduledExecutor(task -> {
+                Thread thread = new Thread(task, "websocket-session-expiry");
+                thread.setDaemon(true);
+                return thread;
+            });
+
+    static {
+        sessionExpiryScheduler.scheduleWithFixedDelay(
+                WebSocketEndpoint::expireStaleLogicalSessions,
+                SESSION_SCAN_MS,
+                SESSION_SCAN_MS,
+                TimeUnit.MILLISECONDS);
+    }
 
     private static final class ConnectionState {
         private final boolean remote;
@@ -124,6 +153,7 @@ public class WebSocketEndpoint{
     public void onOpen(Session session) {
         server = (MidiServer) MidiServerListener.CONTEXT.getAttribute("midiServer");
         subscriptions = server.getSubscriptionManager();
+        sharedSubscriptions = subscriptions;
 
         String connectionId = null;
         try {
@@ -173,6 +203,11 @@ public class WebSocketEndpoint{
             challenge.addProperty("salt", salt);
             challenge.addProperty("sessionId", session.getId());
             sendAuthenticationMessage(session, "auth-challenge", challenge);
+            NotifyClients.publish(
+                    ServerEvent.info(
+                            "AUTH",
+                            "Remote session awaiting authentication",
+                            jsonDetails("Password challenge sent")));
         } catch (java.io.IOException exception) {
             logger.severe("Unable to load system password hash for remote authentication: " + exception.getMessage());
             connectionStates.put(session, new ConnectionState(true, null, null, false));
@@ -197,7 +232,7 @@ public class WebSocketEndpoint{
     @OnMessage
     public void onMessage(String message, Session session) {
         try {
-            
+
             JsonElement root = JsonParser.parseString(message);
 
             if (!root.isJsonObject()) {
@@ -219,6 +254,16 @@ public class WebSocketEndpoint{
 
             ConnectionState state = connectionStates.get(session);
             if (state == null || !state.authenticated) {
+                return;
+            }
+
+            if ("resume-session".equals(type)) {
+                handleResumeSession(session, json.getAsJsonObject("payload"));
+                return;
+            }
+
+            if ("heartbeat".equals(type)) {
+                handleHeartbeat(session);
                 return;
             }
 
@@ -269,11 +314,40 @@ public class WebSocketEndpoint{
         if (accepted) {
             state.authenticated = true;
             sendAuthenticationMessage(session, "auth-result", true, false);
+            NotifyClients.publish(
+                    ServerEvent.info(
+                            "AUTH",
+                            String.format("Session %s authenticated", session.getId()),
+                            jsonDetails("Password authentication succeeded")));
             return;
         }
 
         state.failedAttempts++;
-        sendAuthenticationMessage(session, "auth-result", false, false);
+        int remainingAttempts = Math.max(0, MAX_AUTHENTICATION_ATTEMPTS - state.failedAttempts);
+        JsonObject failure = new JsonObject();
+        failure.addProperty("authenticated", false);
+        failure.addProperty("passwordRequired", true);
+        failure.addProperty("attempt", state.failedAttempts);
+        failure.addProperty("attemptsUsed", state.failedAttempts);
+        failure.addProperty("attemptsRemaining", remainingAttempts);
+        failure.addProperty("maximumAttempts", MAX_AUTHENTICATION_ATTEMPTS);
+        failure.addProperty("rejected", state.failedAttempts >= MAX_AUTHENTICATION_ATTEMPTS);
+        sendAuthenticationMessage(session, "auth-result", failure);
+
+        ServerEvent authEvent = state.failedAttempts >= MAX_AUTHENTICATION_ATTEMPTS
+                ? ServerEvent.error(
+                        "AUTH",
+                        "Authentication rejected after five failed attempts",
+                        jsonDetails("Session closed"))
+                : ServerEvent.warning(
+                        "AUTH",
+                        "Authentication attempt failed",
+                        jsonDetails(String.format(
+                                "Attempt %d of %d",
+                                state.failedAttempts,
+                                MAX_AUTHENTICATION_ATTEMPTS)));
+        NotifyClients.publish(authEvent);
+
         if (state.failedAttempts >= MAX_AUTHENTICATION_ATTEMPTS) {
             try {
                 session.close();
@@ -306,6 +380,99 @@ public class WebSocketEndpoint{
         queueMessage(session, message);
     }
 
+    private void handleResumeSession(Session session, JsonObject payload) {
+        String resumeId = payload != null && payload.has("resumeId")
+                && payload.get("resumeId").isJsonPrimitive()
+                ? payload.get("resumeId").getAsString()
+                : null;
+        if (resumeId == null || !resumeId.matches("[A-Za-z0-9_-]{1,128}")) {
+            warningDebounced("invalid-resume-id", "Rejected invalid WebSocket resume session ID");
+            return;
+        }
+
+        String sessionType = payload != null && payload.has("sessionType")
+                && payload.get("sessionType").isJsonPrimitive()
+                ? payload.get("sessionType").getAsString()
+                : "unknown";
+        if (sessionType.length() > 64) {
+            sessionType = "unknown";
+        }
+
+        LogicalSession logical = logicalSessions.computeIfAbsent(resumeId,
+                id -> new LogicalSession());
+        logical.lastHeartbeatEpochMs = System.currentTimeMillis();
+
+        Session previous = logical.activeSession;
+        logical.activeSession = session;
+        sessionResumeIds.put(session, resumeId);
+        subscriptions.registerSessionType(session, sessionType);
+
+        if (previous == null) {
+            NotifyClients.publish(
+                    ServerEvent.info(
+                            "SESSION",
+                            "Logical session resumed",
+                            jsonDetails(String.format("View changed to %s", sessionType))));
+        }
+
+        if (previous != null && previous != session) {
+            subscriptions.removeSession(previous);
+            NotifyClients.publish(
+                    ServerEvent.info(
+                            "SESSION",
+                            "Resumed session replaced the previous socket",
+                            jsonDetails(String.format("View changed to %s", sessionType))));
+            try {
+                previous.close();
+            } catch (java.io.IOException exception) {
+                logger.fine("Unable to close superseded resumed WebSocket: " + exception.getMessage());
+            }
+        }
+
+        JsonObject history = DiagnosticsHistory.snapshot();
+        sendAuthenticationMessage(session, "diagnostics-history", history);
+    }
+
+    private void handleHeartbeat(Session session) {
+        String resumeId = sessionResumeIds.get(session);
+        if (resumeId == null) return;
+
+        LogicalSession logical = logicalSessions.get(resumeId);
+        if (logical != null) {
+            logical.lastHeartbeatEpochMs = System.currentTimeMillis();
+        }
+    }
+
+    private static void expireStaleLogicalSessions() {
+        long now = System.currentTimeMillis();
+        for (Map.Entry<String, LogicalSession> entry : logicalSessions.entrySet()) {
+            LogicalSession logical = entry.getValue();
+            if (now - logical.lastHeartbeatEpochMs <= SESSION_TIMEOUT_MS) continue;
+
+            logicalSessions.remove(entry.getKey(), logical);
+            Session active = logical.activeSession;
+            if (active != null) {
+                sessionResumeIds.remove(active);
+                SubscriptionManager manager = sharedSubscriptions;
+                if (manager != null) manager.removeSession(active);
+                NotifyClients.publish(
+                        ServerEvent.warning(
+                                "SESSION",
+                                "Session expired after heartbeat timeout",
+                                jsonDetails("No heartbeat received for five minutes")));
+                try {
+                    active.close();
+                } catch (java.io.IOException exception) {
+                    logger.fine("Unable to close stale WebSocket session: " + exception.getMessage());
+                }
+            }
+        }
+    }
+
+    public static void expireStaleSessionsNow() {
+        expireStaleLogicalSessions();
+    }
+
     private static boolean isLoopbackAddress(String remoteAddress) {
         if (remoteAddress == null || remoteAddress.isBlank()) {
             return false;
@@ -323,6 +490,13 @@ public class WebSocketEndpoint{
         sessions.remove(session);
         connectionStates.remove(session);
         outboundDeliveryStates.remove(session);
+        String resumeId = sessionResumeIds.remove(session);
+        if (resumeId != null) {
+            LogicalSession logical = logicalSessions.get(resumeId);
+            if (logical != null && logical.activeSession == session) {
+                logical.activeSession = null;
+            }
+        }
         NotifyClients.publish(
             ServerEvent.info(
                 "ACCESS",
@@ -467,7 +641,7 @@ public class WebSocketEndpoint{
         connectionStates.put(testSession, new ConnectionState(false, null, null, true));
     }
 
-    private JsonObject jsonDetails(String message) {
+    private static JsonObject jsonDetails(String message) {
         JsonObject obj = new JsonObject();
         obj.addProperty("details", message);
         return obj;

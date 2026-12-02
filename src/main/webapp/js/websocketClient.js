@@ -8,7 +8,8 @@ const QUEUE_BEFORE_AUTHENTICATION = new Set([
   "subscribe-context",
   "list-midi-devices",
   "meter-keep-alive",
-  "request-channel-names"
+  "request-channel-names",
+  "resume-session"
 ]);
 
 export class WebSocketClient {
@@ -36,7 +37,8 @@ export class WebSocketClient {
       "REGISTRY_CHANGED": [],
       "auth-challenge": [],
       "auth-result": [],
-      "auth-status": []
+      "auth-status": [],
+      "diagnostics-history": []
     };
 
     this.requestCounter = 0;
@@ -44,6 +46,8 @@ export class WebSocketClient {
     this._lastSequence = undefined;
     this.authenticated = false;
     this._pendingMessages = [];
+    this.resumeId = this._getOrCreateResumeId();
+    this._heartbeatTimer = null;
 
     console.info("[WebSocketClient] Initialized with URL:", url);
   }
@@ -51,9 +55,13 @@ export class WebSocketClient {
   setSessionType(type) {
     this.sessionType = type;
     this._send({
-      type: "register-session",
-      payload: { sessionType: `${this.sessionType}` }
+      type: "resume-session",
+      payload: {
+        resumeId: this.resumeId,
+        sessionType: `${this.sessionType}`
+      }
     });
+    this._startHeartbeat();
   }
 
   connect() {
@@ -126,6 +134,37 @@ export class WebSocketClient {
       return globalThis.crypto.randomUUID();
     }
     return `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+  }
+
+  _getOrCreateResumeId() {
+    const key = "MidiControl.resumeId";
+    try {
+      const existing = globalThis.sessionStorage?.getItem(key);
+      if (existing && /^[A-Za-z0-9_-]{1,128}$/.test(existing)) {
+        return existing;
+      }
+      const created = globalThis.crypto?.randomUUID
+        ? globalThis.crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+      globalThis.sessionStorage?.setItem(key, created);
+      return created;
+    } catch (error) {
+      console.warn("[WebSocketClient] Session resume storage unavailable:", error);
+      return globalThis.crypto?.randomUUID
+        ? globalThis.crypto.randomUUID()
+        : `${Date.now()}-${Math.random().toString(36).slice(2)}`;
+    }
+  }
+
+  _startHeartbeat() {
+    if (this._heartbeatTimer) return;
+    this._heartbeatTimer = globalThis.setInterval(() => {
+      if (!this.authenticated || this.ws?.readyState !== WebSocket.OPEN) return;
+      this._send({
+        type: "heartbeat",
+        payload: { timestamp: Date.now() }
+      });
+    }, 30000);
   }
 
   _send(message) {
@@ -296,6 +335,10 @@ export class WebSocketClient {
       case "auth-status":
         if (msg.payload?.authenticated) this._setAuthenticated(true);
         this._emit("auth-status", msg.payload || {});
+        break;
+
+      case "diagnostics-history":
+        this._emit("diagnostics-history", msg.payload || {});
         break;
 
       case "ack":
@@ -504,7 +547,7 @@ export class WebSocketClient {
     this._send(message);
     console.info("[WebSocketClient] Requesting Channel Names", message);
   }
-  
+
   setDebugResolution(enabled) {
       const message = {
       "type": "set-debug-flag",
