@@ -23,7 +23,7 @@ export function renderToggle(control) {
     const button = document.createElement("button");
 
     button.className = "toggle-button";
-    button.textContent = control.label;
+    button.textContent = control.controlRole === "INPUT_PHASE" ? "\u03B8" : control.label;
     button.disabled = control.readOnly;
 
     if (control.value > 0) {
@@ -47,18 +47,6 @@ export function renderToggle(control) {
 
     return button;
 }
-
-// export function updateToggle(el, value) {
-//     const input = el.querySelector("input[type=checkbox]");
-//     if (!input) return;
-//     input.checked = value > 0;
-
-//     el.dispatchEvent(
-//         new CustomEvent("control-update", {
-//             detail: { value }
-//         })
-//     );
-// }
 
 export function updateToggle(el, value) {
 

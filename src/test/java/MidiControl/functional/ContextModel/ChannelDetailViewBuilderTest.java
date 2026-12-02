@@ -57,6 +57,14 @@ public class ChannelDetailViewBuilderTest {
     CanonicalRegistry registry = registry("YAMAHA_01V96I", "01v96i");
     List<ViewControl> controls = input(registry, 39);
     assertEquals(Set.of("kInputAttenuator.kAtt.39"), ids(controls, "INPUT_ATTENUATION"));
+    assertEquals(Set.of("kInputPhase.kPhase.39"), ids(controls, "INPUT_PHASE"));
+    assertEquals(
+        "Phase",
+        controls.stream()
+            .filter(c -> "INPUT_PHASE".equals(c.controlRole))
+            .findFirst()
+            .orElseThrow()
+            .label);
     assertEquals(Set.of("kSetupSoloChOn.kSoloChOn.39"), ids(controls, "INPUT_SOLO"));
     assertEquals(Set.of("kChannelInput.kChannelIn.39"), ids(controls, "INPUT_PATCH"));
     ViewControl patch =
@@ -111,6 +119,8 @@ public class ChannelDetailViewBuilderTest {
     assertEquals(62.0, haGain.unitMax);
     assertEquals(0, haGain.min);
     assertEquals(72, haGain.max);
+    assertEquals(Set.of("kInputPhase.kPhase.55"), ids(controls, "INPUT_PHASE"));
+    assertEquals(Set.of("kInputHA.kHAPhantom.55"), ids(controls, "INPUT_HA_PHANTOM"));
 
     assertEquals(Set.of("kSetupCueInput.kCueOn.55"), ids(controls, "INPUT_SOLO"));
     assertEquals(Set.of("kPatchInInput.kPatchIn.55"), ids(controls, "INPUT_PATCH"));

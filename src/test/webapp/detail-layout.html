@@ -28,6 +28,9 @@
         add("SLIDER_HORIZONTAL", "input.pan", "Pan", "INPUT_PAN");
         add("KNOB", "channel.attenuation", "Attenuation", "INPUT_ATTENUATION");
         add("SELECT", "input.patch", "Input source", "INPUT_PATCH", { max: 10 });
+        add("KNOB", "input.patch", "HA Gain", "INPUT_HA_GAIN", { unit: "dB", unitMin: -10, unitMax: 62, min: 0, max: 72 });
+        add("TOGGLE", "input.patch", "48V", "INPUT_HA_PHANTOM", { min: 0, max: 1, value: 0 });
+        add("TOGGLE", "input.patch", "Phase", "INPUT_PHASE", { min: 0, max: 1, value: 0 });
         for (let group = 1; group <= 8; group++) {
             add("TOGGLE", "channel.mute-groups", `Mute ${group}`, "MUTE_GROUP");
         }
@@ -107,6 +110,34 @@
         check(sends.parentElement === buses.parentElement, "sends and bus assignments are in different columns");
         check(sends.compareDocumentPosition(buses) & Node.DOCUMENT_POSITION_FOLLOWING,
             "bus assignments must follow sends");
+        const preamp = doc.querySelector('[data-group="input.patch"]');
+        check(!preamp.classList.contains("section-knob-grid"),
+            "preamp section is still constrained by the knob-grid half-width layout");
+        check(preamp.querySelector(".preamp-grid").getBoundingClientRect().width >
+            preamp.getBoundingClientRect().width * 0.9,
+            "preamp composite does not fill the input patch section");
+        const preampControls = Array.from(preamp.querySelectorAll(":scope .preamp-grid > .control"));
+        check(preampControls.map(control => control.dataset.role).join(",") ===
+            "INPUT_PATCH,INPUT_HA_GAIN,INPUT_HA_PHANTOM,INPUT_PHASE,INPUT_ATTENUATION",
+            "preamp controls are not in patch, gain, phantom, phase, attenuation order");
+        const preampCells = preampControls.map(control => control.getBoundingClientRect());
+        check(preampCells.every(cell => cell.width > 0),
+            "preamp controls do not fill their grid cells");
+        const phase = doc.querySelector('[data-role="INPUT_PHASE"]');
+        check(phase?.querySelector(".control-label")?.textContent === "Phase",
+            "phase control label is missing");
+        check(phase?.querySelector(".toggle-button")?.textContent === "\u03B8",
+            "phase button should display theta");
+        const preampRoles = ["INPUT_HA_GAIN", "INPUT_HA_PHANTOM", "INPUT_PHASE", "INPUT_ATTENUATION"]
+            .map(role => doc.querySelector(`[data-role="${role}"]`)?.getBoundingClientRect());
+        if (preampRoles.every(Boolean) && frame.getBoundingClientRect().width > 1050) {
+            const widths = preampRoles.map(rect => rect.width);
+            check(Math.max(...widths) - Math.min(...widths) <= 1,
+                "preamp controls do not share equal widths");
+            const centers = preampRoles.map(rect => rect.top + rect.height / 2);
+            check(Math.max(...centers) - Math.min(...centers) <= 1,
+                "preamp controls are not vertically centered in the same row");
+        }
         const sizes = Array.from(doc.querySelectorAll(".detail-column")).map(column =>
             `${column.className}: ${Math.round(column.getBoundingClientRect().height)} [${Array.from(column.children)
                 .map(section => `${section.dataset.group}:${Math.round(section.getBoundingClientRect().height)}`).join(", ")}]`
@@ -163,7 +194,7 @@
             firstSend.querySelector('[data-role="INPUT_SEND_PRE"] button').disabled,
             "fixed mix did not disable send controls");
 
-        for (const [width, height] of [[1440, 900], [1366, 768], [1024, 768]]) {
+        for (const [width, height] of [[2560, 1440], [1440, 900], [1366, 768], [1024, 768]]) {
             frame.style.width = `${width}px`;
             frame.style.height = `${height}px`;
             check(panel.scrollWidth <= panel.clientWidth + 1,
@@ -173,6 +204,11 @@
             check(buses.querySelectorAll("button").length === 8 &&
                 sends.querySelectorAll(".detail-send").length === 16,
                 `${width}x${height} routing controls are missing`);
+            if (width >= 2000) {
+                check(doc.querySelector(".channel-detail").getBoundingClientRect().width >=
+                    panel.clientWidth - 20,
+                    `${width}x${height} detail surface no longer fills the viewport`);
+            }
         }
 
         frame.style.width = "1366px";
