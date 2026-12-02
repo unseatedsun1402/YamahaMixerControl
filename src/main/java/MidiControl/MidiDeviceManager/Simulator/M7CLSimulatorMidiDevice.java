@@ -1,6 +1,9 @@
 package MidiControl.MidiDeviceManager.Simulator;
 
+import MidiControl.NrpnUtils.NrpnMapping;
+import MidiControl.NrpnUtils.NrpnMappingLoader;
 import java.util.List;
+import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
@@ -12,6 +15,7 @@ import javax.sound.midi.InvalidMidiDataException;
 import javax.sound.midi.MidiDevice;
 import javax.sound.midi.MidiMessage;
 import javax.sound.midi.Receiver;
+import javax.sound.midi.ShortMessage;
 import javax.sound.midi.SysexMessage;
 import javax.sound.midi.Transmitter;
 
@@ -24,6 +28,26 @@ public final class M7CLSimulatorMidiDevice implements MidiDevice {
   private static final Logger logger = Logger.getLogger(M7CLSimulatorMidiDevice.class.getName());
   private static final DeviceInfo DEVICE_INFO = new DeviceInfo();
   private static final List<Receiver> inputReceivers = new CopyOnWriteArrayList<>();
+  private static final List<NrpnMapping> NRPN_MAPPINGS =
+      NrpnMappingLoader.loadFromResource("MidiControl/nrpn/m7cl_nrpn_mappings.json");
+  private static final SimulatorTransport.Configuration NORMAL_TRANSPORT =
+      new SimulatorTransport.Configuration(
+          32, 32, 1_000_000L, 2, 2, 0, SimulatorTransport.MIDI_DIN_BITS_PER_BYTE);
+  private static final SimulatorTransport.Configuration WEAK_TRANSPORT =
+      new SimulatorTransport.Configuration(
+          4,
+          4,
+          4_000_000L,
+          1,
+          1,
+          SimulatorTransport.MIDI_DIN_BITS_PER_SECOND,
+          SimulatorTransport.MIDI_DIN_BITS_PER_BYTE);
+  private static final SimulatorTransport transport =
+      new SimulatorTransport(
+          "M7CL",
+          NORMAL_TRANSPORT,
+          M7CLSimulatorMidiDevice::processOutput,
+          M7CLSimulatorMidiDevice::publishMessageDirect);
   private static final ScheduledExecutorService meterScheduler =
       Executors.newSingleThreadScheduledExecutor(
           task -> {
@@ -34,6 +58,16 @@ public final class M7CLSimulatorMidiDevice implements MidiDevice {
 
   private static volatile MeterRequest activeRequest;
   private static ScheduledFuture<?> meterTask;
+  private static ScheduledFuture<?> operatorSimulationTask;
+
+  // Simulation modes
+  public enum SimulationMode {
+    METERS_ONLY, // Default: only meter updates
+    OPERATOR_ACTIONS, // Simulate random fader/control changes
+    REHYDRATION_PERFORMANCE_TEST // Blast rehydration requests
+  }
+
+  private static volatile SimulationMode simulationMode = SimulationMode.METERS_ONLY;
 
   private final List<Receiver> deviceReceivers = new CopyOnWriteArrayList<>();
   private final List<Transmitter> deviceTransmitters = new CopyOnWriteArrayList<>();
@@ -45,6 +79,77 @@ public final class M7CLSimulatorMidiDevice implements MidiDevice {
 
   public static boolean isSimulatorInfo(MidiDevice.Info info) {
     return info == DEVICE_INFO;
+  }
+
+  public static void setSimulationMode(SimulationMode mode) {
+    simulationMode = mode;
+    stopOperatorSimulation();
+    if (mode == SimulationMode.OPERATOR_ACTIONS) {
+      configureTransport(NORMAL_TRANSPORT);
+      startOperatorSimulation();
+    } else if (mode == SimulationMode.REHYDRATION_PERFORMANCE_TEST) {
+      configureTransport(WEAK_TRANSPORT);
+      startRehydrationPerformanceTest();
+    } else {
+      configureTransport(NORMAL_TRANSPORT);
+    }
+  }
+
+  public static void configureTransport(
+      int incomingCapacity,
+      int outgoingCapacity,
+      long tickMicros,
+      int incomingPerTick,
+      int outgoingPerTick) {
+    configureTransport(
+        incomingCapacity,
+        outgoingCapacity,
+        tickMicros,
+        incomingPerTick,
+        outgoingPerTick,
+        SimulatorTransport.MIDI_DIN_BITS_PER_SECOND);
+  }
+
+  public static void configureTransport(
+      int incomingCapacity,
+      int outgoingCapacity,
+      long tickMicros,
+      int incomingPerTick,
+      int outgoingPerTick,
+      long incomingBitsPerSecond) {
+    configureTransport(
+        new SimulatorTransport.Configuration(
+            incomingCapacity,
+            outgoingCapacity,
+            TimeUnit.MICROSECONDS.toNanos(tickMicros),
+            incomingPerTick,
+            outgoingPerTick,
+            incomingBitsPerSecond,
+            incomingBitsPerSecond == SimulatorTransport.MIDI_DIN_BITS_PER_SECOND
+                ? SimulatorTransport.MIDI_DIN_BITS_PER_BYTE
+                : 8));
+  }
+
+  public static SimulatorTransportSnapshot getTransportSnapshot() {
+    SimulatorTransport.Snapshot snapshot = transport.snapshot();
+    return new SimulatorTransportSnapshot(
+        snapshot.incomingAccepted(),
+        snapshot.incomingRejected(),
+        snapshot.incomingRateRejected(),
+        snapshot.outgoingAccepted(),
+        snapshot.outgoingRejected(),
+        snapshot.incomingQueued(),
+        snapshot.outgoingQueued(),
+        snapshot.incomingProcessed(),
+        snapshot.outgoingProcessed());
+  }
+
+  public static void resetTransport() {
+    transport.reset();
+  }
+
+  private static void configureTransport(SimulatorTransport.Configuration configuration) {
+    transport.configure(configuration);
   }
 
   public M7CLSimulatorMidiDevice() {}
@@ -114,12 +219,7 @@ public final class M7CLSimulatorMidiDevice implements MidiDevice {
     return List.copyOf(deviceTransmitters);
   }
 
-  private static void processOutput(MidiMessage message) {
-    if (!(message instanceof SysexMessage)) {
-      return;
-    }
-
-    byte[] bytes = message.getMessage();
+  private static void processOutput(byte[] bytes) {
     if (isM7clFaderRequest(bytes)) {
       publishM7clFaderResponse(bytes);
       return;
@@ -218,9 +318,15 @@ public final class M7CLSimulatorMidiDevice implements MidiDevice {
   }
 
   private static void publishSysex(byte[] bytes) {
+    transport.offerOutgoing(bytes);
+  }
+
+  private static void publishMessageDirect(byte[] bytes) {
     try {
-      SysexMessage message = new SysexMessage();
-      message.setMessage(bytes, bytes.length);
+      MidiMessage message =
+          (bytes[0] & 0xFF) == 0xF0
+              ? new SysexMessage(bytes, bytes.length)
+              : new ShortMessage(bytes[0] & 0xFF, bytes[1] & 0xFF, bytes[2] & 0xFF);
       for (Receiver receiver : inputReceivers) {
         try {
           receiver.send(message, -1);
@@ -243,6 +349,109 @@ public final class M7CLSimulatorMidiDevice implements MidiDevice {
     }
   }
 
+  // ========== OPERATOR SIMULATION: Random fader/control changes ==========
+
+  private static void startOperatorSimulation() {
+    if (operatorSimulationTask != null && !operatorSimulationTask.isDone()) {
+      return; // Already running
+    }
+    logger.info("M7CL Simulator: Starting operator simulation mode");
+    operatorSimulationTask =
+        meterScheduler.scheduleWithFixedDelay(
+            M7CLSimulatorMidiDevice::simulateOperatorAction,
+            500, // Initial delay
+            800, // Every 800ms a random action
+            TimeUnit.MILLISECONDS);
+  }
+
+  private static void stopOperatorSimulation() {
+    if (operatorSimulationTask != null) {
+      operatorSimulationTask.cancel(false);
+      operatorSimulationTask = null;
+    }
+  }
+
+  private static void simulateOperatorAction() {
+    if (inputReceivers.isEmpty()) {
+      return;
+    }
+
+    Random rand = new Random();
+
+    try {
+      simulateRandomFaderChange(rand);
+    } catch (InvalidMidiDataException e) {
+      logger.log(Level.WARNING, "Error simulating operator action", e);
+    }
+  }
+
+  private static void simulateRandomFaderChange(Random rand) throws InvalidMidiDataException {
+    String canonicalId = "kInputFader.kFader." + rand.nextInt(56);
+    NRPN_MAPPINGS.stream()
+        .filter(mapping -> canonicalId.equals(mapping.getCanonicalId()))
+        .findFirst()
+        .ifPresent(mapping -> publishNrpn(mapping, rand.nextInt(16384)));
+  }
+
+  private static void publishNrpn(NrpnMapping mapping, int value) {
+    for (byte[] cc : mapping.buildNrpnBytes(value)) {
+      transport.offerOutgoing(cc);
+    }
+  }
+
+  // ========== REHYDRATION PERFORMANCE TEST: Burst requests ==========
+
+  private static void startRehydrationPerformanceTest() {
+    if (operatorSimulationTask != null && !operatorSimulationTask.isDone()) {
+      return;
+    }
+    logger.info("M7CL Simulator: Starting rehydration performance test mode");
+    operatorSimulationTask =
+        meterScheduler.scheduleWithFixedDelay(
+            M7CLSimulatorMidiDevice::blastRehydrationRequests,
+            100, // Initial delay
+            200, // Every 200ms a burst
+            TimeUnit.MILLISECONDS);
+  }
+
+  private static void blastRehydrationRequests() {
+    if (inputReceivers.isEmpty()) {
+      return;
+    }
+
+    Random rand = new Random();
+
+    // Randomly request full rehydration of different control categories
+    int category = rand.nextInt(7); // Different categories on M7CL
+    int source = rand.nextInt(8); // Different sources
+    int start = 0;
+    int count = 56; // All input channels
+
+    byte[] request = new byte[12];
+    request[0] = (byte) 0xF0;
+    request[1] = 0x43;
+    request[2] = 0x30; // Channel 0
+    request[3] = 0x3E;
+    request[4] = 0x0F; // M7CL model
+    request[5] = 0x21;
+    request[6] = (byte) category;
+    request[7] = (byte) source;
+    request[8] = (byte) start;
+    request[9] = (byte) ((count >> 7) & 0x7F);
+    request[10] = (byte) (count & 0x7F);
+    request[11] = (byte) 0xF7;
+
+    try {
+      SysexMessage msg = new SysexMessage();
+      msg.setMessage(request, request.length);
+      transport.offerOutgoing(msg.getMessage());
+      activeRequest = new MeterRequest(0, 0x0F, category, source, start, count);
+      startMeterStream();
+    } catch (InvalidMidiDataException e) {
+      logger.log(Level.SEVERE, "Could not create rehydration request", e);
+    }
+  }
+
   private final class DeviceReceiver implements Receiver {
     private volatile boolean closed;
 
@@ -251,7 +460,7 @@ public final class M7CLSimulatorMidiDevice implements MidiDevice {
       if (closed) {
         throw new IllegalStateException("M7CL simulator receiver is closed");
       }
-      processOutput(message);
+      transport.offerIncoming(message.getMessage());
     }
 
     @Override

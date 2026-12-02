@@ -180,6 +180,15 @@ tasks.register('functionalTest', Test) {
     include 'MidiControl/functional/**', 'MidiControl/integration/**'
 }
 
+tasks.register('performanceTest', Test) {
+    description = 'Runs opt-in simulator and throughput performance tests.'
+    group = 'verification'
+    testClassesDirs = sourceSets.test.output.classesDirs
+    classpath = sourceSets.test.runtimeClasspath
+    useJUnitPlatform()
+    include 'MidiControl/performance/**'
+}
+
 // Basic javac lint (JDK built-in): any lint warning fails the build.
 tasks.register('lintJava') {
     description = 'Compiles main and test sources with -Xlint and -Werror.'

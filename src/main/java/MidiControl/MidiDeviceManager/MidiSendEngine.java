@@ -12,7 +12,7 @@ import java.util.logging.Logger;
 public class MidiSendEngine implements MidiIngressListener {
 
   public enum ThroughputProfile {
-    SAFE_DIN(3125, 2L, 98, 4),
+    SAFE_DIN(3125, 5L, 98, 4),
     FAST_USB(40000, 2L, 512, 1),
     FAST_RTP(80000, 1L, 1024, 0);
 
@@ -26,6 +26,14 @@ public class MidiSendEngine implements MidiIngressListener {
       this.pollDelay = pollDelay;
       this.burstBytes = burstcap;
       this.interMessageSilence = interMessageSilence;
+    }
+
+    public int getBytesPerSecond() {
+      return bytesPerSecond;
+    }
+
+    public long getPollDelayMs() {
+      return pollDelay;
     }
   }
 
@@ -50,6 +58,8 @@ public class MidiSendEngine implements MidiIngressListener {
 
   private volatile ThroughputProfile profile = ThroughputProfile.SAFE_DIN;
   private volatile long lastNonRealtimeSendNs = 0L;
+  private volatile long lastSendNs = 0L;
+  private volatile int lastSendBytes = 0;
 
   private final Object tokenLock = new Object();
   private double tokens;
@@ -146,6 +156,8 @@ public class MidiSendEngine implements MidiIngressListener {
     if (!running.compareAndSet(true, false)) return;
     worker.shutdownNow();
     lastNonRealtimeSendNs = 0L;
+    lastSendNs = 0L;
+    lastSendBytes = 0;
     realtimeLane.clear();
     priorityLane.clear();
     normalLane.clear();
@@ -226,9 +238,12 @@ public class MidiSendEngine implements MidiIngressListener {
     try {
       waitForTokens(cost);
       enforceInterMessageSilence(msg);
+      enforceProfileCadence();
 
       midiOut.sendMessage(msg);
       transmitted = true;
+      lastSendNs = System.nanoTime();
+      lastSendBytes = cost;
 
       if (!isRealtime(msg)) {
         lastNonRealtimeSendNs = System.nanoTime();
@@ -261,6 +276,27 @@ public class MidiSendEngine implements MidiIngressListener {
       LockSupport.parkNanos(remaining);
       if (Thread.currentThread().isInterrupted()) {
         throw new InterruptedException("Interrupted during inter-message silence");
+      }
+    }
+  }
+
+  private void enforceProfileCadence() throws InterruptedException {
+    for (; ; ) {
+      long previousSendNs = lastSendNs;
+      int previousSendBytes = lastSendBytes;
+      int bytesPerSecond = getEffectiveOutBps();
+      if (previousSendNs == 0L || previousSendBytes == 0 || bytesPerSecond <= 0) {
+        return;
+      }
+
+      long requiredNanos = (previousSendBytes * 1_000_000_000L) / bytesPerSecond;
+      long remainingNanos = requiredNanos - (System.nanoTime() - previousSendNs);
+      if (remainingNanos <= 0) {
+        return;
+      }
+      LockSupport.parkNanos(remainingNanos);
+      if (Thread.currentThread().isInterrupted()) {
+        throw new InterruptedException("Interrupted during profile cadence delay");
       }
     }
   }

@@ -4,8 +4,8 @@ import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
-import MidiControl.Telemetry.TelemetryData;
 import MidiControl.Telemetry.ControlActivityTelemetry;
+import MidiControl.Telemetry.TelemetryData;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import java.util.List;
@@ -95,8 +95,7 @@ public class TelemetryTest {
         List.of(new ControlActivityTelemetry.Activity("kInputFader.kFader.0", 73)));
 
     JsonObject payload =
-        new Gson().fromJson(telemetry.toJsonString(), JsonObject.class)
-            .getAsJsonObject("payload");
+        new Gson().fromJson(telemetry.toJsonString(), JsonObject.class).getAsJsonObject("payload");
     JsonObject control = payload.getAsJsonArray("activeControls").get(0).getAsJsonObject();
 
     assertEquals("kInputFader.kFader.0", control.get("canonicalId").getAsString());

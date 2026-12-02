@@ -1,8 +1,8 @@
 package MidiControl.MidiDeviceManager;
 
+import MidiControl.Telemetry.ControlActivityTelemetry;
 import MidiControl.Telemetry.TelemetryData;
 import MidiControl.Telemetry.TelemetryListener;
-import MidiControl.Telemetry.ControlActivityTelemetry;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import java.util.concurrent.atomic.LongAdder;
@@ -25,8 +25,7 @@ public final class MidiTelemetry {
   private volatile long periodStartEpochSec;
   private volatile MidiSendEngine sendEngine;
   private volatile TelemetryListener telemetryListener = TelemetryListener.NO_OP;
-  private final ControlActivityTelemetry activityTelemetry =
-      new ControlActivityTelemetry();
+  private final ControlActivityTelemetry activityTelemetry = new ControlActivityTelemetry();
 
   private static Logger logger = Logger.getLogger(MidiTelemetry.class.getName());
 
