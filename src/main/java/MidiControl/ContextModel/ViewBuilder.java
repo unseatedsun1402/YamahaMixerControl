@@ -1,9 +1,8 @@
 package MidiControl.ContextModel;
 
+import MidiControl.Controls.CanonicalRegistry;
 import java.util.List;
 
-import MidiControl.Controls.CanonicalRegistry;
-
 public interface ViewBuilder {
-    List<ViewControl> build(Context context, CanonicalRegistry registry, String suffix);
+  List<ViewControl> build(Context context, CanonicalRegistry registry, String suffix);
 }

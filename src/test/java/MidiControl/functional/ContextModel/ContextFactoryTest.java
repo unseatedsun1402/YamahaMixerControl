@@ -1,99 +1,84 @@
 package MidiControl.functional.ContextModel;
 
-import java.util.List;
-
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
-import org.junit.jupiter.api.Test;
 
 import MidiControl.ContextModel.Context;
 import MidiControl.ContextModel.ContextFactory;
 import MidiControl.ContextModel.ViewBuilder;
-import MidiControl.ContextModel.ViewControl;
 import MidiControl.ContextModel.ViewBuilders.InputChannelStripViewBuilder;
+import MidiControl.ContextModel.ViewControl;
 import MidiControl.Controls.CanonicalRegistry;
 import MidiControl.SysexUtils.SysexMapping;
 import MidiControl.SysexUtils.SysexMappingLoader;
 import MidiControl.SysexUtils.SysexParser;
+import java.util.List;
+import org.junit.jupiter.api.Test;
 
 public class ContextFactoryTest {
 
-    @Test
-    public void testCompactChannelStrip_M7CL() {
+  @Test
+  public void testCompactChannelStrip_M7CL() {
 
-        List<SysexMapping> mappings =
-                SysexMappingLoader.loadMappingsFromResource("MidiControl/m7cl_sysex_mappings.json");
+    List<SysexMapping> mappings =
+        SysexMappingLoader.loadMappingsFromResource("MidiControl/m7cl_sysex_mappings.json");
 
-        SysexParser parser = new SysexParser(mappings);
-        CanonicalRegistry registry = new CanonicalRegistry(mappings, parser);
+    SysexParser parser = new SysexParser(mappings);
+    CanonicalRegistry registry = new CanonicalRegistry(mappings, parser);
 
-        // Build channel 1 context
-        Context ctx = ContextFactory.buildChannelStrip(registry, 1);
+    // Build channel 1 context
+    Context ctx = ContextFactory.buildChannelStrip(registry, 1);
 
-        assertNotNull(ctx);
-        assertEquals("channel.1", ctx.getId());
+    assertNotNull(ctx);
+    assertEquals("channel.1", ctx.getId());
 
-        // Build compact view
-        ViewBuilder builder = new InputChannelStripViewBuilder();
-        List<ViewControl> controls = builder.build(ctx, registry, null);
+    // Build compact view
+    ViewBuilder builder = new InputChannelStripViewBuilder();
+    List<ViewControl> controls = builder.build(ctx, registry, null);
 
-        assertFalse(controls.isEmpty(), "Compact view should not be empty");
-        
+    assertFalse(controls.isEmpty(), "Compact view should not be empty");
 
-        // Expect at least one SEND_MIX
-        assertTrue(
-                controls.stream().anyMatch(c -> c.logicId.startsWith("SEND_MIX")),
-                "SEND_MIX{n} missing"
-        );
+    // Expect at least one SEND_MIX
+    assertTrue(
+        controls.stream().anyMatch(c -> c.logicId.startsWith("SEND_MIX")), "SEND_MIX{n} missing");
 
-        // Expect FADER
-        assertTrue(
-                controls.stream().anyMatch(c -> c.logicId.equals("FADER")),
-                "Fader missing"
-        );
+    // Expect FADER
+    assertTrue(controls.stream().anyMatch(c -> c.logicId.equals("FADER")), "Fader missing");
 
-        // Ensure EQ is NOT present
-        assertFalse(
-                controls.stream().anyMatch(c -> c.logicId.startsWith("EQ")),
-                "EQ controls should NOT appear in compact view"
-        );
-    }
+    // Ensure EQ is NOT present
+    assertFalse(
+        controls.stream().anyMatch(c -> c.logicId.startsWith("EQ")),
+        "EQ controls should NOT appear in compact view");
+  }
 
-    @Test
-    public void testCompactChannelStrip_01V96i() {
+  @Test
+  public void testCompactChannelStrip_01V96i() {
 
-        List<SysexMapping> mappings =
-                SysexMappingLoader.loadMappingsFromResource("MidiControl/01v96i_sysex_mappings.json");
+    List<SysexMapping> mappings =
+        SysexMappingLoader.loadMappingsFromResource("MidiControl/01v96i_sysex_mappings.json");
 
-        SysexParser parser = new SysexParser(mappings);
-        CanonicalRegistry registry = new CanonicalRegistry(mappings, parser);
+    SysexParser parser = new SysexParser(mappings);
+    CanonicalRegistry registry = new CanonicalRegistry(mappings, parser);
 
-        Context ctx = ContextFactory.buildChannelStrip(registry, 1);
-        assertNotNull(ctx);
+    Context ctx = ContextFactory.buildChannelStrip(registry, 1);
+    assertNotNull(ctx);
 
-        ViewBuilder builder = new InputChannelStripViewBuilder();
-        List<ViewControl> controls = builder.build(ctx, registry, null);
+    ViewBuilder builder = new InputChannelStripViewBuilder();
+    List<ViewControl> controls = builder.build(ctx, registry, null);
 
-        assertFalse(controls.isEmpty(), "Compact view should not be empty");
+    assertFalse(controls.isEmpty(), "Compact view should not be empty");
 
-        // Expect SEND_MIX1 (01V96i AUX1)
-        assertTrue(
-                controls.stream().anyMatch(c -> c.logicId.equals("SEND_MIX1")),
-                "SEND_MIX1 missing"
-        );
+    // Expect SEND_MIX1 (01V96i AUX1)
+    assertTrue(controls.stream().anyMatch(c -> c.logicId.equals("SEND_MIX1")), "SEND_MIX1 missing");
 
-        // Expect FADER
-        assertTrue(
-                controls.stream().anyMatch(c -> c.logicId.equals("FADER")),
-                "Fader missing"
-        );
+    // Expect FADER
+    assertTrue(controls.stream().anyMatch(c -> c.logicId.equals("FADER")), "Fader missing");
 
-        // Ensure no EQ
-        assertFalse(
-                controls.stream().anyMatch(c -> c.logicId.startsWith("EQ")),
-                "EQ controls should NOT appear in compact view"
-        );
-    }
+    // Ensure no EQ
+    assertFalse(
+        controls.stream().anyMatch(c -> c.logicId.startsWith("EQ")),
+        "EQ controls should NOT appear in compact view");
+  }
 }

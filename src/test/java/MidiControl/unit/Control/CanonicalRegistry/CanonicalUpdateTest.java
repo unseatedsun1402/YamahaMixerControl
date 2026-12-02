@@ -1,5 +1,3 @@
 package MidiControl.unit.Control.CanonicalRegistry;
 
-public class CanonicalUpdateTest {
-    
-}
+public class CanonicalUpdateTest {}

@@ -3,142 +3,129 @@ package MidiControl.ContextModel;
 import MidiControl.Controls.CanonicalRegistry;
 import MidiControl.Controls.ControlGroup;
 import MidiControl.Controls.SubControl;
-
 import java.util.*;
 import java.util.logging.Logger;
 
 public class BusContextDiscoverer implements ContextDiscoverer {
 
-    private static final Logger log = Logger.getLogger(BusContextDiscoverer.class.getName());
+  private static final Logger log = Logger.getLogger(BusContextDiscoverer.class.getName());
 
-    private enum BusFamily {
-        MIX("kMix", "mix", "Mix"),
-        AUX("kAUX", "aux", "Aux"),
-        BUS("kBus", "bus", "Bus"),
-        MATRIX("kMatrix", "matrix", "Matrix"),
-        STEREO("kStereo", "stereo", "Stereo");
+  private enum BusFamily {
+    MIX("kMix", "mix", "Mix"),
+    AUX("kAUX", "aux", "Aux"),
+    BUS("kBus", "bus", "Bus"),
+    MATRIX("kMatrix", "matrix", "Matrix"),
+    STEREO("kStereo", "stereo", "Stereo");
 
-        final String groupPrefix;
-        final String idPrefix;
-        final String labelBase;
+    final String groupPrefix;
+    final String idPrefix;
+    final String labelBase;
 
-        BusFamily(String groupPrefix, String idPrefix, String labelBase) {
-            this.groupPrefix = groupPrefix;
-            this.idPrefix = idPrefix;
-            this.labelBase = labelBase;
-        }
-
-        static Optional<BusFamily> fromGroupName(String groupName) {
-            for (BusFamily family : values()) {
-                if (groupName.startsWith(family.groupPrefix)) {
-                    return Optional.of(family);
-                }
-            }
-            return Optional.empty();
-        }
+    BusFamily(String groupPrefix, String idPrefix, String labelBase) {
+      this.groupPrefix = groupPrefix;
+      this.idPrefix = idPrefix;
+      this.labelBase = labelBase;
     }
 
-    @Override
-    public void discover(List<Context> out, CanonicalRegistry registry) {
-        log.info("--- Discovering bus contexts (Mix/Aux/Bus/Matrix/Stereo/Mono) ---");
-
-        Map<BusFamily, List<ControlGroup>> familyGroups = new EnumMap<>(BusFamily.class);
-        for (ControlGroup group : registry.getGroups().values()) {
-            String groupName = group.getName();
-            Optional<BusFamily> familyOpt = BusFamily.fromGroupName(groupName);
-            if (familyOpt.isEmpty()) {
-                continue; // Not a bus-owned group
-            }
-
-            BusFamily family = familyOpt.get();
-            familyGroups.computeIfAbsent(family, k -> new ArrayList<>()).add(group);
+    static Optional<BusFamily> fromGroupName(String groupName) {
+      for (BusFamily family : values()) {
+        if (groupName.startsWith(family.groupPrefix)) {
+          return Optional.of(family);
         }
+      }
+      return Optional.empty();
+    }
+  }
 
-        
-        for (Map.Entry<BusFamily, List<ControlGroup>> entry : familyGroups.entrySet()) {
-            BusFamily family = entry.getKey();
-            List<ControlGroup> groups = entry.getValue();
+  @Override
+  public void discover(List<Context> out, CanonicalRegistry registry) {
+    log.info("--- Discovering bus contexts (Mix/Aux/Bus/Matrix/Stereo/Mono) ---");
 
-            if (family == BusFamily.STEREO) {
+    Map<BusFamily, List<ControlGroup>> familyGroups = new EnumMap<>(BusFamily.class);
+    for (ControlGroup group : registry.getGroups().values()) {
+      String groupName = group.getName();
+      Optional<BusFamily> familyOpt = BusFamily.fromGroupName(groupName);
+      if (familyOpt.isEmpty()) {
+        continue; // Not a bus-owned group
+      }
 
-                List<ContextFilter> filters =
-                        new ArrayList<>();
-
-                for (ControlGroup group : groups) {
-                    filters.add(
-                        new ContextFilter(
-                            group.getName(),
-                            "*",
-                            0
-                        )
-                    );
-                }
-
-                out.add(
-                    new Context(
-                        "stereo.0",
-                        "Stereo LR",
-                        ContextType.MIX,
-                        List.of("Musician", "Monitor", "FOH"),
-                        filters
-                    )
-                );
-
-                log.info(
-                    "Detected stereo context"
-                );
-
-                continue;
-            }
-
-            int busCount = computeBusCount(groups);
-
-            if (busCount <= 0) {
-                log.fine("No instances found for bus family " + family + "; skipping.");
-                continue;
-            }
-
-            log.info("Detected " + busCount + " buses for family " + family.name());
-
-            for (int index = 0; index < busCount; index++) {
-                List<ContextFilter> filters = new ArrayList<>();
-
-                // One filter per group in the family, bound to this bus index
-                for (ControlGroup group : groups) {
-                    filters.add(new ContextFilter(group.getName(), "*", index));
-                }
-
-                String contextId = family.idPrefix + "." + index;
-                String label = buildLabel(family, index, busCount);
-
-                out.add(new Context(
-                    contextId,
-                    label,
-                    ContextType.MIX, // You can refine this per family later if desired
-                    List.of("Musician", "Monitor", "FOH"),
-                    filters
-                ));
-
-                log.fine("Created bus context: " + contextId + " (" + label + ")");
-            }
-        }
+      BusFamily family = familyOpt.get();
+      familyGroups.computeIfAbsent(family, k -> new ArrayList<>()).add(group);
     }
 
-    private int computeBusCount(List<ControlGroup> groups) {
-        int max = 0;
+    for (Map.Entry<BusFamily, List<ControlGroup>> entry : familyGroups.entrySet()) {
+      BusFamily family = entry.getKey();
+      List<ControlGroup> groups = entry.getValue();
+
+      if (family == BusFamily.STEREO) {
+
+        List<ContextFilter> filters = new ArrayList<>();
+
         for (ControlGroup group : groups) {
-            for (SubControl sub : group.getSubcontrols().values()) {
-                int count = sub.getInstances().size();
-                if (count > max) {
-                    max = count;
-                }
-            }
+          filters.add(new ContextFilter(group.getName(), "*", 0));
         }
-        return max;
-    }
 
-    private String buildLabel(BusFamily family, int index, int busCount) {
-        // Simple, consistent, 1-based labeling
-        return family.labelBase + " " + (index + 1);
+        out.add(
+            new Context(
+                "stereo.0",
+                "Stereo LR",
+                ContextType.MIX,
+                List.of("Musician", "Monitor", "FOH"),
+                filters));
+
+        log.info("Detected stereo context");
+
+        continue;
+      }
+
+      int busCount = computeBusCount(groups);
+
+      if (busCount <= 0) {
+        log.fine("No instances found for bus family " + family + "; skipping.");
+        continue;
+      }
+
+      log.info("Detected " + busCount + " buses for family " + family.name());
+
+      for (int index = 0; index < busCount; index++) {
+        List<ContextFilter> filters = new ArrayList<>();
+
+        // One filter per group in the family, bound to this bus index
+        for (ControlGroup group : groups) {
+          filters.add(new ContextFilter(group.getName(), "*", index));
+        }
+
+        String contextId = family.idPrefix + "." + index;
+        String label = buildLabel(family, index, busCount);
+
+        out.add(
+            new Context(
+                contextId,
+                label,
+                ContextType.MIX, // You can refine this per family later if desired
+                List.of("Musician", "Monitor", "FOH"),
+                filters));
+
+        log.fine("Created bus context: " + contextId + " (" + label + ")");
+      }
     }
+  }
+
+  private int computeBusCount(List<ControlGroup> groups) {
+    int max = 0;
+    for (ControlGroup group : groups) {
+      for (SubControl sub : group.getSubcontrols().values()) {
+        int count = sub.getInstances().size();
+        if (count > max) {
+          max = count;
+        }
+      }
+    }
+    return max;
+  }
+
+  private String buildLabel(BusFamily family, int index, int busCount) {
+    // Simple, consistent, 1-based labeling
+    return family.labelBase + " " + (index + 1);
+  }
 }

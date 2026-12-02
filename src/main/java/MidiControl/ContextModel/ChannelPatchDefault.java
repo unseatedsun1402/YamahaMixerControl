@@ -1,6 +1,6 @@
 package MidiControl.ContextModel;
 
 public class ChannelPatchDefault {
-    public int value;
-    public String canonicalId;
+  public int value;
+  public String canonicalId;
 }

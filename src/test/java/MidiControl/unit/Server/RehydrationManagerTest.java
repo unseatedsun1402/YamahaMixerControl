@@ -1,5 +1,7 @@
 package MidiControl.unit.Server;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import MidiControl.Controls.CanonicalRegistry;
 import MidiControl.Controls.ControlGroup;
 import MidiControl.Controls.ControlInstance;
@@ -8,247 +10,252 @@ import MidiControl.Mocks.MockCanonicalRegistry;
 import MidiControl.Routing.OutputRequestSender;
 import MidiControl.Server.Rehydration.RehydrationListener;
 import MidiControl.Server.Rehydration.RehydrationManager;
-
-import org.junit.jupiter.api.Test;
-
 import java.util.Collection;
 import java.util.List;
-import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.ScheduledFuture;
+import java.util.concurrent.ScheduledThreadPoolExecutor;
 import java.util.concurrent.TimeUnit;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 class RehydrationManagerTest {
 
-    // ---------------- Fakes ----------------
+  // ---------------- Fakes ----------------
 
-    static class FakeOutputRouter implements OutputRequestSender {
-        String lastRequestedId = null;
-        int callCount = 0;
+  static class FakeOutputRouter implements OutputRequestSender {
+    String lastRequestedId = null;
+    int callCount = 0;
 
-        byte[] lastSent = null;
-        int sendCount = 0;
+    byte[] lastSent = null;
+    int sendCount = 0;
 
-        @Override
-        public void applyRequest(String canonicalId) {
-            this.lastRequestedId = canonicalId;
-            this.callCount++;
-        }
-
-        @Override
-        public void send(byte[] message) {
-            this.lastSent = message;
-            this.sendCount++;
-        }
+    @Override
+    public void applyRequest(String canonicalId) {
+      this.lastRequestedId = canonicalId;
+      this.callCount++;
     }
 
-    /**
-     * Scheduler that does nothing (so TIMEOUT won't run).
-     * This matches your existing approach for tests that only want to observe request() behaviour.
-     */
-    static class NoOpScheduler extends ScheduledThreadPoolExecutor {
-        NoOpScheduler() { super(1); }
+    @Override
+    public void send(byte[] message) {
+      this.lastSent = message;
+      this.sendCount++;
+    }
+  }
 
-        @Override
-        public ScheduledFuture<?> schedule(Runnable r, long delay, TimeUnit unit) {
-            return null;
-        }
+  /**
+   * Scheduler that does nothing (so TIMEOUT won't run). This matches your existing approach for
+   * tests that only want to observe request() behaviour.
+   */
+  static class NoOpScheduler extends ScheduledThreadPoolExecutor {
+    NoOpScheduler() {
+      super(1);
     }
 
-    /**
-     * Scheduler that runs scheduled tasks immediately, but only up to a cap.
-     * Used to drive rehydrateAll() without real timing.
-     */
-    static class CappedImmediateScheduler extends ScheduledThreadPoolExecutor {
-        private int runs = 0;
-        private final int cap;
+    @Override
+    public ScheduledFuture<?> schedule(Runnable r, long delay, TimeUnit unit) {
+      return null;
+    }
+  }
 
-        CappedImmediateScheduler(int cap) {
-            super(1);
-            this.cap = cap;
-        }
+  /**
+   * Scheduler that runs scheduled tasks immediately, but only up to a cap. Used to drive
+   * rehydrateAll() without real timing.
+   */
+  static class CappedImmediateScheduler extends ScheduledThreadPoolExecutor {
+    private int runs = 0;
+    private final int cap;
 
-        @Override
-        public ScheduledFuture<?> schedule(Runnable r, long delay, TimeUnit unit) {
-            if (runs++ < cap) {
-                r.run();
-            }
-            return null;
-        }
+    CappedImmediateScheduler(int cap) {
+      super(1);
+      this.cap = cap;
     }
 
-    static class FakeListener implements RehydrationListener {
-        int finished = 0;
-        int reset = 0;
+    @Override
+    public ScheduledFuture<?> schedule(Runnable r, long delay, TimeUnit unit) {
+      if (runs++ < cap) {
+        r.run();
+      }
+      return null;
+    }
+  }
 
-        @Override public void onFinished() { finished++; }
-        @Override public void onReset() { reset++; }
+  static class FakeListener implements RehydrationListener {
+    int finished = 0;
+    int reset = 0;
+
+    @Override
+    public void onFinished() {
+      finished++;
     }
 
-    // ---------------- Helpers ----------------
-
-    /**
-     * Build a *real* composite: ControlGroup -> SubControl -> ControlInstance.
-     * This ensures ControlInstance constructs its canonical ID correctly.
-     */
-    private ControlInstance makeInstance(String groupName, String subName, int index, int priority) {
-        ControlGroup g = new ControlGroup(groupName);
-        SubControl sc = new SubControl(g, subName);
-        ControlInstance ci = new ControlInstance(sc, index, null, null);
-        ci.setPriority(priority);
-        return ci;
+    @Override
+    public void onReset() {
+      reset++;
     }
+  }
 
-    // ---------------- Tests ----------------
+  // ---------------- Helpers ----------------
 
-    @Test
-    void request_callsOutputRouterApplyRequest() {
-        FakeOutputRouter fakeRouter = new FakeOutputRouter();
-        CanonicalRegistry fakeRegistry = new MockCanonicalRegistry();
-        NoOpScheduler fakeScheduler = new NoOpScheduler();
+  /**
+   * Build a *real* composite: ControlGroup -> SubControl -> ControlInstance. This ensures
+   * ControlInstance constructs its canonical ID correctly.
+   */
+  private ControlInstance makeInstance(String groupName, String subName, int index, int priority) {
+    ControlGroup g = new ControlGroup(groupName);
+    SubControl sc = new SubControl(g, subName);
+    ControlInstance ci = new ControlInstance(sc, index, null, null);
+    ci.setPriority(priority);
+    return ci;
+  }
 
-        RehydrationManager mgr = new RehydrationManager(fakeRouter, fakeRegistry, fakeScheduler);
+  // ---------------- Tests ----------------
 
-        mgr.request("kInputAUX.kAUX1Level.0");
+  @Test
+  void request_callsOutputRouterApplyRequest() {
+    FakeOutputRouter fakeRouter = new FakeOutputRouter();
+    CanonicalRegistry fakeRegistry = new MockCanonicalRegistry();
+    NoOpScheduler fakeScheduler = new NoOpScheduler();
 
-        assertEquals("kInputAUX.kAUX1Level.0", fakeRouter.lastRequestedId);
-        assertEquals(1, fakeRouter.callCount);
-    }
+    RehydrationManager mgr = new RehydrationManager(fakeRouter, fakeRegistry, fakeScheduler);
 
-    @Test
-    void request_addsCanonicalIdToPending() {
-        FakeOutputRouter fakeRouter = new FakeOutputRouter();
-        CanonicalRegistry fakeRegistry = new MockCanonicalRegistry();
-        NoOpScheduler fakeScheduler = new NoOpScheduler();
+    mgr.request("kInputAUX.kAUX1Level.0");
 
-        RehydrationManager mgr = new RehydrationManager(fakeRouter, fakeRegistry, fakeScheduler);
+    assertEquals("kInputAUX.kAUX1Level.0", fakeRouter.lastRequestedId);
+    assertEquals(1, fakeRouter.callCount);
+  }
 
-        mgr.request("foo.bar.0");
+  @Test
+  void request_addsCanonicalIdToPending() {
+    FakeOutputRouter fakeRouter = new FakeOutputRouter();
+    CanonicalRegistry fakeRegistry = new MockCanonicalRegistry();
+    NoOpScheduler fakeScheduler = new NoOpScheduler();
 
-        assertTrue(mgr.isPending("foo.bar.0"));
-    }
+    RehydrationManager mgr = new RehydrationManager(fakeRouter, fakeRegistry, fakeScheduler);
 
-    @Test
-    void onControlUpdated_clearsPending() {
-        FakeOutputRouter fakeRouter = new FakeOutputRouter();
-        CanonicalRegistry fakeRegistry = new MockCanonicalRegistry();
-        NoOpScheduler fakeScheduler = new NoOpScheduler();
+    mgr.request("foo.bar.0");
 
-        RehydrationManager mgr = new RehydrationManager(fakeRouter, fakeRegistry, fakeScheduler);
+    assertTrue(mgr.isPending("foo.bar.0"));
+  }
 
-        mgr.request("foo.bar.0");
-        mgr.onControlUpdated("foo.bar.0");
+  @Test
+  void onControlUpdated_clearsPending() {
+    FakeOutputRouter fakeRouter = new FakeOutputRouter();
+    CanonicalRegistry fakeRegistry = new MockCanonicalRegistry();
+    NoOpScheduler fakeScheduler = new NoOpScheduler();
 
-        assertFalse(mgr.isPending("foo.bar.0"));
-    }
+    RehydrationManager mgr = new RehydrationManager(fakeRouter, fakeRegistry, fakeScheduler);
 
-    @Test
-    void timeout_removesPending() {
-        FakeOutputRouter fakeRouter = new FakeOutputRouter();
-        CanonicalRegistry fakeRegistry = new MockCanonicalRegistry();
+    mgr.request("foo.bar.0");
+    mgr.onControlUpdated("foo.bar.0");
 
-        CappedImmediateScheduler scheduler = new CappedImmediateScheduler(5);
+    assertFalse(mgr.isPending("foo.bar.0"));
+  }
 
-        RehydrationManager mgr = new RehydrationManager(fakeRouter, fakeRegistry, scheduler);
+  @Test
+  void timeout_removesPending() {
+    FakeOutputRouter fakeRouter = new FakeOutputRouter();
+    CanonicalRegistry fakeRegistry = new MockCanonicalRegistry();
 
-        mgr.request("foo.bar.0");
+    CappedImmediateScheduler scheduler = new CappedImmediateScheduler(5);
 
-        assertFalse(mgr.isPending("foo.bar.0"));
-    }
+    RehydrationManager mgr = new RehydrationManager(fakeRouter, fakeRegistry, scheduler);
 
-    @Test
-    void rehydrateAll_requestsEachControlInstance() throws InterruptedException {
-        FakeOutputRouter router = new FakeOutputRouter();
+    mgr.request("foo.bar.0");
 
-        ControlInstance c1 = makeInstance("kTestGroupA", "kTestSub", 0, 1);
-        ControlInstance c2 = makeInstance("kTestGroupB", "kTestSub", 0, 3);
+    assertFalse(mgr.isPending("foo.bar.0"));
+  }
 
-        CanonicalRegistry reg = new MockCanonicalRegistry() {
-            @Override
-            public Collection<ControlInstance> getAllInstances() {
-                return List.of(c1, c2);
-            }
+  @Test
+  void rehydrateAll_requestsEachControlInstance() throws InterruptedException {
+    FakeOutputRouter router = new FakeOutputRouter();
+
+    ControlInstance c1 = makeInstance("kTestGroupA", "kTestSub", 0, 1);
+    ControlInstance c2 = makeInstance("kTestGroupB", "kTestSub", 0, 3);
+
+    CanonicalRegistry reg =
+        new MockCanonicalRegistry() {
+          @Override
+          public Collection<ControlInstance> getAllInstances() {
+            return List.of(c1, c2);
+          }
         };
 
-        CappedImmediateScheduler scheduler = new CappedImmediateScheduler(50);
+    CappedImmediateScheduler scheduler = new CappedImmediateScheduler(50);
 
-        RehydrationManager mgr = new RehydrationManager(router, reg, scheduler);
+    RehydrationManager mgr = new RehydrationManager(router, reg, scheduler);
 
-        FakeListener listener = new FakeListener();
+    FakeListener listener = new FakeListener();
 
-        mgr.rehydrateAll(listener);
-        
-        Thread.sleep(210);
+    mgr.rehydrateAll(listener);
 
-        assertEquals(2, router.callCount);
-        assertEquals(1, listener.finished);
+    Thread.sleep(210);
 
-        // Because FakeOutputRouter only keeps the lastRequestedId, we can at least assert it ends on c2.
-        assertEquals("kTestGroupB.kTestSub.0", router.lastRequestedId);
-    }
+    assertEquals(2, router.callCount);
+    assertEquals(1, listener.finished);
 
-        @Test
-    void testRehydrateAllSkipsP4() throws InterruptedException {
-        FakeOutputRouter router = new FakeOutputRouter();
+    // Because FakeOutputRouter only keeps the lastRequestedId, we can at least assert it ends on
+    // c2.
+    assertEquals("kTestGroupB.kTestSub.0", router.lastRequestedId);
+  }
 
-        // Build real composite instances so canonical IDs are valid:
-        // "kTestGroupA.kTestSub.0" etc.
-        ControlInstance c1 = makeInstance("kTestGroupA", "kTestSub", 0, 1);
-        ControlInstance c2 = makeInstance("kTestGroupB", "kTestSub", 0, 4);
+  @Test
+  void testRehydrateAllSkipsP4() throws InterruptedException {
+    FakeOutputRouter router = new FakeOutputRouter();
 
-        CanonicalRegistry reg = new MockCanonicalRegistry() {
-            @Override
-            public Collection<ControlInstance> getAllInstances() {
-                return List.of(c1, c2);
-            }
+    // Build real composite instances so canonical IDs are valid:
+    // "kTestGroupA.kTestSub.0" etc.
+    ControlInstance c1 = makeInstance("kTestGroupA", "kTestSub", 0, 1);
+    ControlInstance c2 = makeInstance("kTestGroupB", "kTestSub", 0, 4);
+
+    CanonicalRegistry reg =
+        new MockCanonicalRegistry() {
+          @Override
+          public Collection<ControlInstance> getAllInstances() {
+            return List.of(c1, c2);
+          }
         };
 
-        CappedImmediateScheduler scheduler = new CappedImmediateScheduler(50);
+    CappedImmediateScheduler scheduler = new CappedImmediateScheduler(50);
 
-        RehydrationManager mgr = new RehydrationManager(router, reg, scheduler);
+    RehydrationManager mgr = new RehydrationManager(router, reg, scheduler);
 
-        FakeListener listener = new FakeListener();
+    FakeListener listener = new FakeListener();
 
-        mgr.rehydrateAll(listener);
+    mgr.rehydrateAll(listener);
 
-        Thread.sleep(210);
+    Thread.sleep(210);
 
-        assertEquals(1, router.callCount);
-        assertEquals(1, listener.finished);
-        
-        assertEquals("kTestGroupA.kTestSub.0", router.lastRequestedId);
-    }
+    assertEquals(1, router.callCount);
+    assertEquals(1, listener.finished);
 
-    @Test
-    void clearPending_clearsAndNotifiesListener() {
-        FakeOutputRouter fakeRouter = new FakeOutputRouter();
-        CanonicalRegistry fakeRegistry = new MockCanonicalRegistry();
-        NoOpScheduler fakeScheduler = new NoOpScheduler();
+    assertEquals("kTestGroupA.kTestSub.0", router.lastRequestedId);
+  }
 
-        RehydrationManager mgr = new RehydrationManager(fakeRouter, fakeRegistry, fakeScheduler);
+  @Test
+  void clearPending_clearsAndNotifiesListener() {
+    FakeOutputRouter fakeRouter = new FakeOutputRouter();
+    CanonicalRegistry fakeRegistry = new MockCanonicalRegistry();
+    NoOpScheduler fakeScheduler = new NoOpScheduler();
 
-        mgr.request("foo.bar.0");
-        assertTrue(mgr.isPending("foo.bar.0"));
+    RehydrationManager mgr = new RehydrationManager(fakeRouter, fakeRegistry, fakeScheduler);
 
-        FakeListener listener = new FakeListener();
-        mgr.clearPending(listener);
+    mgr.request("foo.bar.0");
+    assertTrue(mgr.isPending("foo.bar.0"));
 
-        assertFalse(mgr.isPending("foo.bar.0"));
-        assertEquals(1, listener.reset);
-    }
+    FakeListener listener = new FakeListener();
+    mgr.clearPending(listener);
 
-    @Test
-    void shutdown_stopsScheduler() {
-        ScheduledThreadPoolExecutor scheduler = new ScheduledThreadPoolExecutor(1);
-        RehydrationManager mgr = new RehydrationManager(
-            new FakeOutputRouter(),
-            new MockCanonicalRegistry(),
-            scheduler
-        );
+    assertFalse(mgr.isPending("foo.bar.0"));
+    assertEquals(1, listener.reset);
+  }
 
-        mgr.shutdown();
+  @Test
+  void shutdown_stopsScheduler() {
+    ScheduledThreadPoolExecutor scheduler = new ScheduledThreadPoolExecutor(1);
+    RehydrationManager mgr =
+        new RehydrationManager(new FakeOutputRouter(), new MockCanonicalRegistry(), scheduler);
 
-        assertTrue(scheduler.isShutdown());
-    }
+    mgr.shutdown();
+
+    assertTrue(scheduler.isShutdown());
+  }
 }

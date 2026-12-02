@@ -6,259 +6,288 @@ import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertInstanceOf;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import java.io.File;
-import java.io.FileWriter;
-import java.io.IOException;
-
-import org.junit.jupiter.api.Tag;
-import org.junit.jupiter.api.Test;
-import com.google.gson.*;
-
 import MidiControl.MidiDeviceManager.ServerSettings;
 import MidiControl.MidiDeviceManager.Settings;
 import MidiControl.SysexUtils.MappingFiles;
+import com.google.gson.*;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import org.junit.jupiter.api.Tag;
+import org.junit.jupiter.api.Test;
 
 @Tag("unit")
 public class SettingsTest {
-    @Test
-    public void testSettingsInstatiate(){
-        Settings settings = new ServerSettings();
-        assertInstanceOf(Settings.class, settings);
+  @Test
+  public void testSettingsInstatiate() {
+    Settings settings = new ServerSettings();
+    assertInstanceOf(Settings.class, settings);
+  }
+
+  @Test
+  public void testSettingsIsPopulated() {
+    Settings settings = new ServerSettings();
+    assertInstanceOf(Settings.class, settings);
+
+    int mockInDeviceIndex = 0;
+    int mockOutDeviceIndex = 1;
+    String mockInDeviceName = "testinput";
+    String mockOutDeviceName = "testoutput";
+    String testConsoleName = "YAMAHA_01V96I";
+
+    settings.newSettings(
+        mockInDeviceIndex,
+        mockInDeviceName,
+        mockOutDeviceIndex,
+        mockOutDeviceName,
+        testConsoleName);
+
+    String getSettings = settings.toJson();
+    Gson gson = new Gson();
+    JsonObject parsedJson = gson.fromJson(getSettings, JsonObject.class);
+
+    assertEquals(mockInDeviceName, parsedJson.get("inputDeviceName").getAsString());
+    assertEquals(mockOutDeviceName, parsedJson.get("outputDeviceName").getAsString());
+    assertEquals(mockInDeviceIndex, parsedJson.get("inputDeviceIndex").getAsInt());
+    assertEquals(mockOutDeviceIndex, parsedJson.get("outputDeviceIndex").getAsInt());
+    assertEquals(testConsoleName, parsedJson.get("consoleName").getAsString());
+    assertEquals(
+        MappingFiles.getFilePathByKey(testConsoleName),
+        parsedJson.get("consoleMappingsPath").getAsString());
+  }
+
+  @Test
+  public void testSaveWhenEmptyFails() {
+    ServerSettings.clearCache();
+    File file = new File(ServerSettings.getSavePath());
+    if (file.exists()) {
+      file.delete();
+      System.out.println("file deleted " + file.getAbsolutePath());
     }
 
-    @Test
-    public void testSettingsIsPopulated(){
-        Settings settings = new ServerSettings();
-        assertInstanceOf(Settings.class, settings);
+    assertFalse(new ServerSettings().saveSettings());
+  }
 
-        int mockInDeviceIndex=0;
-        int mockOutDeviceIndex=1;
-        String mockInDeviceName="testinput";
-        String mockOutDeviceName="testoutput";
-        String testConsoleName="YAMAHA_01V96I";
+  @Test
+  public void testSaveWhenPopulatedSucceeds() {
+    Settings settings = new ServerSettings();
+    assertInstanceOf(Settings.class, settings);
 
-        settings.newSettings(mockInDeviceIndex, mockInDeviceName, mockOutDeviceIndex, mockOutDeviceName, testConsoleName);
+    int mockInDeviceIndex = 0;
+    int mockOutDeviceIndex = 1;
+    String mockInDeviceName = "testinput";
+    String mockOutDeviceName = "testoutput";
+    String testConsoleName = "testConsole";
 
-        String getSettings = settings.toJson();
-        Gson gson = new Gson();
-        JsonObject parsedJson = gson.fromJson(getSettings, JsonObject.class);
+    File testFile = new File(ServerSettings.getSavePath());
 
-        assertEquals(mockInDeviceName,parsedJson.get("inputDeviceName").getAsString());
-        assertEquals(mockOutDeviceName,parsedJson.get("outputDeviceName").getAsString());
-        assertEquals(mockInDeviceIndex, parsedJson.get("inputDeviceIndex").getAsInt());
-        assertEquals(mockOutDeviceIndex, parsedJson.get("outputDeviceIndex").getAsInt());
-        assertEquals(testConsoleName, parsedJson.get("consoleName").getAsString());
-        assertEquals(MappingFiles.getFilePathByKey(testConsoleName), parsedJson.get("consoleMappingsPath").getAsString());
+    settings.newSettings(
+        mockInDeviceIndex,
+        mockInDeviceName,
+        mockOutDeviceIndex,
+        mockOutDeviceName,
+        testConsoleName);
+    if (testFile.exists()) {
+      testFile.delete();
+    }
+    assertTrue(settings.saveSettings());
+  }
+
+  @Test
+  public void testGetSavePath() {
+    assertDoesNotThrow(() -> ServerSettings.getSavePath());
+  }
+
+  @Test
+  public void testLoadingPreviousSettings() {
+    Settings settings = new ServerSettings();
+    assertInstanceOf(Settings.class, settings);
+
+    int mockInDeviceIndex = 0;
+    int mockOutDeviceIndex = 1;
+    String mockInDeviceName = "testinput";
+    String mockOutDeviceName = "testoutput";
+    String testConsoleName = "testConsole";
+
+    settings.newSettings(
+        mockInDeviceIndex,
+        mockInDeviceName,
+        mockOutDeviceIndex,
+        mockOutDeviceName,
+        testConsoleName);
+    settings.saveSettings();
+
+    assertDoesNotThrow(
+        () -> new Gson().fromJson(new ServerSettings().getSettings(), JsonObject.class));
+  }
+
+  @Test
+  public void testCheckSettingsAreTheSame() {
+    Settings settings = new ServerSettings();
+    assertInstanceOf(Settings.class, settings);
+
+    int mockInDeviceIndex = 0;
+    int mockOutDeviceIndex = 1;
+    String mockInDeviceName = "testinput";
+    String mockOutDeviceName = "testoutput";
+    String testConsoleName = "testConsole";
+
+    settings.newSettings(
+        mockInDeviceIndex,
+        mockInDeviceName,
+        mockOutDeviceIndex,
+        mockOutDeviceName,
+        testConsoleName);
+    settings.saveSettings();
+    assertTrue(settings.evalSettings(settings.toJson()));
+  }
+
+  @Test
+  public void testCheckSettingsAreDifferent() {
+    Settings settings = new ServerSettings();
+    assertInstanceOf(Settings.class, settings);
+
+    int mockInDeviceIndex = 0;
+    int mockOutDeviceIndex = 1;
+    String mockInDeviceName = "testinput";
+    String mockOutDeviceName = "testoutput";
+    String testConsoleName = "testConsole";
+
+    String testJson =
+        "{\"timestamp\":\"notImportant\",\"inputDeviceName\":\"Yamaha 01V96i-1\",\"inputDeviceIndex\":13,"
+            + "\"outputDeviceName\":\"Yamaha 01V96i-1\",\"outputDeviceIndex\":4,\"consoleName\":"
+            + "\"YAMAHA_01V96I\",\"consoleMappingsPath\":\"MidiControl/01v96i_sysex_mappings.json\"}";
+
+    settings.newSettings(
+        mockInDeviceIndex,
+        mockInDeviceName,
+        mockOutDeviceIndex,
+        mockOutDeviceName,
+        testConsoleName);
+    assertFalse(settings.evalSettings(testJson));
+  }
+
+  @Test
+  public void testDeviceGetters() {
+    Settings settings = new ServerSettings();
+    assertInstanceOf(Settings.class, settings);
+
+    int mockInDeviceIndex = 0;
+    int mockOutDeviceIndex = 1;
+    String mockInDeviceName = "testinput";
+    String mockOutDeviceName = "testoutput";
+    String testConsoleName = "testConsole";
+
+    File testFile = new File(ServerSettings.getSavePath());
+
+    settings.newSettings(
+        mockInDeviceIndex,
+        mockInDeviceName,
+        mockOutDeviceIndex,
+        mockOutDeviceName,
+        testConsoleName);
+    if (testFile.exists()) {
+      testFile.delete();
+    }
+    assertTrue(settings.saveSettings());
+
+    settings = new ServerSettings();
+    assertEquals(mockInDeviceIndex, settings.getInputDeviceIndex());
+    assertEquals(mockOutDeviceIndex, settings.getOutputDeviceIndex());
+    assertEquals(mockInDeviceName, settings.getInputDeviceName());
+    assertEquals(mockOutDeviceName, settings.getOutputDeviceName());
+    assertEquals(testConsoleName, settings.getConsoleName());
+    assertEquals("empty", settings.getConsoleMappingsFilePath());
+  }
+
+  @Test
+  public void testLoadWithMissingFile() {
+    ServerSettings.clearCache();
+
+    File file = new File(ServerSettings.getSavePath());
+    if (file.exists()) {
+      file.delete();
     }
 
-    @Test
-    public void testSaveWhenEmptyFails(){
-        ServerSettings.clearCache();
-        File file = new File(ServerSettings.getSavePath());
-        if(file.exists()){file.delete();System.out.println("file deleted "+file.getAbsolutePath());}
+    ServerSettings settings = assertDoesNotThrow(ServerSettings::new);
+    assertEquals(-1, settings.getInputDeviceIndex());
+    assertEquals(-1, settings.getOutputDeviceIndex());
+  }
 
-        assertFalse(new ServerSettings().saveSettings());
+  @Test
+  public void testLoadCorruptJson() throws IOException {
+
+    ServerSettings.clearCache();
+
+    File file = new File(ServerSettings.getSavePath());
+
+    try (FileWriter writer = new FileWriter(file)) {
+      writer.write("{not valid json");
     }
 
-    @Test
-    public void testSaveWhenPopulatedSucceeds(){
-        Settings settings = new ServerSettings();
-        assertInstanceOf(Settings.class, settings);
+    ServerSettings settings = assertDoesNotThrow(ServerSettings::new);
+    assertEquals(-1, settings.getInputDeviceIndex());
+    assertEquals(-1, settings.getOutputDeviceIndex());
+  }
 
-        int mockInDeviceIndex=0;
-        int mockOutDeviceIndex=1;
-        String mockInDeviceName="testinput";
-        String mockOutDeviceName="testoutput";
-        String testConsoleName="testConsole";
+  @Test
+  public void testLoadEmptyFile() throws IOException {
 
-        File testFile = new File(ServerSettings.getSavePath());
+    ServerSettings.clearCache();
 
-        settings.newSettings(mockInDeviceIndex, mockInDeviceName, mockOutDeviceIndex, mockOutDeviceName, testConsoleName);
-        if(testFile.exists()){testFile.delete();}
-        assertTrue(settings.saveSettings());
+    File file = new File(ServerSettings.getSavePath());
+
+    try (FileWriter writer = new FileWriter(file)) {
+      writer.write("");
     }
 
-    @Test
-    public void testGetSavePath(){
-        assertDoesNotThrow(()-> ServerSettings.getSavePath());
-    }
+    ServerSettings settings = assertDoesNotThrow(ServerSettings::new);
+    assertEquals(-1, settings.getInputDeviceIndex());
+    assertEquals(-1, settings.getOutputDeviceIndex());
+  }
 
-    @Test
-    public void testLoadingPreviousSettings(){
-        Settings settings = new ServerSettings();
-        assertInstanceOf(Settings.class, settings);
+  @Test
+  public void testLoadHandlesEmptyMarker() {
 
-        int mockInDeviceIndex=0;
-        int mockOutDeviceIndex=1;
-        String mockInDeviceName="testinput";
-        String mockOutDeviceName="testoutput";
-        String testConsoleName="testConsole";
+    String value = new String("empty");
 
-        settings.newSettings(mockInDeviceIndex, mockInDeviceName, mockOutDeviceIndex, mockOutDeviceName, testConsoleName);
-        settings.saveSettings();
-        
-        assertDoesNotThrow(() -> new Gson().fromJson(new ServerSettings().getSettings(), JsonObject.class));
-    }
+    assertFalse(value == "empty");
+    assertTrue(value.equals("empty"));
+  }
 
-    @Test
-    public void testCheckSettingsAreTheSame(){
-        Settings settings = new ServerSettings();
-        assertInstanceOf(Settings.class, settings);
+  @Test
+  public void testSaveCreatesFile() {
 
-        int mockInDeviceIndex=0;
-        int mockOutDeviceIndex=1;
-        String mockInDeviceName="testinput";
-        String mockOutDeviceName="testoutput";
-        String testConsoleName="testConsole";
+    Settings settings = new ServerSettings();
 
-        settings.newSettings(mockInDeviceIndex, mockInDeviceName, mockOutDeviceIndex, mockOutDeviceName, testConsoleName);
-        settings.saveSettings();
-        assertTrue(settings.evalSettings(settings.toJson()));
-    }
+    settings.newSettings(0, "input", 1, "output", "testConsole");
 
-    @Test
-    public void testCheckSettingsAreDifferent(){
-        Settings settings = new ServerSettings();
-        assertInstanceOf(Settings.class, settings);
+    assertTrue(settings.saveSettings());
 
-        int mockInDeviceIndex=0;
-        int mockOutDeviceIndex=1;
-        String mockInDeviceName="testinput";
-        String mockOutDeviceName="testoutput";
-        String testConsoleName="testConsole";
+    File file = new File(ServerSettings.getSavePath());
 
-        String testJson="{\"timestamp\":\"notImportant\",\"inputDeviceName\":\"Yamaha 01V96i-1\",\"inputDeviceIndex\":13,"+
-        "\"outputDeviceName\":\"Yamaha 01V96i-1\",\"outputDeviceIndex\":4,\"consoleName\":"+
-        "\"YAMAHA_01V96I\",\"consoleMappingsPath\":\"MidiControl/01v96i_sysex_mappings.json\"}";
+    assertTrue(file.exists());
+    assertTrue(file.length() > 0);
+  }
 
-        settings.newSettings(mockInDeviceIndex, mockInDeviceName, mockOutDeviceIndex, mockOutDeviceName, testConsoleName);
-        assertFalse(settings.evalSettings(testJson));
-    }
+  @Test
+  public void testSettingsRoundTrip() {
 
-    @Test
-    public void testDeviceGetters(){
-        Settings settings = new ServerSettings();
-        assertInstanceOf(Settings.class, settings);
+    ServerSettings.clearCache();
 
-        int mockInDeviceIndex=0;
-        int mockOutDeviceIndex=1;
-        String mockInDeviceName="testinput";
-        String mockOutDeviceName="testoutput";
-        String testConsoleName="testConsole";
+    ServerSettings original = new ServerSettings();
 
-        File testFile = new File(ServerSettings.getSavePath());
+    original.newSettings(12, "InputA", 4, "OutputB", "YAMAHA_01V96I");
 
-        settings.newSettings(mockInDeviceIndex, mockInDeviceName, mockOutDeviceIndex, mockOutDeviceName, testConsoleName);
-        if(testFile.exists()){testFile.delete();}
-        assertTrue(settings.saveSettings());
+    assertTrue(original.saveSettings());
 
-        settings = new ServerSettings();
-        assertEquals(mockInDeviceIndex, settings.getInputDeviceIndex());
-        assertEquals(mockOutDeviceIndex, settings.getOutputDeviceIndex());
-        assertEquals(mockInDeviceName, settings.getInputDeviceName());
-        assertEquals(mockOutDeviceName, settings.getOutputDeviceName());
-        assertEquals(testConsoleName, settings.getConsoleName());
-        assertEquals("empty", settings.getConsoleMappingsFilePath());
-    }
+    ServerSettings.clearCache();
 
-    @Test
-    public void testLoadWithMissingFile() {
-        ServerSettings.clearCache();
+    ServerSettings loaded = new ServerSettings();
 
-        File file = new File(ServerSettings.getSavePath());
-        if(file.exists()) {
-            file.delete();
-        }
-
-        ServerSettings settings = assertDoesNotThrow(ServerSettings::new);
-        assertEquals(-1, settings.getInputDeviceIndex());
-        assertEquals(-1, settings.getOutputDeviceIndex());
-    }
-
-    @Test
-    public void testLoadCorruptJson() throws IOException {
-
-        ServerSettings.clearCache();
-
-        File file = new File(ServerSettings.getSavePath());
-
-        try(FileWriter writer = new FileWriter(file)) {
-            writer.write("{not valid json");
-        }
-
-        ServerSettings settings = assertDoesNotThrow(ServerSettings::new);
-        assertEquals(-1, settings.getInputDeviceIndex());
-        assertEquals(-1, settings.getOutputDeviceIndex());
-    }
-
-    @Test
-    public void testLoadEmptyFile() throws IOException {
-
-        ServerSettings.clearCache();
-
-        File file = new File(ServerSettings.getSavePath());
-
-        try(FileWriter writer = new FileWriter(file)) {
-            writer.write("");
-        }
-
-        ServerSettings settings = assertDoesNotThrow(ServerSettings::new);
-        assertEquals(-1, settings.getInputDeviceIndex());
-        assertEquals(-1, settings.getOutputDeviceIndex());
-    }
-
-    @Test
-    public void testLoadHandlesEmptyMarker() {
-
-        String value = new String("empty");
-
-        assertFalse(value == "empty");
-        assertTrue(value.equals("empty"));
-    }
-
-    @Test
-    public void testSaveCreatesFile() {
-
-        Settings settings = new ServerSettings();
-
-        settings.newSettings(
-            0,
-            "input",
-            1,
-            "output",
-            "testConsole");
-
-        assertTrue(settings.saveSettings());
-
-        File file = new File(ServerSettings.getSavePath());
-
-        assertTrue(file.exists());
-        assertTrue(file.length() > 0);
-    }
-
-    @Test
-    public void testSettingsRoundTrip() {
-
-        ServerSettings.clearCache();
-
-        ServerSettings original = new ServerSettings();
-
-        original.newSettings(
-            12,
-            "InputA",
-            4,
-            "OutputB",
-            "YAMAHA_01V96I");
-
-        assertTrue(original.saveSettings());
-
-        ServerSettings.clearCache();
-
-        ServerSettings loaded = new ServerSettings();
-
-        assertEquals(12, loaded.getInputDeviceIndex());
-        assertEquals(4, loaded.getOutputDeviceIndex());
-        assertEquals("InputA", loaded.getInputDeviceName());
-        assertEquals("OutputB", loaded.getOutputDeviceName());
-    }
+    assertEquals(12, loaded.getInputDeviceIndex());
+    assertEquals(4, loaded.getOutputDeviceIndex());
+    assertEquals("InputA", loaded.getInputDeviceName());
+    assertEquals("OutputB", loaded.getOutputDeviceName());
+  }
 }

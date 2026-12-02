@@ -188,7 +188,7 @@ tasks.register('lintJava') {
 }
 
 tasks.register('lintLineEndings') {
-    description = 'Ensures repository text sources use CRLF line endings.'
+    description = 'Ensures repository text sources use LF line endings.'
     group = 'verification'
 
     def rootPath = layout.projectDirectory.asFile.toPath()
@@ -197,7 +197,9 @@ tasks.register('lintLineEndings') {
         def offenders = []
         def textExtensions = [
             '.java', '.js', '.html', '.css', '.json', '.gradle',
-            '.properties', '.xml', '.yml', '.yaml', '.md'
+            '.properties', '.xml', '.yml', '.yaml', '.md',
+            '.txt', '.csv', '.ps1', '.sh', '.cpp', '.c', '.h',
+            '.py', '.svg'
         ] as Set
 
         def roots = [
@@ -229,7 +231,8 @@ tasks.register('lintLineEndings') {
                 if (bytes.length == 0) continue
                 for (int i = 0; i < bytes.length; i++) {
                     int value = bytes[i] & 0xff
-                    if (value == 0x0a && (i == 0 || (bytes[i - 1] & 0xff) != 0x0d)) {
+                    if (value == 0x0d && i + 1 < bytes.length &&
+                        (bytes[i + 1] & 0xff) == 0x0a) {
                         offenders << rootPath.relativize(candidate).toString().replace('\\', '/')
                         break
                     }
@@ -239,7 +242,7 @@ tasks.register('lintLineEndings') {
 
         if (!offenders.isEmpty()) {
             throw new GradleException(
-                "Line-ending lint failed. Use CRLF in:\n" +
+                "Line-ending lint failed. Use LF in:\n" +
                 offenders.sort().join('\n')
             )
         }

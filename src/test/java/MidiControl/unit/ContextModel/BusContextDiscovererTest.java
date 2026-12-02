@@ -1,134 +1,126 @@
 package MidiControl.unit.ContextModel;
 
+import static org.junit.jupiter.api.Assertions.*;
+
 import MidiControl.ContextModel.*;
 import MidiControl.Controls.*;
 import MidiControl.Mocks.MockCanonicalRegistry;
-import org.junit.jupiter.api.Test;
-
 import java.util.*;
-
-import static org.junit.jupiter.api.Assertions.*;
+import org.junit.jupiter.api.Test;
 
 public class BusContextDiscovererTest {
 
+  private ControlGroup makeGroup(String name, String subName, int instances) {
+    ControlGroup g = new ControlGroup(name);
+    SubControl sub = new SubControl(g, subName);
 
-    private ControlGroup makeGroup(String name, String subName, int instances) {
-        ControlGroup g = new ControlGroup(name);
-        SubControl sub = new SubControl(g, subName);
-
-        for (int i = 0; i < instances; i++) {
-            sub.addInstance(new ControlInstance(sub, i, null, null));
-        }
-
-        g.getSubcontrols().put(subName, sub);
-        return g;
+    for (int i = 0; i < instances; i++) {
+      sub.addInstance(new ControlInstance(sub, i, null, null));
     }
 
-    private CanonicalRegistry registryOf(ControlGroup... groups) {
-        MockCanonicalRegistry reg = new MockCanonicalRegistry();
-        for (ControlGroup g : groups) {
-            reg.getGroups().put(g.getName(), g);
-        }
-        return reg;
+    g.getSubcontrols().put(subName, sub);
+    return g;
+  }
+
+  private CanonicalRegistry registryOf(ControlGroup... groups) {
+    MockCanonicalRegistry reg = new MockCanonicalRegistry();
+    for (ControlGroup g : groups) {
+      reg.getGroups().put(g.getName(), g);
+    }
+    return reg;
+  }
+
+  // 01V96i: AUX (8), BUS (8), STEREO (2)
+  @Test
+  public void test01V96iBusDiscovery() {
+    ControlGroup auxFader = makeGroup("kAUXFader", "kFader", 8);
+    ControlGroup busFader = makeGroup("kBusFader", "kFader", 8);
+    ControlGroup stereoFader = makeGroup("kStereoFader", "kFader", 2);
+
+    CanonicalRegistry registry = registryOf(auxFader, busFader, stereoFader);
+
+    BusContextDiscoverer discoverer = new BusContextDiscoverer();
+    List<Context> out = new ArrayList<>();
+
+    discoverer.discover(out, registry);
+
+    assertEquals(17, out.size());
+
+    // AUX
+    for (int i = 0; i < 8; i++) {
+      final int index = i;
+      Context ctx =
+          out.stream().filter(c -> c.getId().equals("aux." + index)).findFirst().orElseThrow();
+
+      assertEquals("Aux " + (index + 1), ctx.getLabel());
     }
 
-    // 01V96i: AUX (8), BUS (8), STEREO (2)
-    @Test
-    public void test01V96iBusDiscovery() {
-        ControlGroup auxFader = makeGroup("kAUXFader", "kFader", 8);
-        ControlGroup busFader = makeGroup("kBusFader", "kFader", 8);
-        ControlGroup stereoFader = makeGroup("kStereoFader", "kFader", 2);
+    // BUS
+    for (int i = 0; i < 8; i++) {
+      final int index = i;
+      Context ctx =
+          out.stream().filter(c -> c.getId().equals("bus." + index)).findFirst().orElseThrow();
 
-        CanonicalRegistry registry = registryOf(auxFader, busFader, stereoFader);
-
-        BusContextDiscoverer discoverer = new BusContextDiscoverer();
-        List<Context> out = new ArrayList<>();
-
-        discoverer.discover(out, registry);
-
-        assertEquals(17, out.size());
-
-        // AUX
-        for (int i = 0; i < 8; i++) {
-            final int index = i;
-            Context ctx = out.stream()
-                .filter(c -> c.getId().equals("aux." + index))
-                .findFirst()
-                .orElseThrow();
-
-            assertEquals("Aux " + (index + 1), ctx.getLabel());
-        }
-
-        // BUS
-        for (int i = 0; i < 8; i++) {
-            final int index = i;
-            Context ctx = out.stream()
-                .filter(c -> c.getId().equals("bus." + index))
-                .findFirst()
-                .orElseThrow();
-
-            assertEquals("Bus " + (index + 1), ctx.getLabel());
-        }
-
-        // STEREO
-        Context stereo = out.stream().filter(c -> c.getId().equals("stereo.0")).findFirst().orElseThrow();
-        assertEquals("Stereo LR", stereo.getLabel());
+      assertEquals("Bus " + (index + 1), ctx.getLabel());
     }
 
-    // M7CL: MIX (16), MATRIX (8), STEREO (3)
-    @Test
-    public void testM7CLBusDiscovery() {
-        ControlGroup mixFader = makeGroup("kMixFader", "kFader", 16);
-        ControlGroup matrixFader = makeGroup("kMatrixFader", "kFader", 8);
-        ControlGroup stereoFader = makeGroup("kStereoFader", "kFader", 3);
+    // STEREO
+    Context stereo =
+        out.stream().filter(c -> c.getId().equals("stereo.0")).findFirst().orElseThrow();
+    assertEquals("Stereo LR", stereo.getLabel());
+  }
 
-        CanonicalRegistry registry = registryOf(mixFader, matrixFader, stereoFader);
+  // M7CL: MIX (16), MATRIX (8), STEREO (3)
+  @Test
+  public void testM7CLBusDiscovery() {
+    ControlGroup mixFader = makeGroup("kMixFader", "kFader", 16);
+    ControlGroup matrixFader = makeGroup("kMatrixFader", "kFader", 8);
+    ControlGroup stereoFader = makeGroup("kStereoFader", "kFader", 3);
 
-        BusContextDiscoverer discoverer = new BusContextDiscoverer();
-        List<Context> out = new ArrayList<>();
+    CanonicalRegistry registry = registryOf(mixFader, matrixFader, stereoFader);
 
-        discoverer.discover(out, registry);
+    BusContextDiscoverer discoverer = new BusContextDiscoverer();
+    List<Context> out = new ArrayList<>();
 
-        assertEquals(25, out.size());
+    discoverer.discover(out, registry);
 
-        // MIX
-        for (int i = 0; i < 8; i++) {
-            final int index = i;
-            Context ctx = out.stream()
-                .filter(c -> c.getId().equals("mix." + index))
-                .findFirst()
-                .orElseThrow();
+    assertEquals(25, out.size());
 
-            assertEquals("Mix " + (index + 1), ctx.getLabel());
-        }
+    // MIX
+    for (int i = 0; i < 8; i++) {
+      final int index = i;
+      Context ctx =
+          out.stream().filter(c -> c.getId().equals("mix." + index)).findFirst().orElseThrow();
 
-        // MATRIX
-        for (int i = 0; i < 8; i++) {
-            final int index = i;
-            Context ctx = out.stream()
-                .filter(c -> c.getId().equals("matrix." + index))
-                .findFirst()
-                .orElseThrow();
-
-            assertEquals("Matrix " + (index + 1), ctx.getLabel());
-        }
-
-        // STEREO
-        Context stereo = out.stream().filter(c -> c.getId().equals("stereo.0")).findFirst().orElseThrow();
-        assertEquals("Stereo LR", stereo.getLabel());
+      assertEquals("Mix " + (index + 1), ctx.getLabel());
     }
 
-    // Missing families should produce no contexts
-    @Test
-    public void testMissingFamiliesProducesNoContexts() {
-        // No kMix*, no kAUX*, no kBus*, no kMatrix*, no kStereo* 
-        CanonicalRegistry registry = new MockCanonicalRegistry();
+    // MATRIX
+    for (int i = 0; i < 8; i++) {
+      final int index = i;
+      Context ctx =
+          out.stream().filter(c -> c.getId().equals("matrix." + index)).findFirst().orElseThrow();
 
-        BusContextDiscoverer discoverer = new BusContextDiscoverer();
-        List<Context> out = new ArrayList<>();
-
-        discoverer.discover(out, registry);
-
-        assertTrue(out.isEmpty(), "No bus families → no contexts");
+      assertEquals("Matrix " + (index + 1), ctx.getLabel());
     }
+
+    // STEREO
+    Context stereo =
+        out.stream().filter(c -> c.getId().equals("stereo.0")).findFirst().orElseThrow();
+    assertEquals("Stereo LR", stereo.getLabel());
+  }
+
+  // Missing families should produce no contexts
+  @Test
+  public void testMissingFamiliesProducesNoContexts() {
+    // No kMix*, no kAUX*, no kBus*, no kMatrix*, no kStereo*
+    CanonicalRegistry registry = new MockCanonicalRegistry();
+
+    BusContextDiscoverer discoverer = new BusContextDiscoverer();
+    List<Context> out = new ArrayList<>();
+
+    discoverer.discover(out, registry);
+
+    assertTrue(out.isEmpty(), "No bus families → no contexts");
+  }
 }
