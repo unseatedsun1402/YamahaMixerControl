@@ -84,6 +84,7 @@ export function renderKnob(control) {
     function updateValue(raw) {
         control.value = clampRaw(raw);
         uiValue = control.value;
+        wrapper.dataset.rawValue = String(control.value);
         updateKnobVisual(uiValue);
         updateReadout(control.value);
     }
@@ -139,6 +140,9 @@ export function renderKnob(control) {
             return;
         }
         updateValue(rawValue);
+        wrapper.dispatchEvent(new CustomEvent("control-update", {
+            detail: { value: rawValue, rawValue }
+        }));
         const canonicalId = canonicalIdFor(control);
         window.wsClient?.sendControlChange(canonicalId, rawValue);
     });

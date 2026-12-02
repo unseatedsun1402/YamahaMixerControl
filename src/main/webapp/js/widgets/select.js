@@ -20,6 +20,13 @@ export function renderSelect(control) {
     select.value = control.value;
 
     select.addEventListener("change", () => {
+        control.value = Number(select.value);
+        if (control.controlMeta) {
+            control.controlMeta.value = control.value;
+        }
+        wrapper.dispatchEvent(new CustomEvent("control-update", {
+            detail: { value: control.value }
+        }));
         const canonicalId = canonicalIdFor(control);
         window.wsClient?.sendControlChange(canonicalId, Number(select.value));
     });
@@ -32,6 +39,9 @@ export function updateSelect(el, value) {
     const select = el.querySelector("select");
     if (!select) return;
     select.value = value;
+    if (el.controlMeta) {
+        el.controlMeta.value = value;
+    }
 
     el.dispatchEvent(
         new CustomEvent("control-update", {
