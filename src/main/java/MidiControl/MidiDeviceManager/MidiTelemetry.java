@@ -2,6 +2,7 @@ package MidiControl.MidiDeviceManager;
 
 import MidiControl.Telemetry.TelemetryData;
 import MidiControl.Telemetry.TelemetryListener;
+import MidiControl.Telemetry.ControlActivityTelemetry;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import java.util.concurrent.atomic.LongAdder;
@@ -24,6 +25,8 @@ public final class MidiTelemetry {
   private volatile long periodStartEpochSec;
   private volatile MidiSendEngine sendEngine;
   private volatile TelemetryListener telemetryListener = TelemetryListener.NO_OP;
+  private final ControlActivityTelemetry activityTelemetry =
+      new ControlActivityTelemetry();
 
   private static Logger logger = Logger.getLogger(MidiTelemetry.class.getName());
 
@@ -73,6 +76,7 @@ public final class MidiTelemetry {
     dto.setInFlightBytes((int) periodPeak);
     dto.setDroppedMessages((int) periodPeakDroppedBytes);
     dto.setSysexQueueCapacity(sendEngine.getSysexQueueRemainingPercent());
+    dto.setActiveControls(activityTelemetry.snapshotAndReset());
 
     bytesOut.reset();
     bytesIn.reset();
@@ -94,6 +98,10 @@ public final class MidiTelemetry {
 
   private static long now() {
     return java.time.Instant.now().getEpochSecond();
+  }
+
+  public void recordControlActivity(String canonicalId) {
+    activityTelemetry.record(canonicalId);
   }
 
   public void setTelemetryListener(TelemetryListener listener) {

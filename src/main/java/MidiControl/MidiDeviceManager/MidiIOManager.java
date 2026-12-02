@@ -276,6 +276,10 @@ public class MidiIOManager {
       sendEngine = new MidiSendEngine(midiOut, 2048, 4096);
       sendEngine.setThroughputProfile(throughput);
 
+      if (server != null) {
+        server.setControlActivityTelemetry(sendEngine.getTelemetry());
+      }
+
       if (systemTelemetry != null) {
         systemTelemetry.registerMidiTelemetry(sendEngine.getTelemetry());
         systemTelemetry.start();

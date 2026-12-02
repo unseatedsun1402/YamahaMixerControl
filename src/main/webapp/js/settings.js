@@ -456,6 +456,35 @@ function updateTelemetry(data) {
     }
 
     appendTelemetryLog(data);
+    renderActiveControls(data.activeControls);
+}
+
+function renderActiveControls(activeControls) {
+    const tableBody = document.getElementById("mapping-table-body");
+    if (!tableBody) return;
+
+    tableBody.replaceChildren();
+    if (!Array.isArray(activeControls) || activeControls.length === 0) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+        cell.colSpan = 3;
+        cell.textContent = "No control activity in the latest telemetry window.";
+        row.appendChild(cell);
+        tableBody.appendChild(row);
+        return;
+    }
+
+    activeControls.forEach((activity, index) => {
+        const row = document.createElement("tr");
+        const rank = document.createElement("td");
+        rank.textContent = String(index + 1);
+        const canonicalId = document.createElement("td");
+        canonicalId.textContent = activity.canonicalId;
+        const updates = document.createElement("td");
+        updates.textContent = String(activity.updates);
+        row.append(rank, canonicalId, updates);
+        tableBody.appendChild(row);
+    });
 }
 
 function appendTelemetryLog(data) {

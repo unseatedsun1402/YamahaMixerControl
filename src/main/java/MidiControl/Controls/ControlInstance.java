@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.function.Consumer;
 import java.util.logging.Logger;
 
 import MidiControl.ControlServer.CanonicalInputEvent;
@@ -29,6 +30,7 @@ public class ControlInstance {
     private int canonMax = 1;
     private int canonMin = 0;
     private byte[] lastSysex = {};
+    private Consumer<String> activityRecorder = ignored -> {};
 
     public static void enableDebug(){
         debug = true;
@@ -145,7 +147,12 @@ public class ControlInstance {
     }
 
     public int updateValue(int value) {
+        if (this.value == value) {
+            return this.value;
+        }
+
         this.value = value;
+        activityRecorder.accept(this.canonicalId);
 
 
         for (ControlListener l : listeners.values()) {
@@ -154,6 +161,11 @@ public class ControlInstance {
         }
 
         return this.value;
+    }
+
+    public void setActivityRecorder(Consumer<String> activityRecorder) {
+        this.activityRecorder =
+            activityRecorder == null ? ignored -> {} : activityRecorder;
     }
 
     public SysexMapping getSysex() {
