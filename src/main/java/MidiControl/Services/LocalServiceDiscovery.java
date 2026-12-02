@@ -20,8 +20,7 @@ public class LocalServiceDiscovery implements AutoCloseable {
 
   public LocalServiceDiscovery(JmDNS instance, int port) throws IOException {
     try {
-      instance.registerService(
-          ServiceInfo.create(SERVICE_TYPE, HOST_NAME, port, "path=/MidiControl/"));
+      instance.registerService(ServiceInfo.create(SERVICE_TYPE, HOST_NAME, port, "path=/"));
       this.jmDNS = instance;
       String advertisedName = instance.getHostName();
       this.hostName =

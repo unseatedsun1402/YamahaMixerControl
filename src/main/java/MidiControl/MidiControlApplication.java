@@ -8,11 +8,15 @@ import MidiControl.Server.ServerStatusWindow;
 import MidiControl.Server.StartupFailureMessage;
 import MidiControl.Services.GetServerIP;
 import MidiControl.Services.LocalServiceDiscovery;
+import MidiControl.Services.MidiControlCompatibilityFilter;
 import MidiControl.Services.SetSystemPasswordServlet;
+import MidiControl.SystemTools.ConfigDirectoryProvider;
 import jakarta.servlet.http.HttpServlet;
 import java.awt.GraphicsEnvironment;
 import java.io.IOException;
 import java.net.InetAddress;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import javax.swing.JOptionPane;
 import javax.swing.SwingUtilities;
 import org.springframework.boot.SpringApplication;
@@ -29,6 +33,7 @@ import org.springframework.web.socket.server.standard.ServerEndpointExporter;
 public class MidiControlApplication {
 
   public static void main(String[] args) {
+    configureLogging();
     ConfigurableApplicationContext context;
     try {
       context = SpringApplication.run(MidiControlApplication.class, args);
@@ -84,6 +89,25 @@ public class MidiControlApplication {
                 .setVisible(true));
   }
 
+  private static void configureLogging() {
+    try {
+      Path logDirectory =
+          ConfigDirectoryProvider.getConfigDirectory("MidiControl").toPath().resolve("logs");
+      Files.createDirectories(logDirectory.resolve("archive"));
+      System.setProperty(
+          "yamaha.log.path", logDirectory.resolve("yamaha-mixer-control.log").toString());
+      System.setProperty(
+          "yamaha.log.archive.path",
+          logDirectory
+              .resolve("archive")
+              .resolve("yamaha-mixer-control-%d{yyyy-MM-dd}.%i.log.gz")
+              .toString());
+    } catch (IOException exception) {
+      System.err.println(
+          "Unable to create the Yamaha Mixer Control log directory: " + exception.getMessage());
+    }
+  }
+
   private static int configuredPort(String[] args) {
     for (String arg : args) {
       if (arg.startsWith("--server.port=")) {
@@ -105,6 +129,15 @@ public class MidiControlApplication {
   @Bean
   ServletRegistrationBean<GetServerIP> getServerIpServlet() {
     return new ServletRegistrationBean<>(new GetServerIP(), "/get-server-ip");
+  }
+
+  @Bean
+  FilterRegistrationBean<MidiControlCompatibilityFilter> midiControlCompatibilityFilter() {
+    FilterRegistrationBean<MidiControlCompatibilityFilter> registration =
+        new FilterRegistrationBean<>(new MidiControlCompatibilityFilter());
+    registration.addUrlPatterns("/MidiControl/*");
+    registration.setOrder(1);
+    return registration;
   }
 
   @Bean

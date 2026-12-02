@@ -35,7 +35,7 @@ class LocalServiceDiscoveryTest {
                     "_http._tcp.local.".equals(service.getType())
                         && "YamahaMixerControl".equals(service.getName())
                         && service.getPort() == 8123
-                        && "/MidiControl/".equals(service.getPropertyString("path"))));
+                        && "/".equals(service.getPropertyString("path"))));
 
     discovery.close();
     discovery.close();

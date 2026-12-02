@@ -40,8 +40,7 @@
 
         console.log(">>> MidiControl UI bootstrap running <<<");
 
-        const contextPath = window.location.pathname.split('/')[1];
-        const wsUrl = `ws://${location.host}/${contextPath}/endpoint`;
+        const wsUrl = `ws://${location.host}/endpoint`;
 
         const ws = new WebSocketClient(wsUrl);
         installAuthentication(ws);
