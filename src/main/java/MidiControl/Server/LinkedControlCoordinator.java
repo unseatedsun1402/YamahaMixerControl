@@ -78,8 +78,7 @@ public class LinkedControlCoordinator implements AutoCloseable {
     if (currentRegistry == null) {
       return;
     }
-    ControlInstance liveInstance =
-        currentRegistry.resolveCanonicalId(instance.getCanonicalId());
+    ControlInstance liveInstance = currentRegistry.resolveCanonicalId(instance.getCanonicalId());
     if (liveInstance != instance) {
       return;
     }
@@ -151,9 +150,7 @@ public class LinkedControlCoordinator implements AutoCloseable {
       return;
     }
 
-    int partner = source.getIndex() % 2 == 0
-        ? source.getIndex() + 1
-        : source.getIndex() - 1;
+    int partner = source.getIndex() % 2 == 0 ? source.getIndex() + 1 : source.getIndex() - 1;
     if (partner < 0) {
       return;
     }
@@ -204,12 +201,7 @@ public class LinkedControlCoordinator implements AutoCloseable {
       membershipGroup = "kInputGroup";
     }
 
-    addMembershipPeers(
-        sourceRegistry,
-        source,
-        membershipGroup,
-        membershipPrefix,
-        peers);
+    addMembershipPeers(sourceRegistry, source, membershipGroup, membershipPrefix, peers);
   }
 
   private void addMembershipPeers(
@@ -218,23 +210,22 @@ public class LinkedControlCoordinator implements AutoCloseable {
       String membershipGroup,
       String membershipPrefix,
       Set<String> peers) {
-    Collection<String> activeGroups = activeMemberships(
-        sourceRegistry, source.getIndex(), membershipGroup, membershipPrefix);
+    Collection<String> activeGroups =
+        activeMemberships(sourceRegistry, source.getIndex(), membershipGroup, membershipPrefix);
     if (activeGroups.isEmpty()) {
       return;
     }
 
     for (String membershipSubcontrol : activeGroups) {
-      sourceRegistry.getInstancesForFilter(
+      sourceRegistry
+          .getInstancesForFilter(
               new MidiControl.ContextModel.ContextFilter(
                   membershipGroup, membershipSubcontrol, null))
           .stream()
           .filter(instance -> instance.hasRequestMapping())
           .filter(peerMembership -> peerMembership.getValue() != 0)
           .map(instance -> instance.getIndex())
-          .forEach(
-              peerIndex ->
-                  addEquivalentPeer(sourceRegistry, source, peerIndex, peers));
+          .forEach(peerIndex -> addEquivalentPeer(sourceRegistry, source, peerIndex, peers));
     }
   }
 
@@ -248,8 +239,8 @@ public class LinkedControlCoordinator implements AutoCloseable {
     if (group == null) {
       return result;
     }
-    for (Map.Entry<String, MidiControl.Controls.SubControl> entry
-        : group.getSubcontrols().entrySet()) {
+    for (Map.Entry<String, MidiControl.Controls.SubControl> entry :
+        group.getSubcontrols().entrySet()) {
       if (!entry.getKey().startsWith(membershipPrefix)) {
         continue;
       }
@@ -283,8 +274,7 @@ public class LinkedControlCoordinator implements AutoCloseable {
 
     for (ControlInstance linked :
         sourceRegistry.getInstancesForFilter(
-            new MidiControl.ContextModel.ContextFilter(
-                assignment.linkGroup(), "kLink", null))) {
+            new MidiControl.ContextModel.ContextFilter(assignment.linkGroup(), "kLink", null))) {
       if (linked.getValue() == linkNumber) {
         addEquivalentPeer(sourceRegistry, source, linked.getIndex(), peers);
       }
@@ -351,8 +341,7 @@ public class LinkedControlCoordinator implements AutoCloseable {
   private String membershipPrefix(String controlGroup) {
     String domain;
     String prefix;
-    if (controlGroup.endsWith("Fader")
-        || controlGroup.equals("kInputChannelFader")) {
+    if (controlGroup.endsWith("Fader") || controlGroup.equals("kInputChannelFader")) {
       domain = "Fader";
     } else if (controlGroup.contains("Dynamics")
         || controlGroup.contains("Gate")
@@ -369,10 +358,7 @@ public class LinkedControlCoordinator implements AutoCloseable {
   }
 
   private void addEquivalentPeer(
-      CanonicalRegistry sourceRegistry,
-      ControlInstance source,
-      int peerIndex,
-      Set<String> peers) {
+      CanonicalRegistry sourceRegistry, ControlInstance source, int peerIndex, Set<String> peers) {
     ControlInstance peer =
         sourceRegistry.find(peerIndex, source.getGroup(), source.getSubcontrol());
     if (peer != null && peer.hasRequestMapping()) {
@@ -415,6 +401,5 @@ public class LinkedControlCoordinator implements AutoCloseable {
     suppressPropagationUntil.clear();
   }
 
-  private record LinkAssignment(
-      String linkGroup, String enableGroup, String enableSubcontrol) {}
+  private record LinkAssignment(String linkGroup, String enableGroup, String enableSubcontrol) {}
 }

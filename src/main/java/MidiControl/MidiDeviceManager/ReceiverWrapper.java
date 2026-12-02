@@ -4,6 +4,7 @@ import MidiControl.ControlServer.HardwareInputHandler;
 import MidiControl.SysexUtils.SysexParser;
 import java.util.logging.Level;
 import java.util.logging.Logger;
+import javax.sound.midi.InvalidMidiDataException;
 import javax.sound.midi.MidiDevice;
 import javax.sound.midi.MidiMessage;
 import javax.sound.midi.MidiUnavailableException;
@@ -93,8 +94,12 @@ public class ReceiverWrapper implements MidiOutput {
 
       logger.warning("Invalid MIDI byte[] length: " + data.length);
 
-    } catch (Exception ex) {
-      logger.warning("Failed to send MIDI: " + ex.getMessage());
+    } catch (InvalidMidiDataException ex) {
+      logger.log(Level.WARNING, "Failed to encode MIDI message", ex);
+      throw new IllegalArgumentException(ex);
+    } catch (RuntimeException ex) {
+      logger.log(Level.WARNING, "Failed to send MIDI", ex);
+      throw ex;
     }
   }
 

@@ -2,12 +2,14 @@ package MidiControl.unit.MidiDeviceManager;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import MidiControl.MidiDeviceManager.MidiDeviceDTO;
 import MidiControl.MidiDeviceManager.MidiDeviceUtils;
 import MidiControl.MidiDeviceManager.MidiIOManager;
 import MidiControl.MidiDeviceManager.Simulator.M7CLSimulatorMidiDevice;
+import MidiControl.MidiDeviceManager.Simulator.SimulatorTransportSnapshot;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
 import javax.sound.midi.MidiDevice;
@@ -15,9 +17,15 @@ import javax.sound.midi.MidiMessage;
 import javax.sound.midi.Receiver;
 import javax.sound.midi.SysexMessage;
 import javax.sound.midi.Transmitter;
+import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 
 class M7CLSimulatorMidiDeviceTest {
+  @AfterEach
+  void resetSimulator() {
+    M7CLSimulatorMidiDevice.setSimulationMode(M7CLSimulatorMidiDevice.SimulationMode.METERS_ONLY);
+    M7CLSimulatorMidiDevice.resetTransport();
+  }
 
   @Test
   void simulatorAppearsInMidiCatalogAndStreamsMeterSysEx() throws Exception {
@@ -110,5 +118,118 @@ class M7CLSimulatorMidiDeviceTest {
       input.close();
       output.close();
     }
+  }
+
+  @Test
+  void boundedIncomingTransportReportsTxBufferPressure() throws Exception {
+    MidiDevice output = MidiDeviceUtils.getDevice(M7CLSimulatorMidiDevice.getSimulatorInfo());
+    output.open();
+    Receiver receiver = output.getReceiver();
+    M7CLSimulatorMidiDevice.configureTransport(2, 2, 1_000_000, 1, 1, 0);
+
+    try {
+      SysexMessage request = faderRequest();
+      receiver.send(request, -1);
+      receiver.send(request, -1);
+      assertThrows(IllegalStateException.class, () -> receiver.send(request, -1));
+
+      SimulatorTransportSnapshot snapshot = M7CLSimulatorMidiDevice.getTransportSnapshot();
+      assertEquals(2, snapshot.incomingAccepted());
+      assertEquals(1, snapshot.incomingRejected());
+    } finally {
+      receiver.close();
+      output.close();
+    }
+  }
+
+  @Test
+  void rejectsMessagesThatExceedMidiWireRate() throws Exception {
+    MidiDevice output = MidiDeviceUtils.getDevice(M7CLSimulatorMidiDevice.getSimulatorInfo());
+    output.open();
+    Receiver receiver = output.getReceiver();
+    M7CLSimulatorMidiDevice.configureTransport(8, 8, 1_000_000, 8, 8, 33_125);
+
+    try {
+      SysexMessage request = faderRequest();
+      int rejected = 0;
+      for (int i = 0; i < 100; i++) {
+        try {
+          receiver.send(request, -1);
+        } catch (IllegalStateException exception) {
+          rejected++;
+        }
+      }
+      assertTrue(rejected > 0);
+    } finally {
+      receiver.close();
+      output.close();
+    }
+  }
+
+  @Test
+  void resetTransportClearsWireRateDeadline() throws Exception {
+    MidiDevice output = MidiDeviceUtils.getDevice(M7CLSimulatorMidiDevice.getSimulatorInfo());
+    output.open();
+    Receiver receiver = output.getReceiver();
+    M7CLSimulatorMidiDevice.configureTransport(8, 8, 1_000_000, 8, 8, 33_125);
+
+    try {
+      SysexMessage request = faderRequest();
+      receiver.send(request, -1);
+      M7CLSimulatorMidiDevice.resetTransport();
+      receiver.send(request, -1);
+      assertEquals(1, M7CLSimulatorMidiDevice.getTransportSnapshot().incomingAccepted());
+      assertEquals(0, M7CLSimulatorMidiDevice.getTransportSnapshot().incomingRateRejected());
+    } finally {
+      receiver.close();
+      output.close();
+    }
+  }
+
+  @Test
+  void operatorModePublishesControlTrafficThroughOutgoingDrain() throws Exception {
+    MidiDevice input = MidiDeviceUtils.getDevice(M7CLSimulatorMidiDevice.getSimulatorInfo());
+    LinkedBlockingQueue<byte[]> received = new LinkedBlockingQueue<>();
+    input.open();
+    Transmitter transmitter = input.getTransmitter();
+    transmitter.setReceiver(
+        new Receiver() {
+          @Override
+          public void send(MidiMessage message, long timeStamp) {
+            received.offer(message.getMessage().clone());
+          }
+
+          @Override
+          public void close() {}
+        });
+
+    try {
+      M7CLSimulatorMidiDevice.setSimulationMode(
+          M7CLSimulatorMidiDevice.SimulationMode.OPERATOR_ACTIONS);
+      byte[][] action = new byte[4][];
+      for (int i = 0; i < action.length; i++) {
+        byte[] message = received.poll(3, TimeUnit.SECONDS);
+        assertNotNull(message);
+        action[i] = message;
+      }
+      assertEquals(0xB0, action[0][0] & 0xFF);
+      assertEquals(99, action[0][1] & 0xFF);
+      assertEquals(98, action[1][1] & 0xFF);
+      assertEquals(6, action[2][1] & 0xFF);
+      assertEquals(38, action[3][1] & 0xFF);
+      assertTrue(M7CLSimulatorMidiDevice.getTransportSnapshot().outgoingProcessed() > 0);
+    } finally {
+      transmitter.close();
+      input.close();
+    }
+  }
+
+  private static SysexMessage faderRequest() throws Exception {
+    SysexMessage request = new SysexMessage();
+    byte[] bytes = {
+      (byte) 0xF0, 0x43, 0x30, 0x3E, 0x11, 0x01, 0x00, 0x32, 0x00, 0x00, 0x00, 0x00, (byte) 0xF7
+    };
+    request.setMessage(bytes, bytes.length);
+    return request;
   }
 }

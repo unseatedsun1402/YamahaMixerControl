@@ -57,8 +57,7 @@ public class TelemetryData {
   }
 
   public void setActiveControls(List<ControlActivityTelemetry.Activity> activeControls) {
-    this.activeControls =
-        activeControls == null ? List.of() : List.copyOf(activeControls);
+    this.activeControls = activeControls == null ? List.of() : List.copyOf(activeControls);
   }
 
   public long getTimestamp() {
