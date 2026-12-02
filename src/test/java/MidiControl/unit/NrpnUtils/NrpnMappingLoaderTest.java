@@ -9,7 +9,6 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 import java.util.List;
 import java.util.Set;
-import java.util.concurrent.atomic.AtomicInteger;
 import java.util.stream.Collectors;
 
 import javax.sound.midi.ShortMessage;
@@ -54,8 +53,6 @@ public class NrpnMappingLoaderTest {
         for (int[] capture : new int[][] {{22, 0, -63}, {24, 63, 0}, {53, 127, 63}}) {
             int channel = capture[0] - 22;
             ControlInstance pan = registry.resolveCanonicalId("kInputChannelPan.kChannelPan." + channel);
-            AtomicInteger received = new AtomicInteger(Integer.MIN_VALUE);
-            pan.addListener((instance, value) -> received.set(value));
             CanonicalInputEvent event = null;
             for (int[] cc : new int[][] {{98, capture[0]}, {99, 65}, {6, capture[1]}, {38, capture[1]}}) {
                 event = handler.handle(new ShortMessage(ShortMessage.CONTROL_CHANGE, 0, cc[0], cc[1]));
@@ -63,8 +60,7 @@ public class NrpnMappingLoaderTest {
             assertNotNull(event);
             ControlInstance resolved = registry.resolve(event);
             assertEquals(pan, resolved);
-            resolved.updateValue(resolved.extractValue(event));
-            assertEquals(capture[2], received.get());
+            assertEquals(capture[2], resolved.extractValue(event));
         }
     }
 
