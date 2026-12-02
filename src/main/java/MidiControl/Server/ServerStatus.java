@@ -15,6 +15,9 @@ public record ServerStatus(String state, String networkAddress, String localAddr
     }
 
     private static String address(String host, int port) {
-        return "http://" + host + ":" + port + "/MidiControl/";
+        if (port == 80) {
+            return "http://" + host + "/";
+        }
+        return "http://" + host + ":" + port + "/";
     }
 }

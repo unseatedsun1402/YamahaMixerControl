@@ -17,8 +17,7 @@
         const meterWidgets = new Map();
         const debugFlag = false;
 
-        const contextPath = window.location.pathname.split('/')[1];
-        const wsUrl = `ws://${location.host}/${contextPath}/endpoint`;
+        const wsUrl = `ws://${location.host}/endpoint`;
         const ws = new WebSocketClient(wsUrl);
 
         ws.on("connected", () => {
