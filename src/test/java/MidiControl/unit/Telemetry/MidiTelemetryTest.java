@@ -9,6 +9,32 @@ import org.junit.jupiter.api.Test;
 public class MidiTelemetryTest {
 
   @Test
+  public void activitySnapshotIsRankedAndReset() {
+    MidiTelemetry telemetry = new MidiTelemetry(new FakeSendEngine(100));
+    telemetry.recordControlActivity("kInputFader.kFader.0");
+    telemetry.recordControlActivity("kInputFader.kFader.1");
+    telemetry.recordControlActivity("kInputFader.kFader.0");
+
+    var snapshot = telemetry.snapshotAndResetPeriod().getActiveControls();
+
+    assertEquals(2, snapshot.size());
+    assertEquals("kInputFader.kFader.0", snapshot.get(0).canonicalId());
+    assertEquals(2, snapshot.get(0).updates());
+    assertTrue(telemetry.snapshotAndResetPeriod().getActiveControls().isEmpty());
+  }
+
+  @Test
+  public void activityStateIsScopedToTelemetryInstance() {
+    MidiTelemetry first = new MidiTelemetry(new FakeSendEngine(100));
+    MidiTelemetry second = new MidiTelemetry(new FakeSendEngine(100));
+
+    first.recordControlActivity("kInputFader.kFader.0");
+
+    assertEquals(1, first.snapshotAndResetPeriod().getActiveControls().size());
+    assertTrue(second.snapshotAndResetPeriod().getActiveControls().isEmpty());
+  }
+
+  @Test
   public void sentAndReceivedUpdateSessionPeakInflight() {
     MidiTelemetry t = new MidiTelemetry(new FakeSendEngine(75));
 

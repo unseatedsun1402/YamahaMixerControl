@@ -5,8 +5,10 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotEquals;
 
 import MidiControl.Telemetry.TelemetryData;
+import MidiControl.Telemetry.ControlActivityTelemetry;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
+import java.util.List;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
@@ -27,7 +29,8 @@ public class TelemetryTest {
         "{\"type\":\"telemetry\",\"payload\":{\"timestamp\":0,\"inflight\":-1,\"dropped\":-1,"
             + "\"averagein\":-1,\"averageout\":-1,\"averagecombined\":-1,\"remainingcapacity\":-1,\"usedcapacity\":-1,"
             + "\"outboundQueuePeakBytes\":-1,"
-            + "\"inflightTransactions\":-1,\"timedOutTransactions\":-1,\"rehydrationRttMs\":-1} }";
+            + "\"inflightTransactions\":-1,\"timedOutTransactions\":-1,\"rehydrationRttMs\":-1,"
+            + "\"activeControls\":[]} }";
     TelemetryData dtoJson = new TelemetryData();
     dtoJson.setTimeStamp(0);
     assertEquals(confirmjson, dtoJson.toJsonString());
@@ -83,6 +86,21 @@ public class TelemetryTest {
     assertEquals(confirmAvgIn, json.get("averagein").getAsInt());
     assertEquals(confirmAvgOut, json.get("averageout").getAsInt());
     assertEquals(confirmAvgCmb, json.get("averagecombined").getAsInt());
+  }
+
+  @Test
+  public void activeControlsPayloadHasBrowserFields() {
+    TelemetryData telemetry = new TelemetryData();
+    telemetry.setActiveControls(
+        List.of(new ControlActivityTelemetry.Activity("kInputFader.kFader.0", 73)));
+
+    JsonObject payload =
+        new Gson().fromJson(telemetry.toJsonString(), JsonObject.class)
+            .getAsJsonObject("payload");
+    JsonObject control = payload.getAsJsonArray("activeControls").get(0).getAsJsonObject();
+
+    assertEquals("kInputFader.kFader.0", control.get("canonicalId").getAsString());
+    assertEquals(73, control.get("updates").getAsLong());
   }
 
   @Test

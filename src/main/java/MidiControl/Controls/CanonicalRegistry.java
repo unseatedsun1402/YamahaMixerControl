@@ -5,6 +5,7 @@ import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.function.Consumer;
 import java.util.logging.Logger;
 import java.util.stream.Collectors;
 
@@ -62,6 +63,12 @@ public class CanonicalRegistry implements SourceAllInstances, DeskProvider {
 
     public Map<String, ControlGroup> getGroups() {
         return groups;
+    }
+
+    public void setControlActivityRecorder(Consumer<String> activityRecorder) {
+        for (ControlInstance instance : getAllInstances()) {
+            instance.setActivityRecorder(activityRecorder);
+        }
     }
 
     public ControlInstance resolveCanonicalId(String canonicalId) {
