@@ -21,6 +21,7 @@ public class ChannelContextDiscoverer implements ContextDiscoverer {
           "kInputDynamics2",
           "kInputComp",
           "kInputHA",
+          "kInputHPF",
           "kInputPhase",
           "kInputPair");
 
