@@ -102,7 +102,7 @@ public class GetServerIPTest {
     assertEquals("application/json", cap.contentType);
     assertTrue(body.contains("\"type\":\"loc-request\""));
     assertTrue(body.contains("http://"));
-    assertTrue(body.contains(":8080/MidiControl"));
+    assertTrue(body.contains(":8080"));
     assertTrue(body.contains("\"payload\":\""));
   }
 

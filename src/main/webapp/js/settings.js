@@ -9,7 +9,7 @@ import { renderControl } from "./control-renderer.js";
 
 console.log(">>> settings.js LOADED <<<");
 
-const ws = new WebSocketClient(`ws://${location.host}/MidiControl/endpoint`);
+const ws = new WebSocketClient(`ws://${location.host}/endpoint`);
 installAuthentication(ws);
 const SERVER_LOG_LIMIT = 50;
 let serverLogBuffer = [];
@@ -138,11 +138,10 @@ ws.on("ui-model", async model => {
         if (!container._channelMapType ||
             container._channelMapType !== getMapEndpoint(window.currentBankId)) {
 
-            const contextPath = window.location.pathname.split('/')[1];
             const mapType = getMapEndpoint(window.currentBankId);
 
             const map = await fetch(
-                `http://${location.host}/${contextPath}/${mapType}`
+                `http://${location.host}/${mapType}`
             ).then(r => r.json());
 
             if (!Array.isArray(map)) {

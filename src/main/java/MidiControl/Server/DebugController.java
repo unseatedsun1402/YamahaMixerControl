@@ -2,6 +2,10 @@ package MidiControl.Server;
 
 import MidiControl.ControlServer.HardwareInputHandler;
 import MidiControl.Controls.ControlInstance;
+import ch.qos.logback.classic.Level;
+import ch.qos.logback.classic.LoggerContext;
+import java.util.logging.Logger;
+import org.slf4j.LoggerFactory;
 
 public final class DebugController {
 
@@ -31,6 +35,23 @@ public final class DebugController {
                 else
                     HardwareInputHandler.disableDebug();
             }
+        }
+
+        applyLoggingLevel();
+    }
+
+    private static void applyLoggingLevel() {
+        boolean debugEnabled = resolution || canonical;
+
+        java.util.logging.Logger julRoot = Logger.getLogger("");
+        julRoot.setLevel(debugEnabled
+            ? java.util.logging.Level.FINE
+            : java.util.logging.Level.WARNING);
+
+        if (LoggerFactory.getILoggerFactory() instanceof LoggerContext loggerContext) {
+            loggerContext
+                .getLogger("ROOT")
+                .setLevel(debugEnabled ? Level.DEBUG : Level.WARN);
         }
     }
 
