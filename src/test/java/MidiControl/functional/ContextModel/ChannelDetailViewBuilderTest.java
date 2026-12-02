@@ -58,6 +58,8 @@ public class ChannelDetailViewBuilderTest {
     List<ViewControl> controls = input(registry, 39);
     assertEquals(Set.of("kInputAttenuator.kAtt.39"), ids(controls, "INPUT_ATTENUATION"));
     assertEquals(Set.of("kInputPhase.kPhase.39"), ids(controls, "INPUT_PHASE"));
+    assertEquals(Set.of("kInputEQ.kEQHPFOn.39"), ids(controls, "INPUT_HPFON"));
+    assertEquals(Set.of("kInputEQ.kEQLPFOn.39"), ids(controls, "INPUT_LPF"));
     assertEquals(
         "Phase",
         controls.stream()
@@ -121,6 +123,11 @@ public class ChannelDetailViewBuilderTest {
     assertEquals(72, haGain.max);
     assertEquals(Set.of("kInputPhase.kPhase.55"), ids(controls, "INPUT_PHASE"));
     assertEquals(Set.of("kInputHA.kHAPhantom.55"), ids(controls, "INPUT_HA_PHANTOM"));
+    assertEquals(Set.of("kInputEQ.kEQ4Type.55"), ids(controls, "INPUT_EQ4_TYPE"));
+    assertEquals(Set.of("kInputEQ.kEQ1HPFOn.55"), ids(controls, "INPUT_EQ1_HPF_ON"));
+    assertEquals(Set.of("kInputEQ.kEQ4LPFOn.55"), ids(controls, "INPUT_EQ4_LPF_ON"));
+    assertEquals(Set.of("kInputHPF.kEQHPFOn.55"), ids(controls, "INPUT_HPFON"));
+    assertEquals(Set.of("kInputHPF.kEQHPFFreq.55"), ids(controls, "INPUT_HPFFREQ"));
 
     assertEquals(Set.of("kSetupCueInput.kCueOn.55"), ids(controls, "INPUT_SOLO"));
     assertEquals(Set.of("kPatchInInput.kPatchIn.55"), ids(controls, "INPUT_PATCH"));

@@ -461,6 +461,87 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
                 }
             }
         }
+
+        ControlInstance hpf = registry.find(
+                channelIndex, "kInputEQ", "kEQHPFOn");
+        if (hpf == null) {
+            hpf = registry.find(
+                    channelIndex, "kInputHPF", "kEQHPFOn");
+        }
+        if (hpf != null) {
+            result.add(createControl(hpf, "HIGHPASS_ON", "input.hpf",
+                    "HPF", ControlType.TOGGLE, viewSuffix,
+                    "INPUT_HPFON", null));
+        }
+
+        ControlInstance hpfFrequency = registry.find(
+                channelIndex, "kInputHPF", "kEQHPFFreq");
+        if (hpfFrequency != null) {
+            result.add(createControl(hpfFrequency, "HIGHPASS_FREQ", "input.hpf",
+                    "HPF Frequency", ControlType.KNOB, viewSuffix,
+                    "INPUT_HPFFREQ", null));
+        }
+
+        ControlInstance lpf = registry.find(
+                channelIndex, "kInputEQ", "kEQLPFOn");
+        if (lpf != null) {
+            result.add(createControl(lpf, "LOWPASS_ON", "input.lpf",
+                    "LPF", ControlType.TOGGLE, viewSuffix,
+                    "INPUT_LPF", null));
+        }
+
+        addEqEnableControl(result, registry, channelIndex, viewSuffix,
+                "kEQ1HPFOn", "EQ1_HPF_ON", "Low Shelf",
+                "INPUT_EQ1_HPF_ON");
+        addEqShapeControl(result, registry, channelIndex, viewSuffix,
+                "kEQ4Type", "EQ4_TYPE", "Shape",
+                "INPUT_EQ4_TYPE");
+        addEqEnableControl(result, registry, channelIndex, viewSuffix,
+                "kEQ4LPFOn", "EQ4_LPF_ON", "Shape",
+                "INPUT_EQ4_LPF_ON");
+    }
+
+    private void addEqShapeControl(
+            List<ViewControl> result,
+            CanonicalRegistry registry,
+            int channelIndex,
+            String viewSuffix,
+            String subcontrol,
+            String logicId,
+            String label,
+            String role) {
+
+        ControlInstance control = registry.find(
+                channelIndex, "kInputEQ", subcontrol);
+        if (control == null) {
+            return;
+        }
+
+        ViewControl shape = createControl(
+                control, logicId, "input.eq", label,
+                ControlType.TOGGLE, viewSuffix, role, null);
+        result.add(shape);
+    }
+
+    private void addEqEnableControl(
+            List<ViewControl> result,
+            CanonicalRegistry registry,
+            int channelIndex,
+            String viewSuffix,
+            String subcontrol,
+            String logicId,
+            String label,
+            String role) {
+
+        ControlInstance control = registry.find(
+                channelIndex, "kInputEQ", subcontrol);
+        if (control == null) {
+            return;
+        }
+
+        result.add(createControl(
+                control, logicId, "input.eq", label,
+                ControlType.TOGGLE, viewSuffix, role, null));
     }
 
     private void addBusEqControls(
