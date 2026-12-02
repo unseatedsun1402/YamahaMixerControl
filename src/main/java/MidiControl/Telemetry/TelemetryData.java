@@ -13,6 +13,7 @@ public class TelemetryData {
     private int inflightTransactions = -1;
     private int timedOutTransactions = -1;
     private long avgRehydrationRttMs = -1;
+    private int outboundQueuePeakBytes = -1;
 
 
     public TelemetryData(){
@@ -23,6 +24,7 @@ public class TelemetryData {
         return "{\"type\":\"telemetry\",\"payload\":{\"timestamp\":"+this.timeStamp+",\"inflight\":"+this.inflight+",\"dropped\":"+this.dropped+
         ",\"averagein\":"+this.averagein+",\"averageout\":"+this.averageout+",\"averagecombined\":"+averagecombined+",\"remainingcapacity\":"
         +remainingcapacity+",\"usedcapacity\":"+usedcapacity+
+        ",\"outboundQueuePeakBytes\":" + outboundQueuePeakBytes +
         ",\"inflightTransactions\":" + inflightTransactions +
         ",\"timedOutTransactions\":" + timedOutTransactions +
         ",\"rehydrationRttMs\":" + avgRehydrationRttMs +
@@ -38,7 +40,10 @@ public class TelemetryData {
     public int getRemainingCapacity(){return ( this.remainingcapacity > -1 ) ? this.remainingcapacity : -1;}
     public long getAvgRehydrationRttMs() {return (this.avgRehydrationRttMs >= 0) ? this.avgRehydrationRttMs : -1;}
 
-    public void setInFlightBytes(int value){ this.inflight = value; }
+    public void setInFlightBytes(int value){
+        this.inflight = value;
+        this.outboundQueuePeakBytes = value;
+    }
     public void setAvgIn(int value){ this.averagein = value; }
     public void setAvgOut(int value){ this.averageout = value; }
     public void setAvgCombined(int value){ this.averagecombined = value; }

@@ -426,9 +426,9 @@ function updateTelemetry(data) {
     document.getElementById("telemetry-combined").textContent =
         data.averagecombined + " B/s";
 
-    // Transport pressure (bytes outstanding)
+    // Bytes accepted by the send engine but not yet transmitted.
     document.getElementById("telemetry-inflight").textContent =
-        data.inflight + " bytes";
+        (data.outboundQueuePeakBytes ?? data.inflight) + " bytes";
 
     // Damage / loss indicator
     document.getElementById("telemetry-dropped").textContent =
@@ -436,7 +436,7 @@ function updateTelemetry(data) {
 
     // Internal queue headroom
     document.getElementById("remaining-capacity").textContent =
-        data.remainingcapacity;
+        data.remainingcapacity + "%";
 
     // Rehydration pressure (if present)
     const inflightReqEl = document.getElementById("telemetry-inflight-requests");
@@ -468,8 +468,8 @@ function appendTelemetryLog(data) {
         `In=${data.averagein}B/s ` +
         `Out=${data.averageout}B/s ` +
         `Total=${data.averagecombined}B/s ` +
-        `BufPressure=${data.inflight}B ` +
-        `QueueFree=${data.remainingcapacity}`;
+        `OutQueuePeak=${data.outboundQueuePeakBytes ?? data.inflight}B ` +
+        `QueueFree=${data.remainingcapacity}%`;
 
     if (data.inflightTransactions !== undefined) {
         line.textContent += ` ReqPressure=${data.inflightTransactions}`;

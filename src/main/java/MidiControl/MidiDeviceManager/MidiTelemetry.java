@@ -37,17 +37,20 @@ public final class MidiTelemetry {
         this.sendEngine = mse;
     }
 
-    public void sent(int bytes) {
-        bytesOut.add(bytes);
+    public void enqueued(int bytes) {
         currentInflightBytes.add(bytes);
         long v = currentInflightBytes.sum();
         periodPeakInflightBytes = Math.max(periodPeakInflightBytes, v);
         sessionPeakInflightBytes = Math.max(sessionPeakInflightBytes, v);
     }
 
+    public void sent(int bytes) {
+        bytesOut.add(bytes);
+        currentInflightBytes.add(-bytes);
+    }
+
     public void received(int bytes) {
         bytesIn.add(bytes);
-        currentInflightBytes.add(-bytes);
     }
 
     public void dropped(int bytes) {
@@ -56,16 +59,24 @@ public final class MidiTelemetry {
         sessionPeakDroppedBytes = Math.max(sessionPeakDroppedBytes, bytes);
     }
 
+    public void failed(int bytes) {
+        currentInflightBytes.add(-bytes);
+        dropped(bytes);
+    }
+
     public TelemetryData snapshotAndResetPeriod() {
         long now = now();
         long elapsed = Math.max(1, now - periodStartEpochSec);
+        long periodPeak = Math.max(
+                periodPeakInflightBytes,
+                Math.max(0, currentInflightBytes.sum()));
 
         TelemetryData dto = new TelemetryData();
         dto.setTimeStamp(now);
         dto.setAvgOut((int) (bytesOut.sum() / elapsed));
         dto.setAvgIn((int) (bytesIn.sum() / elapsed));
         dto.setAvgCombined((int) ((bytesOut.sum() + bytesIn.sum()) / elapsed));
-        dto.setInFlightBytes((int) periodPeakInflightBytes);
+        dto.setInFlightBytes((int) periodPeak);
         dto.setDroppedMessages((int) periodPeakDroppedBytes);
         dto.setSysexQueueCapacity(sendEngine.getSysexQueueRemainingPercent());
 
