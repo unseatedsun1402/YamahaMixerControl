@@ -1,5 +1,8 @@
 package MidiControl.Telemetry;
 
+import com.google.gson.Gson;
+import java.util.List;
+
 public class TelemetryData {
   private int inflight = -1;
   private int averagein = -1;
@@ -13,6 +16,7 @@ public class TelemetryData {
   private int timedOutTransactions = -1;
   private long avgRehydrationRttMs = -1;
   private int outboundQueuePeakBytes = -1;
+  private List<ControlActivityTelemetry.Activity> activeControls = List.of();
 
   public TelemetryData() {
     timeStamp = System.currentTimeMillis();
@@ -43,7 +47,18 @@ public class TelemetryData {
         + timedOutTransactions
         + ",\"rehydrationRttMs\":"
         + avgRehydrationRttMs
+        + ",\"activeControls\":"
+        + new Gson().toJson(activeControls)
         + "} }";
+  }
+
+  public List<ControlActivityTelemetry.Activity> getActiveControls() {
+    return activeControls;
+  }
+
+  public void setActiveControls(List<ControlActivityTelemetry.Activity> activeControls) {
+    this.activeControls =
+        activeControls == null ? List.of() : List.copyOf(activeControls);
   }
 
   public long getTimestamp() {

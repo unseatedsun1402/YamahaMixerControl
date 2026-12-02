@@ -19,6 +19,7 @@ import MidiControl.DeskDiscovery.DeskDiscovery;
 import MidiControl.DeskDiscovery.DeskDiscoveryResult;
 import MidiControl.LivenessMonitor.DeviceLivenessMonitor;
 import MidiControl.MidiDeviceManager.MidiIOManager;
+import MidiControl.MidiDeviceManager.MidiTelemetry;
 import MidiControl.NrpnUtils.NrpnMapping;
 import MidiControl.NrpnUtils.NrpnMappingLoader;
 import MidiControl.NrpnUtils.NrpnParser;
@@ -59,6 +60,7 @@ public class MidiServer implements Runnable, UiModelService {
   private final HardwareInputHandler inputHandler =
       new HardwareInputHandler(nrpnParser, nrpnRegistry);
   private final SystemTelemetry systemTelemetry;
+  private volatile MidiTelemetry controlActivityTelemetry;
   private final MidiIOManager deviceManager = new MidiIOManager(this);
   private final SubscriptionManager subscriptions;
   private final ControlSchema schema;
@@ -237,6 +239,14 @@ public class MidiServer implements Runnable, UiModelService {
 
   public SystemTelemetry getSystemTelemetry() {
     return this.systemTelemetry;
+  }
+
+  public void setControlActivityTelemetry(MidiTelemetry telemetry) {
+    controlActivityTelemetry = telemetry;
+    if (canonicalRegistry != null) {
+      canonicalRegistry.setControlActivityRecorder(
+          telemetry == null ? null : telemetry::recordControlActivity);
+    }
   }
 
   private void initNameAssemblers() {
@@ -422,6 +432,9 @@ public class MidiServer implements Runnable, UiModelService {
       newRegistry.addReloadListener(this::onRegistryReloaded);
     }
     canonicalRegistry = newRegistry;
+    MidiTelemetry telemetry = controlActivityTelemetry;
+    newRegistry.setControlActivityRecorder(
+        telemetry == null ? null : telemetry::recordControlActivity);
     serverRouter.setRegistry(newRegistry);
     logger.info("Replaced server canonical registry");
 
