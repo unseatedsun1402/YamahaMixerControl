@@ -180,6 +180,44 @@ tasks.register('functionalTest', Test) {
     include 'MidiControl/functional/**', 'MidiControl/integration/**'
 }
 
+tasks.register('studioManagerSyncLearn', JavaExec) {
+    description = 'Captures MIDI traffic from an internal virtual MIDI port for Studio Manager sync reverse engineering.'
+    group = 'verification'
+    classpath = sourceSets.test.runtimeClasspath
+    mainClass = 'MidiControl.TestUtilities.StudioManagerSyncLearn'
+    def midiName = providers.gradleProperty('midiName').orNull
+    def midiIndex = providers.gradleProperty('midiIndex').orNull
+    def midiOutputName = providers.gradleProperty('midiOutputName').orNull
+    def midiOutputIndex = providers.gradleProperty('midiOutputIndex').orNull
+    def midiLog = providers.gradleProperty('midiLog').orNull
+    def sendHex = providers.gradleProperty('sendHex').orNull
+    def sendRepeats = providers.gradleProperty('sendRepeats').orNull
+    def sendDelayMs = providers.gradleProperty('sendDelayMs').orNull
+    def sendIntervalMs = providers.gradleProperty('sendIntervalMs').orNull
+    def sysexOnly = providers.gradleProperty('sysexOnly').orNull
+
+    doFirst {
+        def probeArgs = []
+        if (midiIndex != null) {
+            probeArgs += ['--index', midiIndex]
+        } else {
+            probeArgs += ['--name', midiName ?: 'loopMIDI']
+        }
+        if (midiOutputIndex != null) {
+            probeArgs += ['--output-index', midiOutputIndex]
+        } else if (midiOutputName != null) {
+            probeArgs += ['--output-name', midiOutputName]
+        }
+        if (sysexOnly != null) probeArgs += '--sysex-only'
+        if (midiLog != null) probeArgs += ['--log', midiLog]
+        if (sendHex != null) probeArgs += ['--send-hex', sendHex]
+        if (sendRepeats != null) probeArgs += ['--send-repeats', sendRepeats]
+        if (sendDelayMs != null) probeArgs += ['--send-delay-ms', sendDelayMs]
+        if (sendIntervalMs != null) probeArgs += ['--send-interval-ms', sendIntervalMs]
+        args(probeArgs)
+    }
+}
+
 // Basic javac lint (JDK built-in): any lint warning fails the build.
 tasks.register('lintJava') {
     description = 'Compiles main and test sources with -Xlint and -Werror.'

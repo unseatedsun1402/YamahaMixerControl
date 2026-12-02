@@ -68,6 +68,54 @@ To run the executable JAR directly, use `java -jar
 Java rather than YamahaMixerControl. The server is available at
 http://127.0.0.1:8080/MidiControl and can also be stopped with Ctrl+C.
 
+## Studio Manager sync capture
+
+The capture utility listens to an existing Windows MIDI port; Java Sound does
+not create virtual MIDI ports. A loopback driver such as loopMIDI must supply
+the virtual port before Studio Manager, the desk routing, and this utility can
+use it.
+
+Create a loopMIDI port that will appear to Windows as both an input and an
+output port. After creating it, list the available ports:
+
+```powershell
+.\gradlew.bat studioManagerSyncLearn --args="--list"
+```
+
+Select the virtual port's input side in this utility, and use the matching
+output side in Studio Manager. `--name` matches both automatically and chooses
+the input-capable side. Append `--sysex-only` if only SysEx should be displayed,
+and optionally write every captured message to a log:
+
+```powershell
+.\gradlew.bat studioManagerSyncLearn --args="--name loopMIDI --sysex-only --log studio-manager-sync.log"
+```
+
+In Studio Manager, route MIDI output to the loopMIDI port. In this utility,
+route/listen on the loopMIDI input. The loopback is intended to sit between
+Studio Manager and the capture utility; use the existing physical MIDI output
+to the console only where the test topology requires it.
+
+The console and log include UTC time, elapsed capture time, sequence number,
+MIDI type/status, a decoded label for Yamaha meter requests, and full hex bytes.
+The meter decoder reports channel, model, category, source, start channel, and
+14-bit channel count. Press Ctrl+C to stop the capture.
+
+The same utility can send an isolated complete SysEx probe through the selected
+bidirectional loopback port. This does not connect to the physical desk unless
+the loopMIDI route has also been connected to it:
+
+```powershell
+.\gradlew.bat studioManagerSyncLearn -PmidiName="loopMIDI" -PmidiOutputName="loopMIDI" -PmidiLog="sync-probe.log" -PsendHex="F0 43 30 3E 1A 04 24 00 00 F7" -PsendRepeats=1 -PsendIntervalMs=500
+```
+
+Multiple `--send-hex` options are sent in order. Use `--send-delay-ms` to wait
+before the first probe and `--send-interval-ms` to control the spacing. A
+capture log marks outgoing messages with `OUT` and incoming loopback traffic
+with `IN`, allowing request/response pairs to be compared directly. Send
+unknown commands only against a test console or by a route intended not to
+physically control or recall the desk.
+
 ## ===== Model Support =====
 
 Currently this has been tested on both the Yamaha 01V96i and the Yamaha M7CL. These models are supported because they have a well-documented MIDI control layout and a consistent set of control change (CC) numbers. However, it's important to note that not all MIDI devices use the same parameter numbers, and many devices have non-registered parameter numbers that are not standardized.
