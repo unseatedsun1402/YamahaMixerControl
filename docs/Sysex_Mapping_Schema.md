@@ -126,6 +126,14 @@ kSceneInputGroup — kInMuteGroup1..8, kInMuteGrpMasterEnable; 27 total records,
 kSceneOutputGroup — kOutMuteGroup1..4, kOutMuteGrpMasterEnable; 19 total records, range 0..1.
 kInMuteGrpMaster — 8 instances; kMasterMute, range 0..1.
 kOutMuteGrpMaster — 4 instances; kMasterMute, range 0..1.
+
+Runtime pairing and link synchronization:
+
+- Pairing is resolved from the desk-specific pair controls (`kInputPair`, `kBusPair`, `kAUXPair`, `kMixPair`, `kMatrixPair`, and `kStereoPair`). Adjacent odd/even channel pairs request the same canonical parameter from the partner; linked values still come from the desk.
+- 01V96i fader, dynamics, and EQ groups are resolved from per-channel membership controls in `kInputGroup`, `kBusOutGroup`, `kAUXOutGroup`, and `kStereoOutGroup`. Membership may overlap, so synchronization unions all active groups.
+- M7CL dynamics and EQ links are resolved from numbered `kLink` assignments. The corresponding `kSceneInputLink` or `kSceneOutputLink` bitmask must enable that link number.
+- Backend requests are coalesced by canonical ID. The corresponding MIDI response enters the normal `ControlInstance` and WebSocket update flow; the frontend does not infer or offset linked values.
+
 Patching:
 
 kScenePatchLink — kInPatchLinkOn, kOutPatchLinkOn (0..1), and kInPatchLinkNo, kOutPatchLinkNo (0..31).
