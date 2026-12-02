@@ -143,6 +143,21 @@ export function renderChannelDetail(model) {
         delete grouped["channel.attenuation"];
     }
 
+    if (grouped["input.eq"]) {
+        if (grouped["input.hpf"]) {
+            grouped["input.eq"].push(...grouped["input.hpf"]);
+            delete grouped["input.hpf"];
+        }
+        if (grouped["input.hpfreq"]) {
+            grouped["input.eq"].push(...grouped["input.hpfreq"]);
+            delete grouped["input.hpfreq"];
+        }
+        if (grouped["input.lpf"]) {
+            grouped["input.eq"].push(...grouped["input.lpf"]);
+            delete grouped["input.lpf"];
+        }
+    }
+
     const groupNames = Object.keys(grouped).sort((a, b) => {
         const ai = SECTION_ORDER.indexOf(a);
         const bi = SECTION_ORDER.indexOf(b);
@@ -272,7 +287,7 @@ function enhanceCompositeWidgets(panel) {
         if (hasChannelOn) createChannelOnWidget(section);
         if (hasDynamics)  createDynamicsWidget(section);
         if (hasEQ) {
-            createEQWidget(section);
+            createEQWidget(section, "detailed");
         }
     });
 }

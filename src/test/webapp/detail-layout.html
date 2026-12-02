@@ -39,6 +39,9 @@
                 add("SLIDER_HORIZONTAL", "input.eq", parameter, `INPUT_EQ${band}_${parameter}`);
             }
         }
+        add("TOGGLE", "input.hpf", "HPF", "INPUT_HPFON", { min: 0, max: 1, value: 0 });
+        add("KNOB", "input.hpfreq", "HPF Frequency", "INPUT_HPFFREQ", { min: 4, max: 63, value: 28 });
+        add("TOGGLE", "input.lpf", "LPF", "INPUT_LPF", { min: 0, max: 1, value: 0 });
         add("TOGGLE", "input.dynamics", "Gate", "DYNAMICS1_ON");
         add("SLIDER_HORIZONTAL", "input.dynamics", "Gate threshold", "DYNAMICS1_THRESHOLD");
         add("TOGGLE", "input.dynamics", "Comp", "DYNAMICS2_ON");
@@ -153,6 +156,17 @@
             "desktop columns do not spread across the available viewport");
         check(doc.querySelector(".eq-response-graph").getBoundingClientRect().height <= 152,
             "EQ graph is too tall");
+        const detailedEQ = doc.querySelector(".eq-widget-detailed");
+        check(detailedEQ, "channel detail did not use the detailed EQ widget");
+        check(detailedEQ.querySelectorAll(".eq-detailed-band").length === 4,
+            "detailed EQ does not expose four bands");
+        check(detailedEQ.querySelectorAll(".eq-detail-knob").length === 12,
+            "detailed EQ does not expose gain, frequency, and Q knobs for all bands");
+        check(detailedEQ.querySelector('[data-role="INPUT_LPF"]'),
+            "detailed EQ does not include the low-pass control");
+        check(detailedEQ.querySelector('[data-role="INPUT_HPFON"]') &&
+            detailedEQ.querySelector('[data-role="INPUT_HPFFREQ"]'),
+            "detailed EQ does not include the high-pass controls");
         const columnBottoms = Array.from(doc.querySelectorAll(".detail-column"))
             .map(column => column.getBoundingClientRect().bottom);
         const faderSection = doc.querySelector('[data-group="input.fader"], [data-group="bus.fader"]');

@@ -2,6 +2,7 @@ import {
     renderHorizontalSlider,
     updateHorizontalSlider
 } from "./sliderHorizontal.js";
+import { renderKnob } from "./knob.js";
 
 const MIN_EQ_FREQUENCY = 20;
 const MAX_EQ_FREQUENCY = 20000;
@@ -91,7 +92,7 @@ const EQ_PRESETS = [
 
 const BAND_LABELS = ["LOW", "LMID", "HMID", "HIGH"];
 
-export function createEQWidget(section) {
+export function createEQWidget(section, mode = "compact") {
     if (section.querySelector(".eq-widget")) {
         return;
     }
@@ -124,6 +125,11 @@ export function createEQWidget(section) {
                 control.style.display = "none";
             });
     });
+
+    if (mode === "detailed") {
+        createDetailedEQWidget(section, bands);
+        return;
+    }
 
     const widget = document.createElement("div");
     widget.className = "eq-widget";
@@ -202,6 +208,279 @@ export function createEQWidget(section) {
     });
 
     widget.appendChild(status);
+    section.appendChild(widget);
+}
+
+function createDetailedEQWidget(section, bands) {
+    const widget = document.createElement("div");
+    widget.className = "eq-widget eq-widget-detailed";
+
+    const header = document.createElement("div");
+    header.className = "eq-detailed-header";
+
+    const title = document.createElement("h4");
+    title.textContent = "EQ";
+    header.appendChild(title);
+
+    const presetLabel = document.createElement("label");
+    presetLabel.className = "eq-preset-label";
+    presetLabel.textContent = "Tone shape";
+
+    const presetSelect = document.createElement("select");
+    presetSelect.className = "eq-preset-select";
+    presetSelect.setAttribute("aria-label", "EQ tone shape preset");
+    presetSelect.appendChild(new Option("Manual / current", ""));
+    EQ_PRESETS.forEach(preset => {
+        presetSelect.appendChild(new Option(preset.label, preset.id));
+    });
+    presetLabel.appendChild(presetSelect);
+    header.appendChild(presetLabel);
+    widget.appendChild(header);
+
+    const status = document.createElement("div");
+    status.className = "eq-preset-status";
+    status.setAttribute("aria-live", "polite");
+    widget.appendChild(status);
+
+    const filterRow = document.createElement("div");
+    filterRow.className = "eq-detailed-filters";
+
+    [
+        "INPUT_HP_FREQUENCY",
+        "INPUT_HPFFREQ",
+        "INPUT_HPFON",
+        "INPUT_HPF_ON",
+        "INPUT_LPF",
+        "INPUT_LPF_ON"
+    ].forEach(role => {
+        const control = section.querySelector(`[data-role="${role}"]`);
+        if (!control) return;
+        control.style.display = "none";
+        const slot = document.createElement("div");
+        slot.className = "eq-detail-filter";
+        control.style.display = "";
+        slot.appendChild(control);
+        filterRow.appendChild(slot);
+    });
+    if (filterRow.children.length > 0) {
+        widget.appendChild(filterRow);
+    }
+
+    const bandRow = document.createElement("div");
+    bandRow.className = "eq-detailed-bands";
+
+    bands.forEach((band, index) => {
+        if (!band.gain) return;
+
+        const bandPanel = document.createElement("div");
+        bandPanel.className = "eq-detailed-band";
+
+        const bandTitle = document.createElement("h5");
+        bandTitle.textContent = band.label;
+        bandPanel.appendChild(bandTitle);
+
+        if (index === 0) {
+            const lowShelf = section.querySelector('[data-role="INPUT_EQ1_HPF_ON"]');
+            if (lowShelf) {
+                lowShelf.classList.add("eq-detail-band-shape");
+                const label = lowShelf.querySelector(".control-label");
+                if (label) label.textContent = "Shape";
+                const button = lowShelf.querySelector(".toggle-button");
+                if (button) button.textContent = "Low Shelf";
+                bandPanel.appendChild(lowShelf);
+            }
+        }
+
+        if (index === 3) {
+            const highShape = section.querySelector('[data-role="INPUT_EQ4_LPF_ON"]');
+            const highMode = section.querySelector('[data-role="INPUT_EQ4_TYPE"]');
+            if (highMode || highShape) {
+                const shapeStack = document.createElement("div");
+                shapeStack.className = "eq-detail-high-shape";
+            if (highMode) {
+                highMode.classList.add("eq-detail-band-shape");
+                const label = highMode.querySelector(".control-label");
+                if (label) label.textContent = "Shape";
+                const button = highMode.querySelector(".toggle-button");
+                if (button) {
+                    const shapeButton = button.cloneNode(true);
+                    button.replaceWith(shapeButton);
+                    const updateModeLabel = () => {
+                        const value = Number(highMode.controlMeta?.value ?? highMode.dataset.value ?? 0);
+                        shapeButton.textContent = value === 2 ? "High Filter" : "High Shelf";
+                        const enabled = highShape
+                            ? Number(highShape.controlMeta?.value ?? highShape.dataset.value ?? 0) > 0
+                            : true;
+                        shapeButton.classList.toggle("active", enabled && value !== 0);
+                    };
+                    highMode.addEventListener("control-update", updateModeLabel);
+                    shapeButton.addEventListener("click", () => {
+                        const value = Number(highMode.controlMeta?.value ?? highMode.dataset.value ?? 0);
+                        const next = value === 2 ? 1 : 2;
+                        highMode.controlMeta.value = next;
+                        highMode.dataset.value = String(next);
+                        window.wsClient?.sendControlChange(highMode.dataset.canonicalId, next);
+                        highMode.dispatchEvent(new CustomEvent("control-update", {
+                            detail: { value: next, rawValue: next }
+                        }));
+                        updateModeLabel();
+                    });
+                    updateModeLabel();
+                }
+                shapeStack.appendChild(highMode);
+            }
+            if (highShape) {
+                highShape.classList.add("eq-detail-band-shape-enable");
+                const label = highShape.querySelector(".control-label");
+                if (label) label.textContent = "Enabled";
+                const button = highShape.querySelector(".toggle-button");
+                if (button) {
+                    const updateEnableLabel = () => {
+                        const enabled = Number(highShape.controlMeta?.value ?? highShape.dataset.value ?? 0) > 0;
+                        button.textContent = enabled ? "On" : "Off";
+                        const modeButton = highMode?.querySelector(".toggle-button");
+                        if (modeButton) {
+                            modeButton.classList.toggle("active", enabled
+                                && Number(highMode.controlMeta?.value ?? highMode.dataset.value ?? 0) !== 0);
+                        }
+                    };
+                    highShape.addEventListener("control-update", updateEnableLabel);
+                    updateEnableLabel();
+                }
+                shapeStack.appendChild(highShape);
+            }
+            bandPanel.appendChild(shapeStack);
+            }
+        }
+
+        [
+            ["GAIN", band.gain],
+            ["FREQ", band.frequency],
+            ["Q", band.q]
+        ].forEach(([parameter, control]) => {
+            if (!control?.controlMeta) return;
+
+            const knobSlot = document.createElement("div");
+            knobSlot.className = "eq-detail-knob";
+
+            const label = document.createElement("span");
+            label.className = "eq-detail-knob-label";
+            label.textContent = parameter;
+
+            const knob = renderKnob(control.controlMeta);
+            knob.dataset.rawValue = String(control.controlMeta.value);
+            knob.dataset.controlRole = control.dataset.role;
+            knobSlot.append(label, knob);
+            bandPanel.appendChild(knobSlot);
+
+            const syncKnobToControl = () => {
+                const raw = Number(knob.dataset.rawValue);
+                if (!Number.isFinite(raw)) return;
+                const input = control.querySelector('input[type="range"]');
+                if (input) input.value = String(raw);
+                control.controlMeta.value = raw;
+                control.dispatchEvent(new CustomEvent("control-update", {
+                    detail: { value: raw, rawValue: raw }
+                }));
+            };
+
+            knob.addEventListener("wheel", syncKnobToControl);
+            knob.addEventListener("dblclick", syncKnobToControl);
+            knob.addEventListener("pointerdown", () => {
+                document.addEventListener("pointermove", syncKnobToControl);
+                document.addEventListener("pointerup", () => {
+                    syncKnobToControl();
+                    document.removeEventListener("pointermove", syncKnobToControl);
+                }, { once: true });
+            });
+        });
+
+        bandRow.appendChild(bandPanel);
+    });
+
+    widget.appendChild(bandRow);
+
+        const applyShapeControlAvailability = () => {
+            const m7LowShelf =
+                section.querySelector('[data-role="INPUT_EQ1_HPF_ON"]');
+            const m7LowShelfEnabled = m7LowShelf
+                ? Number(m7LowShelf.controlMeta?.value ?? m7LowShelf.dataset.value ?? 0) > 0
+                : false;
+            const lowFilter =
+                section.querySelector('[data-role="INPUT_HPFON"]')
+                ?? section.querySelector('[data-role="INPUT_HPF_ON"]');
+            const lowFilterEnabled = lowFilter
+                ? Number(lowFilter.controlMeta?.value ?? lowFilter.dataset.value ?? 0) > 0
+                : false;
+            const dedicatedHpf =
+                section.querySelector('[data-role="INPUT_HPFFREQ"]');
+            const highShape =
+                section.querySelector('[data-role="INPUT_EQ4_LPF_ON"]');
+            const highShapeEnabled = highShape
+                ? Number(highShape.controlMeta?.value ?? highShape.dataset.value ?? 0) > 0
+                : false;
+            const highType =
+                section.querySelector('[data-role="INPUT_EQ4_TYPE"]');
+            const highFilter = highShapeEnabled
+                && Number(highType?.controlMeta?.value ?? highType?.dataset.value ?? 0) === 2;
+            const highShelf = highShapeEnabled
+                && !highFilter;
+            const lpf =
+                section.querySelector('[data-role="INPUT_LPF"]')
+                ?? section.querySelector('[data-role="INPUT_LPF_ON"]');
+            const lpfEnabled = lpf
+                ? Number(lpf.controlMeta?.value ?? lpf.dataset.value ?? 0) > 0
+                : false;
+
+            const applyAvailability = (bandIndex, enabledParameters) => {
+                const panel = bandRow.querySelectorAll(".eq-detailed-band")[bandIndex];
+                if (!panel) return;
+                panel.querySelectorAll(".eq-detail-knob").forEach(knobSlot => {
+                    const parameter = knobSlot.querySelector(".eq-detail-knob-label")?.textContent;
+                    const enabled = enabledParameters.includes(parameter);
+                    knobSlot.classList.toggle("eq-detail-knob-disabled", !enabled);
+                    const knob = knobSlot.querySelector(".rotary-knob");
+                    if (knob) knob.style.pointerEvents = enabled ? "" : "none";
+                });
+            };
+
+            applyAvailability(0,
+                lowFilterEnabled && !dedicatedHpf
+                    ? ["FREQ"]
+                    : m7LowShelfEnabled
+                        ? ["GAIN", "FREQ"]
+                        : ["GAIN", "FREQ", "Q"]);
+            applyAvailability(1, ["GAIN", "FREQ", "Q"]);
+            applyAvailability(2, ["GAIN", "FREQ", "Q"]);
+            applyAvailability(3, highFilter || lpfEnabled
+                ? ["FREQ"]
+                : highShelf
+                    ? ["GAIN", "FREQ"]
+                    : ["GAIN", "FREQ", "Q"]);
+
+            const highModeControl =
+                section.querySelector('[data-role="INPUT_EQ4_TYPE"]');
+            if (highModeControl) {
+                const modeButton = highModeControl.querySelector(".toggle-button");
+                if (modeButton) modeButton.disabled = !highShapeEnabled;
+            }
+        };
+
+        applyShapeControlAvailability();
+        widget.querySelectorAll(".control").forEach(control => {
+            control.addEventListener("control-update", applyShapeControlAvailability);
+        });
+        widget.addEventListener("click", applyShapeControlAvailability);
+
+    presetSelect.addEventListener("change", () => {
+        const preset = EQ_PRESETS.find(item => item.id === presetSelect.value);
+        if (preset) {
+            applyPreset(bands, preset, status);
+        } else {
+            status.textContent = "";
+        }
+    });
+
     section.appendChild(widget);
 }
 
