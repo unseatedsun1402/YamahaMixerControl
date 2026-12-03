@@ -651,12 +651,19 @@ function showGlobalAlert(message) {
 document.getElementById("debug-resolution")
     ?.addEventListener("change", e => {
 
-        ws.setDebugResolution(e.target.checked);
+        const level = e.target.value;
+        ws.setDebugResolution(level);
+
+        const levelNames = {
+            error: "Error Only",
+            warning: "Warning",
+            info: "Info (Normal)",
+            debug: "Debug (Detailed)",
+            trace: "Trace (Very Detailed)"
+        };
 
         showStatus(
-            e.target.checked
-                ? "Control resolution logging enabled"
-                : "Control resolution logging disabled"
+            `Logging level set to ${levelNames[level] || level}`
         );
     });
 

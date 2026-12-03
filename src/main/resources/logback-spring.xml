@@ -9,9 +9,10 @@
         </encoder>
     </appender>
 
-    <appender name="FILE" class="ch.qos.logback.core.rolling.RollingFileAppender">
+    <appender name="FILE_DELEGATE" class="ch.qos.logback.core.rolling.RollingFileAppender">
         <file>${yamaha.log.path:-${user.home}/MidiControl/logs/yamaha-mixer-control.log}</file>
         <append>true</append>
+        <immediateFlush>false</immediateFlush>
         <encoder>
             <pattern>%d{yyyy-MM-dd HH:mm:ss.SSS} [%thread] %-5level %logger{36} - %msg%n%ex</pattern>
         </encoder>
@@ -21,6 +22,13 @@
             <maxHistory>10</maxHistory>
             <cleanHistoryOnStart>true</cleanHistoryOnStart>
         </rollingPolicy>
+    </appender>
+
+    <appender name="FILE" class="ch.qos.logback.classic.AsyncAppender">
+        <queueSize>512</queueSize>
+        <discardingThreshold>0</discardingThreshold>
+        <includeCallerData>false</includeCallerData>
+        <appender-ref ref="FILE_DELEGATE"/>
     </appender>
 
     <root level="WARN">
