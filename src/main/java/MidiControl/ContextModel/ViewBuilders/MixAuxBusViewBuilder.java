@@ -83,98 +83,20 @@ public class MixAuxBusViewBuilder implements ViewBuilder {
                     MidiControl.Controls.Widgets.Fader.createBusFader(fader,viewType,viewSuffix));
         }
 
-        ControlInstance pan =findFirst(all,prefix + "Pan","kPan",prefix + "Pan","kBalance");
+        addChannelOn(result, all, family, prefix, viewType, viewSuffix);
+
+        ControlInstance pan =
+            findFirst(
+                all,
+                prefix + "Pan", "kPan",
+                prefix + "Balance", "kBalance");
 
         if (pan != null) {
-            result.add(createControl(
-				pan,
-				"PAN",
-				"bus.pan",
-				"Pan",
-				ControlType.SLIDER_HORIZONTAL,
-				viewType,
-				viewSuffix,
-				"BUS_PAN",
-				null));
+            result.add(MidiControl.Controls.Widgets.Pan.createBusPan(
+                    pan, viewType, viewSuffix));
         }
 
-        ControlInstance dynOn =
-			findFirst(
-				all,
-				prefix + "Comp",
-				"kCompOn",
-				prefix + "Dyn",
-				"kDynaOn");
-
-        ControlInstance ratio =
-			findFirst(
-					all,
-					prefix + "Comp",
-					"kCompRatio",
-					prefix + "Dyn",
-					"kDynaRatio");
-
-        ControlInstance threshold =
-			findFirst(
-					all,
-					prefix + "Comp",
-					"kCompThreshold",
-					prefix + "Dyn",
-					"kDynaThreshold");
-
-
-        if (dynOn != null) {
-            result.add(createControl(
-				dynOn,
-				"DYN2_ON",
-				"input.dynamics",
-				"DYN2 On",
-				ControlType.TOGGLE,
-				viewType,
-				viewSuffix,
-				"DYNAMICS2_ON",
-				null));
-        }
-
-        if (ratio != null) {
-            result.add(createControl(
-                ratio,
-                "DYN2_RATIO",
-                "input.dynamics",
-                "DYN2 Ratio",
-                ControlType.SLIDER_HORIZONTAL,
-                viewType,
-                viewSuffix,
-                "DYNAMICS2_RATIO",
-                null));
-        }
-
-        if (threshold != null) {
-            result.add(createControl(
-				threshold,
-				"THRESHOLD",
-				"input.dynamics",
-				"Threshold",
-				ControlType.SLIDER_HORIZONTAL,
-				viewType,
-				viewSuffix,
-				"DYNAMICS2_THRESHOLD",
-				null));
-        }
-
-        if (dynOn != null) {
-            result.add(createControl(
-				dynOn,
-				"DYN2_ON",
-				"input.dynamics",
-				"DYN2 On",
-				ControlType.TOGGLE,
-				viewType,
-				viewSuffix,
-				"DYNAMICS2_ON",
-				null));
-        }
-
+        addDynamicsControls(result, all, prefix, viewType, viewSuffix);
 
         addEqControls(result, all, prefix, viewType, viewSuffix);
 
@@ -189,6 +111,125 @@ public class MixAuxBusViewBuilder implements ViewBuilder {
             || context.getId().startsWith("matrix.")
             || context.getId().startsWith("mono.")
             || context.getId().startsWith("stereo.");
+    }
+
+    private void addChannelOn(
+            List<ViewControl> result,
+            List<ControlInstance> controls,
+            String family,
+            String prefix,
+            String viewType,
+            String viewSuffix) {
+
+        ControlInstance channelOn = switch (family) {
+            case "mix" -> findInstance(controls, "kMixOn", "kChannelOn");
+            case "matrix" -> findInstance(controls, "kMatrixOn", "kChannelOn");
+            case "aux" -> findFirst(
+                    controls,
+                    "kAUXChannelOn", "kChannelOn",
+                    "kAUXOn", "kChannelOn");
+            case "bus" -> findFirst(
+                    controls,
+                    "kBusChannelOn", "kChannelOn",
+                    "kBusOn", "kChannelOn");
+            case "stereo" -> findFirst(
+                    controls,
+                    "kStereoOn", "kChannelOn",
+                    "kStereoChannelOn", "kChannelOn");
+            case "mono" -> findInstance(controls, "kStereoOn", "kChannelOn");
+            default -> findInstance(controls, prefix + "On", "kChannelOn");
+        };
+
+        if (channelOn != null) {
+            result.add(MidiControl.Controls.Widgets.ChannelOn.createBusChannelOn(
+                    channelOn, viewType, viewSuffix));
+        }
+    }
+
+    private void addDynamicsControls(
+            List<ViewControl> result,
+            List<ControlInstance> controls,
+            String prefix,
+            String viewType,
+            String viewSuffix) {
+
+        addDynamicsControl(
+                result, controls, prefix,
+                "kCompOn", "kDynaOn",
+                "DYN2_ON", "DYN2 On", ControlType.TOGGLE,
+                "DYNAMICS2_ON", viewType, viewSuffix);
+        addDynamicsControl(
+                result, controls, prefix,
+                "kCompRatio", "kDynaRatio",
+                "DYN2_RATIO", "DYN2 Ratio", ControlType.SLIDER_HORIZONTAL,
+                "DYNAMICS2_RATIO", viewType, viewSuffix);
+        addDynamicsControl(
+                result, controls, prefix,
+                "kCompThreshold", "kDynaThreshold",
+                "DYN2_THRESHOLD", "Threshold", ControlType.SLIDER_HORIZONTAL,
+                "DYNAMICS2_THRESHOLD", viewType, viewSuffix);
+        addDynamicsControl(
+                result, controls, prefix,
+                "kCompAttack", "kDynaAttack",
+                "DYN2_ATTACK", "Attack", ControlType.SLIDER_HORIZONTAL,
+                "DYNAMICS2_ATTACK", viewType, viewSuffix);
+        addDynamicsControl(
+                result, controls, prefix,
+                "kCompRelease", "kDynaRelease",
+                "DYN2_RELEASE", "Release", ControlType.SLIDER_HORIZONTAL,
+                "DYNAMICS2_RELEASE", viewType, viewSuffix);
+        addDynamicsControl(
+                result, controls, prefix,
+                "kCompGain", "kDynaGain",
+                "DYN2_GAIN", "Makeup Gain", ControlType.SLIDER_HORIZONTAL,
+                "DYNAMICS2_GAIN", viewType, viewSuffix);
+        addDynamicsControl(
+                result, controls, prefix,
+                "kCompKnee", "kDynaKnee",
+                "DYN2_KNEE", "Knee", ControlType.SLIDER_HORIZONTAL,
+                "DYNAMICS2_KNEE", viewType, viewSuffix);
+    }
+
+    private void addDynamicsControl(
+            List<ViewControl> result,
+            List<ControlInstance> controls,
+            String prefix,
+            String compSubcontrol,
+            String dynamicsSubcontrol,
+            String logicalId,
+            String label,
+            ControlType type,
+            String role,
+            String viewType,
+            String viewSuffix) {
+
+        ControlInstance control = findFirst(
+                controls,
+                prefix + "Comp", compSubcontrol,
+                prefix + "Dynamics", dynamicsSubcontrol);
+
+        if (control != null) {
+            ViewControl output = switch (logicalId) {
+                case "DYN2_ON" -> MidiControl.Controls.Widgets.Dynamics.createOn(
+                        control, viewType, viewSuffix);
+                case "DYN2_RATIO" -> MidiControl.Controls.Widgets.Dynamics.createRatio(
+                        control, viewType, viewSuffix);
+                case "DYN2_THRESHOLD" -> MidiControl.Controls.Widgets.Dynamics.createThreshold(
+                        control, viewType, viewSuffix);
+                case "DYN2_ATTACK" -> MidiControl.Controls.Widgets.Dynamics.createAttack(
+                        control, viewType, viewSuffix);
+                case "DYN2_RELEASE" -> MidiControl.Controls.Widgets.Dynamics.createRelease(
+                        control, viewType, viewSuffix);
+                case "DYN2_GAIN" -> MidiControl.Controls.Widgets.Dynamics.createGain(
+                        control, viewType, viewSuffix);
+                case "DYN2_KNEE" -> MidiControl.Controls.Widgets.Dynamics.createKnee(
+                        control, viewType, viewSuffix);
+                default -> null;
+            };
+            if (output != null) {
+                result.add(output);
+            }
+        }
     }
 
     private void addEqControls(
@@ -223,14 +264,6 @@ public class MixAuxBusViewBuilder implements ViewBuilder {
                 }
             }
         }
-    }
-
-    private ViewControl createControl( ControlInstance ci,String logicalId,String uiGroup,String label,
-            ControlType type,String viewType,String viewSuffix,String role,Integer sendIndex) {
-
-        return new ViewControl(logicalId,uiGroup,label,type,0,ci.getMin(),ci.getMax(),ci.getValue(),ci.getSysex().getDefault_value(),
-                ci.getGroup(),ci.getSubcontrol(),ci.getInstanceIndex(),viewType,viewSuffix,role,sendIndex,ci.getInstanceIndex()
-        );
     }
 
     private ControlInstance findInstance(
