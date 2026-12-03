@@ -163,6 +163,27 @@ public class OutputRouterTest {
   }
 
   @Test
+  public void testApplyChange_SysexMode_PrefersNrpnWhenAttached() {
+    MockMidiOut out = new MockMidiOut();
+    MockIOManager io = new MockIOManager(TransportMode.SYSEX, out);
+    MockRegistry reg = new MockRegistry();
+
+    io.setMidiOutForTest(out);
+
+    ControlInstance ci = fakeInstance(true);
+    reg.add("fader.1", ci);
+
+    HardwareOutputRouter router = new HardwareOutputRouter(reg, io);
+
+    router.applyChange("fader.1", 55);
+
+    assertEquals(3, out.sent.size());
+    assertArrayEquals(new byte[] {(byte) 0xB0, 0x63, 0x01}, out.sent.get(0));
+    assertArrayEquals(new byte[] {(byte) 0xB0, 0x62, 0x02}, out.sent.get(1));
+    assertArrayEquals(new byte[] {(byte) 0xB0, 0x06, 55}, out.sent.get(2));
+  }
+
+  @Test
   public void testApplyChange_NrpnMode_WithNrpn() {
     MockMidiOut out = new MockMidiOut();
     MockIOManager io = new MockIOManager(TransportMode.NRPN, out);

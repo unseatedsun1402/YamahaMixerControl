@@ -82,7 +82,8 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
 
         return switch (family) {
             case "channel" -> buildInputChannelDetail(context, registry, suffix);
-            case "mix", "aux", "stereo", "bus" -> buildBusDetail(context, registry, suffix);
+            case "mix", "aux", "stereo", "bus", "matrix", "mono" ->
+                    buildBusDetail(context, registry, suffix);
             default -> {
                 logger.warning("ChannelDetailViewBuilder: unsupported context: " + contextId);
                 yield new ArrayList<>();
@@ -333,6 +334,8 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
             case "aux"    -> "kAUX";
             case "stereo" -> "kStereo";
             case "bus"    -> "kBus";
+            case "matrix" -> "kMatrix";
+            case "mono"   -> "kStereo";
             default       -> null;
         };
 

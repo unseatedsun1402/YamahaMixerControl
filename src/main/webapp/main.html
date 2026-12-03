@@ -154,6 +154,32 @@
             ws.requestChannelNames();
         }
 
+        function outputBankLabel(contextIds) {
+            const familyLabels = [];
+
+            for (const family of ["aux", "bus", "mix", "matrix", "mono", "stereo"]) {
+                const indexes = contextIds
+                    .filter(ctxId => ctxId.startsWith(`${family}.`))
+                    .map(ctxId => Number(ctxId.split(".")[1]))
+                    .filter(Number.isInteger);
+
+                if (indexes.length === 0) continue;
+
+                if (family === "stereo") {
+                    familyLabels.push("Stereo");
+                } else if (family === "mono") {
+                    familyLabels.push("Mono");
+                } else {
+                    const first = Math.min(...indexes) + 1;
+                    const last = Math.max(...indexes) + 1;
+                    const type = family.charAt(0).toUpperCase() + family.slice(1);
+                    familyLabels.push(first === last ? `${type} ${first}` : `${type} ${first}-${last}`);
+                }
+            }
+
+            return familyLabels.join(", ") || "Outputs";
+        }
+
         function buildBankSelector() {
             const container =
                 document.getElementById("bank-selector");
@@ -201,9 +227,21 @@
                     start + window.channelsPerBank - 1,
                     window.allContexts.length
                 );
+                const visibleContexts = window.allContexts.slice(
+                    i * window.channelsPerBank,
+                    (i + 1) * window.channelsPerBank
+                );
+                const label = window.currentDomain === "output"
+                    ? outputBankLabel(visibleContexts)
+                    : `${start}-${end}`;
 
-                btn.textContent = `${start}-${end}`;
-                btn.setAttribute("aria-label", `Channels ${start} through ${end}`);
+                btn.textContent = label;
+                btn.setAttribute(
+                    "aria-label",
+                    window.currentDomain === "output"
+                        ? label
+                        : `Channels ${start} through ${end}`
+                );
                 btn.setAttribute("aria-pressed", String(i === window.currentBank));
 
                 btn.onclick = () => loadBank(i);
@@ -337,8 +375,9 @@
                     uiContextId = `bus.${index}`;
                     break;
                 case "stereooutmodule":
-                    uiContextId = "stereo.0";
-                    break;
+                    // The single master fader represents the stereo bus pair.
+                    // Do not overwrite it with a left/right name update.
+                    return;
                 case "mix":
                     uiContextId = `mix.${index}`;
                     break;

@@ -30,6 +30,8 @@ public class BankCatalog {
     BankContext mixes = new BankContext();
     mixes.addFilter(new BankFilter("mix", null, ContextType.MIX));
     mixes.addFilter(new BankFilter("aux", null, ContextType.MIX));
+    mixes.addFilter(new BankFilter("bus", null, ContextType.MIX));
+    mixes.addFilter(new BankFilter("mono", null, ContextType.MIX));
     mixes.addFilter(new BankFilter("stereo", null, ContextType.MIX));
     banks.put("bank.mixes", mixes);
 
@@ -60,12 +62,12 @@ public class BankCatalog {
 
     // Slot Patch Bank
     BankContext slotoutputs = new BankContext();
-    outputs.addFilter(new BankFilter("slotout", null, ContextType.OUTPUT));
+    slotoutputs.addFilter(new BankFilter("slotout", null, ContextType.OUTPUT));
     banks.put("bank.slot", slotoutputs);
 
     // Omni Patch Bank
     BankContext omnioutputs = new BankContext();
-    outputs.addFilter(new BankFilter("omniout", null, ContextType.OUTPUT));
+    omnioutputs.addFilter(new BankFilter("omniout", null, ContextType.OUTPUT));
     banks.put("bank.omni", omnioutputs);
   }
 
