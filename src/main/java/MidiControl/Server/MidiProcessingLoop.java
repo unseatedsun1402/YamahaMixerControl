@@ -89,13 +89,16 @@ public class MidiProcessingLoop implements Runnable {
         }
 
         int eventValue = instance.extractValue(event);
+        int previousValue = instance.getValue();
         instance.updateValue(eventValue);
 
         if (debug) {
           logger.fine("Updated " + instance.getCanonicalId() + " = " + eventValue);
         }
 
-        guiBroadcastListener.onControlChanged(instance, eventValue);
+        if (previousValue != eventValue) {
+          guiBroadcastListener.onControlChanged(instance, eventValue);
+        }
 
       } catch (Exception ex) {
         logger.warning("Error processing MIDI message: " + ex.getMessage());

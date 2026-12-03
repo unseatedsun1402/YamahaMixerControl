@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 import java.util.concurrent.ConcurrentHashMap;
+import java.util.concurrent.atomic.AtomicInteger;
 import java.util.function.Consumer;
 import java.util.logging.Logger;
 
@@ -31,6 +32,7 @@ public class ControlInstance {
     private int canonMin = 0;
     private byte[] lastSysex = {};
     private Consumer<String> activityRecorder = ignored -> {};
+    private final AtomicInteger pendingProbeResponses = new AtomicInteger();
 
     public static void enableDebug(){
         debug = true;
@@ -147,12 +149,17 @@ public class ControlInstance {
     }
 
     public int updateValue(int value) {
-        if (this.value == value) {
+        boolean changed = this.value != value;
+        boolean probeResponse = pendingProbeResponses.get() > 0;
+
+        if (!changed && !probeResponse) {
             return this.value;
         }
 
         this.value = value;
-        activityRecorder.accept(this.canonicalId);
+        if (changed && !probeResponse) {
+            activityRecorder.accept(this.canonicalId);
+        }
 
 
         for (ControlListener l : listeners.values()) {
@@ -161,6 +168,14 @@ public class ControlInstance {
         }
 
         return this.value;
+    }
+
+    public void beginProbeResponse() {
+        pendingProbeResponses.incrementAndGet();
+    }
+
+    public void endProbeResponse() {
+        pendingProbeResponses.updateAndGet(value -> Math.max(0, value - 1));
     }
 
     public void setActivityRecorder(Consumer<String> activityRecorder) {
