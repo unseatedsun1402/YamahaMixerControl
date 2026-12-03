@@ -97,6 +97,10 @@
     background-image: url("assets/fader-thumb-yellow.svg");
 }
 
+.fader-role-mono .fader-thumb {
+    background-image: url("assets/fader-thumb-yellow.svg");
+}
+
 .fader-role-master .fader-thumb {
     background-image: url("assets/fader-thumb-red.svg");
 }

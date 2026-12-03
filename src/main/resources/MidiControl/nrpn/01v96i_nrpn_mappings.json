@@ -2881,97 +2881,97 @@
   },
   {
     "canonical_id": "kAUXFader.kFader.0",
-    "lsb": "0x60",
-    "msb": "0x00",
-    "value_mode": "NRPN_14BIT"
-  },
-  {
-    "canonical_id": "kAUXFader.kFader.1",
-    "lsb": "0x61",
-    "msb": "0x00",
-    "value_mode": "NRPN_14BIT"
-  },
-  {
-    "canonical_id": "kAUXFader.kFader.2",
-    "lsb": "0x62",
-    "msb": "0x00",
-    "value_mode": "NRPN_14BIT"
-  },
-  {
-    "canonical_id": "kAUXFader.kFader.3",
-    "lsb": "0x63",
-    "msb": "0x00",
-    "value_mode": "NRPN_14BIT"
-  },
-  {
-    "canonical_id": "kAUXFader.kFader.4",
-    "lsb": "0x64",
-    "msb": "0x00",
-    "value_mode": "NRPN_14BIT"
-  },
-  {
-    "canonical_id": "kAUXFader.kFader.5",
-    "lsb": "0x65",
-    "msb": "0x00",
-    "value_mode": "NRPN_14BIT"
-  },
-  {
-    "canonical_id": "kAUXFader.kFader.6",
-    "lsb": "0x66",
-    "msb": "0x00",
-    "value_mode": "NRPN_14BIT"
-  },
-  {
-    "canonical_id": "kAUXFader.kFader.7",
-    "lsb": "0x67",
-    "msb": "0x00",
-    "value_mode": "NRPN_14BIT"
-  },
-  {
-    "canonical_id": "kBusFader.kFader.0",
     "lsb": "0x68",
     "msb": "0x00",
     "value_mode": "NRPN_14BIT"
   },
   {
-    "canonical_id": "kBusFader.kFader.1",
+    "canonical_id": "kAUXFader.kFader.1",
     "lsb": "0x69",
     "msb": "0x00",
     "value_mode": "NRPN_14BIT"
   },
   {
-    "canonical_id": "kBusFader.kFader.2",
+    "canonical_id": "kAUXFader.kFader.2",
     "lsb": "0x6A",
     "msb": "0x00",
     "value_mode": "NRPN_14BIT"
   },
   {
-    "canonical_id": "kBusFader.kFader.3",
+    "canonical_id": "kAUXFader.kFader.3",
     "lsb": "0x6B",
     "msb": "0x00",
     "value_mode": "NRPN_14BIT"
   },
   {
-    "canonical_id": "kBusFader.kFader.4",
+    "canonical_id": "kAUXFader.kFader.4",
     "lsb": "0x6C",
     "msb": "0x00",
     "value_mode": "NRPN_14BIT"
   },
   {
-    "canonical_id": "kBusFader.kFader.5",
+    "canonical_id": "kAUXFader.kFader.5",
     "lsb": "0x6D",
     "msb": "0x00",
     "value_mode": "NRPN_14BIT"
   },
   {
-    "canonical_id": "kBusFader.kFader.6",
+    "canonical_id": "kAUXFader.kFader.6",
     "lsb": "0x6E",
     "msb": "0x00",
     "value_mode": "NRPN_14BIT"
   },
   {
-    "canonical_id": "kBusFader.kFader.7",
+    "canonical_id": "kAUXFader.kFader.7",
     "lsb": "0x6F",
+    "msb": "0x00",
+    "value_mode": "NRPN_14BIT"
+  },
+  {
+    "canonical_id": "kBusFader.kFader.0",
+    "lsb": "0x60",
+    "msb": "0x00",
+    "value_mode": "NRPN_14BIT"
+  },
+  {
+    "canonical_id": "kBusFader.kFader.1",
+    "lsb": "0x61",
+    "msb": "0x00",
+    "value_mode": "NRPN_14BIT"
+  },
+  {
+    "canonical_id": "kBusFader.kFader.2",
+    "lsb": "0x62",
+    "msb": "0x00",
+    "value_mode": "NRPN_14BIT"
+  },
+  {
+    "canonical_id": "kBusFader.kFader.3",
+    "lsb": "0x63",
+    "msb": "0x00",
+    "value_mode": "NRPN_14BIT"
+  },
+  {
+    "canonical_id": "kBusFader.kFader.4",
+    "lsb": "0x64",
+    "msb": "0x00",
+    "value_mode": "NRPN_14BIT"
+  },
+  {
+    "canonical_id": "kBusFader.kFader.5",
+    "lsb": "0x65",
+    "msb": "0x00",
+    "value_mode": "NRPN_14BIT"
+  },
+  {
+    "canonical_id": "kBusFader.kFader.6",
+    "lsb": "0x66",
+    "msb": "0x00",
+    "value_mode": "NRPN_14BIT"
+  },
+  {
+    "canonical_id": "kBusFader.kFader.7",
+    "lsb": "0x67",
     "msb": "0x00",
     "value_mode": "NRPN_14BIT"
   },

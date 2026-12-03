@@ -78,13 +78,14 @@ public class BusContextDiscovererTest {
     ControlGroup stereoFader = makeGroup("kStereoFader", "kFader", 3);
 
     CanonicalRegistry registry = registryOf(mixFader, matrixFader, stereoFader);
+    registry.setDeskType("YAMAHA_M7CL");
 
     BusContextDiscoverer discoverer = new BusContextDiscoverer();
     List<Context> out = new ArrayList<>();
 
     discoverer.discover(out, registry);
 
-    assertEquals(25, out.size());
+    assertEquals(26, out.size());
 
     // MIX
     for (int i = 0; i < 8; i++) {
@@ -102,12 +103,17 @@ public class BusContextDiscovererTest {
           out.stream().filter(c -> c.getId().equals("matrix." + index)).findFirst().orElseThrow();
 
       assertEquals("Matrix " + (index + 1), ctx.getLabel());
+      assertEquals(MidiControl.ContextModel.ContextType.MATRIX, ctx.getContextType());
     }
 
     // STEREO
     Context stereo =
         out.stream().filter(c -> c.getId().equals("stereo.0")).findFirst().orElseThrow();
     assertEquals("Stereo LR", stereo.getLabel());
+
+    Context mono = out.stream().filter(c -> c.getId().equals("mono.0")).findFirst().orElseThrow();
+    assertEquals("Mono", mono.getLabel());
+    assertEquals(1, mono.getFilters().get(0).getIndex());
   }
 
   // Missing families should produce no contexts
