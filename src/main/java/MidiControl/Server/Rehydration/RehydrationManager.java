@@ -158,6 +158,7 @@ public class RehydrationManager{
         ControlInstance ci = registry.resolveCanonicalId(canonicalId);
         SysexMapping mapping = ci.getSysex();
         byte[] probe = mapping.buildRequestMessage(0, midi_channel);
+        ci.beginProbeResponse();
 
         ControlListener tmpListener = (instance, newValue) -> {
             if (!completed.compareAndSet(false, true)) {
@@ -172,6 +173,7 @@ public class RehydrationManager{
             outstandingTransactions.decrementAndGet();
 
             respondingInstance.set(instance);
+            ci.endProbeResponse();
             latch.countDown();
         };
 
@@ -182,6 +184,9 @@ public class RehydrationManager{
 
         scheduler.schedule(() -> {
             if (pending.remove(canonicalId) != null) {
+                if (completed.compareAndSet(false, true)) {
+                    ci.endProbeResponse();
+                }
                 outstandingTransactions.decrementAndGet();
                 incrementRequestTimeoutCounter();
                 latch.countDown();

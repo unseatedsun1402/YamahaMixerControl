@@ -266,9 +266,12 @@ public class ServerRouter {
 
         ControlInstance ci = registry.resolveCanonicalId(canonicalId);
         if (ci != null) {
+            int previousValue = ci.getValue();
             ci.updateValue(value);
             guiInputHandler.handleGuiChange(canonicalId, value);
-            subscriptions.broadcastControlUpdate(canonicalId, value, session);
+            if (previousValue != value) {
+                subscriptions.broadcastControlUpdate(canonicalId, value, session);
+            }
             ServerResponses.ackOk(session, requestId);
         } else {
             logger.warning("Unknown canonicalId in set-control-value: " + canonicalId);

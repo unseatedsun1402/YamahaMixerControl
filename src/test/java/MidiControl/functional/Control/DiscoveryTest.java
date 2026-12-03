@@ -1,6 +1,7 @@
 package MidiControl.functional.Control;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import MidiControl.Controls.ControlInstance;
 import MidiControl.DeskDiscovery.DeskDiscovery;
@@ -146,9 +147,13 @@ public class DiscoveryTest {
         };
 
     ControlInstance ci = new ControlInstance(canonicalId, 0, mapping, null);
+    ci.updateValue(1);
 
     MockCanonicalRegistry registry = new MockCanonicalRegistry();
     registry.registerCanonical(canonicalId, ci);
+
+    final int[] listenerNotifications = {0};
+    ci.addListener((instance, newValue) -> listenerNotifications[0]++);
 
     deskReceiver.setInboundHandler(
         bytes -> {
@@ -177,5 +182,12 @@ public class DiscoveryTest {
 
     DeskDiscoveryResult result = discoverer.discoverDeskModel();
     assertEquals("YAMAHA_01V96I", result.getModel());
+    assertTrue(discoverer.probeForLiveness("YAMAHA_01V96I"));
+
+    ci.updateValue(2);
+    ci.updateValue(2);
+
+    assertEquals(3, listenerNotifications[0],
+        "startup probe, liveness probe, and changed live update should notify; unchanged live update should not");
   }
 }
