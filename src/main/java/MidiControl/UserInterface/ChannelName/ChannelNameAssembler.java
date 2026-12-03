@@ -26,7 +26,8 @@ public class ChannelNameAssembler implements ControlListener {
   private Context context;
   private CanonicalRegistry registry;
   private ChannelNameListener listener;
-  private static Map<String, String> nameCache = new HashMap<>();
+  private static final Map<String, String> nameCache =
+      new java.util.concurrent.ConcurrentHashMap<>();
   private static String deskLifeName = "";
   private volatile ChannelNameCodec codec;
 

@@ -141,7 +141,7 @@ public class NameAssemblerFunctional01V96iTest {
     List<Context> nameContexts =
         contexts.stream().filter(c -> c.getContextType() == ContextType.NAME).toList();
 
-    Map<String, String> emittedNames = new HashMap<>();
+    Map<String, String> emittedNames = new ConcurrentHashMap<>();
 
     List<ChannelNameAssembler> testAssemblers = new ArrayList<ChannelNameAssembler>();
 
@@ -165,15 +165,20 @@ public class NameAssemblerFunctional01V96iTest {
     server.addtoinputqueue(new SysexMessage(buildInputNameSysex(registry, 3, 1, ' '), len));
 
     server.processIncomingMidiForTest();
-    Thread.sleep(900);
-
-    assertEquals("Kick", emittedNames.get("name.input.0"), "Channel 0 should assemble Kick");
-    assertEquals("Snr", emittedNames.get("name.input.1"), "Channel 1 should assemble Snr");
-
-    assertNotEquals(
-        emittedNames.get("name.input.0"),
-        emittedNames.get("name.input.1"),
-        "Channel names must be different");
+    await()
+        .atMost(2, TimeUnit.SECONDS)
+        .pollInterval(25, TimeUnit.MILLISECONDS)
+        .untilAsserted(
+            () -> {
+              assertEquals(
+                  "Kick", emittedNames.get("name.input.0"), "Channel 0 should assemble Kick");
+              assertEquals(
+                  "Snr", emittedNames.get("name.input.1"), "Channel 1 should assemble Snr");
+              assertNotEquals(
+                  emittedNames.get("name.input.0"),
+                  emittedNames.get("name.input.1"),
+                  "Channel names must be different");
+            });
     for (ChannelNameAssembler channelNameAssembler : testAssemblers) {
       channelNameAssembler.shutdown();
     }

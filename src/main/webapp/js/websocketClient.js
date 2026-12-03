@@ -7,6 +7,9 @@ const QUEUE_BEFORE_AUTHENTICATION = new Set([
   "get-ui-bank",
   "subscribe-context",
   "list-midi-devices",
+  "get-settings",
+  "save-midi-settings",
+  "apply-midi-settings",
   "meter-keep-alive",
   "request-channel-names",
   "resume-session"
@@ -29,6 +32,7 @@ export class WebSocketClient {
       "meter-update": [],
       "name-update": [],
       "error": [],
+      "ack": [],
       "connected": [],
       "disconnected": [],
       "midi-device-list": [],
@@ -349,6 +353,7 @@ export class WebSocketClient {
             payload: msg.payload
           });
         }
+        this._emit("ack", enrichedPayload);
         break;
 
       case "midi-device-list": {
@@ -512,6 +517,16 @@ export class WebSocketClient {
     };
 
     console.info("[WebSocketClient] Applying MIDI settings:", message);
+    this._send(message);
+  }
+
+  requestSettings() {
+    const message = {
+      type: "get-settings",
+      requestId: `req-${++this.requestCounter}`
+    };
+
+    console.info("[WebSocketClient] Requesting current settings:", message);
     this._send(message);
   }
 

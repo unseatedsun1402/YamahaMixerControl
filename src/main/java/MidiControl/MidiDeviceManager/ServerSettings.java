@@ -5,18 +5,21 @@ import MidiControl.SystemTools.ConfigDirectoryProvider;
 import com.google.gson.Gson;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonSyntaxException;
-import java.io.BufferedReader;
-import java.io.BufferedWriter;
-import java.io.FileReader;
-import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.charset.StandardCharsets;
+import java.nio.file.AtomicMoveNotSupportedException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardCopyOption;
 import java.util.logging.Logger;
 
 public class ServerSettings implements Settings {
   private static Logger logger = Logger.getLogger(ServerSettings.class.getName());
   private static final String SETTINGS_DIR = "MidiControl";
   private static String savePath;
+  private static String backupSavePath;
   private static String cache = null;
+  private static final Object SETTINGS_LOCK = new Object();
 
   public int inputDeviceIndex = -1;
   public String inputDeviceName;
@@ -37,6 +40,7 @@ public class ServerSettings implements Settings {
     savePath = configPath + "\\" + settingsName;
     if (System.getProperty("os.name").toLowerCase().contains("win"))
       savePath = configPath + "\\" + settingsName;
+    backupSavePath = savePath + ".bak";
     logger.info(String.format("Save path for settings.conf: %s", savePath));
   }
 
@@ -44,100 +48,133 @@ public class ServerSettings implements Settings {
     return savePath;
   }
 
-  @Override
-  public String getSettings() {
-    if (cache != null) {
-      logger.fine("Cache hit " + cache);
-      return cache;
+  public static void setSavePathForTests(String path) {
+    synchronized (SETTINGS_LOCK) {
+      savePath = path;
+      backupSavePath = path + ".bak";
+      cache = null;
     }
-    logger.info(String.format("Reading settings from save path: %s", savePath));
-    try (BufferedReader reader = new BufferedReader(new FileReader(savePath))) {
-      boolean reading = true;
-      String settings = "";
-      String line;
-      while (reading) {
-        line = reader.readLine();
-        if (line == null) {
-          break;
-        }
-        settings += line;
-      }
-      return settings;
-    } catch (IOException e) {
-      logger.warning("Failed to open " + savePath);
-    }
-
-    return "empty";
   }
 
-  public void loadSettings() {
+  public static void restoreSavePath(String path) {
+    setSavePathForTests(path);
+  }
 
-    if (cache == null) {
+  @Override
+  public synchronized String getSettings() {
+    synchronized (SETTINGS_LOCK) {
+      logger.info(String.format("Reading settings from save path: %s", savePath));
+      try {
+        Path path = Path.of(savePath);
+        if (Files.isRegularFile(path) && Files.size(path) > 0) {
+          String contents = Files.readString(path, StandardCharsets.UTF_8).trim();
+          if (!contents.isEmpty()) {
+            return contents;
+          }
+        }
+
+        Path backup = Path.of(backupSavePath);
+        if (Files.isRegularFile(backup) && Files.size(backup) > 0) {
+          String contents = Files.readString(backup, StandardCharsets.UTF_8).trim();
+          if (!contents.isEmpty()) {
+            logger.warning("Primary settings file is empty; recovered settings from backup");
+            return contents;
+          }
+        }
+
+        if (cache != null && !cache.isBlank()) {
+          logger.warning("Settings file is empty; using in-memory settings cache");
+          return cache;
+        }
+        return "";
+      } catch (IOException e) {
+        logger.warning("Failed to open " + savePath);
+        return "empty";
+      }
+    }
+  }
+
+  public synchronized void loadSettings() {
+    synchronized (SETTINGS_LOCK) {
+      inputDeviceIndex = -1;
+      inputDeviceName = null;
+      outputDeviceIndex = -1;
+      outputDeviceName = null;
+      consoleName = null;
+      preferredHostAddress = null;
+      consoleMappingsPath = null;
+
       String json = getSettings();
 
       if ("empty".equals(json)) {
         logger.warning("Loading settings failed");
+        cache = null;
         return;
       }
 
       if (json == null || json.trim().isEmpty()) {
         logger.warning("Settings file is empty");
+        cache = null;
         return;
       }
 
       cache = json;
-    }
 
-    try {
+      try {
 
-      JsonObject loadedSettings = new Gson().fromJson(cache, JsonObject.class);
+        JsonObject loadedSettings = new Gson().fromJson(cache, JsonObject.class);
 
-      if (loadedSettings == null) {
-        logger.warning("Settings file contains no JSON object");
-        return;
+        if (loadedSettings == null) {
+          logger.warning("Settings file contains no JSON object");
+          return;
+        }
+
+        inputDeviceIndex =
+            loadedSettings.has("inputDeviceIndex")
+                ? loadedSettings.get("inputDeviceIndex").getAsInt()
+                : -1;
+
+        outputDeviceIndex =
+            loadedSettings.has("outputDeviceIndex")
+                ? loadedSettings.get("outputDeviceIndex").getAsInt()
+                : -1;
+
+        inputDeviceName =
+            loadedSettings.has("inputDeviceName")
+                ? loadedSettings.get("inputDeviceName").getAsString()
+                : null;
+
+        outputDeviceName =
+            loadedSettings.has("outputDeviceName")
+                ? loadedSettings.get("outputDeviceName").getAsString()
+                : null;
+
+        consoleName =
+            loadedSettings.has("consoleName")
+                ? loadedSettings.get("consoleName").getAsString()
+                : null;
+
+        preferredHostAddress =
+            loadedSettings.has("preferredHostAddress")
+                ? loadedSettings.get("preferredHostAddress").getAsString()
+                : null;
+
+        consoleMappingsPath =
+            loadedSettings.has("consoleMappingsPath")
+                ? loadedSettings.get("consoleMappingsPath").getAsString()
+                : null;
+
+      } catch (Exception e) {
+
+        logger.warning(String.format("Failed to parse settings file: %s", e.getMessage()));
+
+        cache = null;
       }
-
-      inputDeviceIndex =
-          loadedSettings.has("inputDeviceIndex")
-              ? loadedSettings.get("inputDeviceIndex").getAsInt()
-              : -1;
-
-      outputDeviceIndex =
-          loadedSettings.has("outputDeviceIndex")
-              ? loadedSettings.get("outputDeviceIndex").getAsInt()
-              : -1;
-
-      inputDeviceName =
-          loadedSettings.has("inputDeviceName")
-              ? loadedSettings.get("inputDeviceName").getAsString()
-              : null;
-
-      outputDeviceName =
-          loadedSettings.has("outputDeviceName")
-              ? loadedSettings.get("outputDeviceName").getAsString()
-              : null;
-
-      consoleName =
-          loadedSettings.has("consoleName")
-              ? loadedSettings.get("consoleName").getAsString()
-              : null;
-
-      preferredHostAddress =
-          loadedSettings.has("preferredHostAddress")
-              ? loadedSettings.get("preferredHostAddress").getAsString()
-              : null;
-
-      consoleMappingsPath =
-          loadedSettings.has("consoleMappingsPath")
-              ? loadedSettings.get("consoleMappingsPath").getAsString()
-              : null;
-
-    } catch (Exception e) {
-
-      logger.warning(String.format("Failed to parse settings file: %s", e.getMessage()));
-
-      cache = null;
     }
+  }
+
+  public void reloadSettings() {
+    loadSettings();
   }
 
   public String getOutputDeviceName() {
@@ -186,97 +223,129 @@ public class ServerSettings implements Settings {
     this.consoleMappingsPath = path;
   }
 
-  public boolean saveSettings() {
-    String toSave = toJson();
-    try {
-      new Gson().fromJson(toSave, JsonObject.class);
-    } catch (JsonSyntaxException e) {
-      logger.severe(String.format("Settings json is invalid %e", e));
-      return false;
-    }
+  public synchronized boolean saveSettings() {
+    synchronized (SETTINGS_LOCK) {
+      String toSave = toJson();
+      try {
+        new Gson().fromJson(toSave, JsonObject.class);
+      } catch (JsonSyntaxException e) {
+        logger.severe(String.format("Settings json is invalid %e", e));
+        return false;
+      }
 
-    logger.info(String.format("Saving settings: %s", toSave));
-    if (consoleName == null && preferredHostAddress == null) {
-      logger.warning("Cannot save settings - console name and preferred host are empty");
-      return false;
-    }
+      logger.info(String.format("Saving settings: %s", toSave));
+      if (consoleName == null && preferredHostAddress == null) {
+        logger.warning("Cannot save settings - console name and preferred host are empty");
+        return false;
+      }
 
-    if (evalSettings(toSave)) {
-      logger.info("Settings have the same data, nothing new to write");
+      if (evalSettings(toSave)) {
+        logger.info("Settings have the same data, nothing new to write");
+        return true;
+      }
+
+      logger.info(String.format("Writing settings to %s", savePath));
+
+      Path destination = Path.of(savePath);
+      Path temporary = null;
+      try {
+        Files.createDirectories(destination.getParent());
+        temporary = Files.createTempFile(destination.getParent(), "settings-", ".tmp");
+        Files.writeString(temporary, toSave, StandardCharsets.UTF_8);
+        try {
+          Files.move(
+              temporary,
+              destination,
+              StandardCopyOption.REPLACE_EXISTING,
+              StandardCopyOption.ATOMIC_MOVE);
+        } catch (AtomicMoveNotSupportedException e) {
+          Files.move(temporary, destination, StandardCopyOption.REPLACE_EXISTING);
+        }
+      } catch (IOException e) {
+        logger.severe("An io error occurred while writing to the settings file: " + e.getMessage());
+        return false;
+      } finally {
+        if (temporary != null) {
+          try {
+            Files.deleteIfExists(temporary);
+          } catch (IOException ignored) {
+            // The temporary file is already best-effort cleaned up.
+          }
+        }
+      }
+
+      String written = getSettings();
+
+      if (!toSave.equals(written)) {
+        logger.severe("Settings save verification failed");
+        logger.severe("Expected: " + toSave);
+        logger.severe("Actual  : " + written);
+        return false;
+      }
+
+      cache = toSave;
+      try {
+        Files.copy(destination, Path.of(backupSavePath), StandardCopyOption.REPLACE_EXISTING);
+      } catch (IOException e) {
+        logger.warning("Failed to create settings backup: " + e.getMessage());
+      }
+      logger.info("Written new settings to: " + savePath);
       return true;
     }
-
-    logger.info(String.format("Writing settings to %s", savePath));
-
-    try (BufferedWriter writer = new BufferedWriter(new FileWriter(savePath))) {
-      writer.write(toSave);
-    } catch (IOException e) {
-      logger.severe("An io error occurred while writing to the settings file: " + e.getMessage());
-      return false;
-    }
-
-    cache = null;
-    String written = getSettings();
-
-    if (!toSave.equals(written)) {
-      logger.severe("Settings save verification failed");
-      logger.severe("Expected: " + toSave);
-      logger.severe("Actual  : " + written);
-      return false;
-    }
-
-    cache = toSave;
-    logger.info("Written new settings to: " + savePath);
-    return true;
   }
 
   public String toJson() {
-    return "{"
-        + "\"timestamp\": \""
-        + java.time.Instant.now()
-        + "\","
-        + "\"inputDeviceName\": \""
-        + inputDeviceName
-        + "\","
-        + "\"inputDeviceIndex\": "
-        + inputDeviceIndex
-        + ","
-        + "\"outputDeviceName\": \""
-        + outputDeviceName
-        + "\","
-        + "\"outputDeviceIndex\": "
-        + outputDeviceIndex
-        + ","
-        + "\"consoleName\": \""
-        + consoleName
-        + "\","
-        + "\"consoleMappingsPath\": \""
-        + consoleMappingsPath
-        + "\","
-        + "\"preferredHostAddress\": \""
-        + preferredHostAddress
-        + "\""
-        + "}";
+    JsonObject json = new JsonObject();
+    json.addProperty("timestamp", java.time.Instant.now().toString());
+    if (inputDeviceName != null) {
+      json.addProperty("inputDeviceName", inputDeviceName);
+    }
+    json.addProperty("inputDeviceIndex", inputDeviceIndex);
+    if (outputDeviceName != null) {
+      json.addProperty("outputDeviceName", outputDeviceName);
+    }
+    json.addProperty("outputDeviceIndex", outputDeviceIndex);
+    if (consoleName != null) {
+      json.addProperty("consoleName", consoleName);
+    }
+    if (consoleMappingsPath != null) {
+      json.addProperty("consoleMappingsPath", consoleMappingsPath);
+    }
+    if (preferredHostAddress != null) {
+      json.addProperty("preferredHostAddress", preferredHostAddress);
+    }
+    return new Gson().toJson(json);
   }
 
-  public boolean evalSettings(String json) {
-    try {
-      Gson gson = new Gson();
-      JsonObject expected = gson.fromJson(json, JsonObject.class); // evaluate
-      JsonObject actual = gson.fromJson(getSettings(), JsonObject.class); // cache version
-      expected.remove("timestamp");
-      actual.remove("timestamp");
-      return expected.equals(actual);
+  public synchronized boolean evalSettings(String json) {
+    synchronized (SETTINGS_LOCK) {
+      try {
+        Gson gson = new Gson();
+        JsonObject expected = gson.fromJson(json, JsonObject.class); // evaluate
+        String actualJson = getSettings();
+        if (actualJson == null || actualJson.isBlank() || "empty".equals(actualJson)) {
+          return false;
+        }
+        JsonObject actual = gson.fromJson(actualJson, JsonObject.class);
+        if (expected == null || actual == null) {
+          return false;
+        }
+        expected.remove("timestamp");
+        actual.remove("timestamp");
+        return expected.equals(actual);
 
-    } catch (Exception e) {
-      logger.warning(
-          "Json comparision check to see if current settings have changed has failed" + e);
-      return false;
+      } catch (Exception e) {
+        logger.warning(
+            "Json comparision check to see if current settings have changed has failed" + e);
+        return false;
+      }
     }
   }
 
   public static void clearCache() {
-    cache = null;
-    logger.info("Cache cleared manually");
+    synchronized (SETTINGS_LOCK) {
+      cache = null;
+      logger.info("Cache cleared manually");
+    }
   }
 }

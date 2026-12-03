@@ -52,7 +52,7 @@ public class ServerRouter {
     private final MidiIOManager ioManager;
     private volatile CanonicalRegistry registry;
     private StateRehydrationService rehydrationService;
-    private Settings serverSettings = new ServerSettings();
+    private ServerSettings serverSettings = new ServerSettings();
 
     private static final long TIMEOUT_MS = 10_000;
     private static final long METER_REFRESH_INTERVAL_NANOS =
@@ -102,6 +102,7 @@ public class ServerRouter {
             case "unsubscribe-context" -> handleUnsubscribe(session, requestId, payload);
             case "list-midi-devices" -> handleListMidiDevices(session, requestId);
             case "set-midi-device" -> handleSetMidiDevice(session, requestId, payload);
+            case "get-settings" -> handleGetSettings(session, requestId);
             case "apply-midi-settings" -> handleApplyMidiSettings(session, requestId, payload);
             case "save-midi-settings" -> handleSaveMidiSettings(session, requestId, payload);
             case "trigger-rehydration" -> handleTriggerRehydration(session, requestId);
@@ -331,6 +332,25 @@ public class ServerRouter {
         WebSocketEndpoint.send(session, response.toString());
     }
 
+    private void handleGetSettings(Session session, String requestId) {
+        logger.info("Getting current settings");
+        serverSettings.reloadSettings();
+        JsonObject response = new JsonObject();
+        response.addProperty("inputDeviceId", serverSettings.getInputDeviceIndex());
+        response.addProperty("inputDeviceName", serverSettings.getInputDeviceName());
+        response.addProperty("outputDeviceId", serverSettings.getOutputDeviceIndex());
+        response.addProperty("outputDeviceName", serverSettings.getOutputDeviceName());
+        response.addProperty("consoleType", serverSettings.getConsoleName());
+        try {
+            response.addProperty(
+                "throughputProfile",
+                ioManager.getThroughputProfile().name());
+        } catch (IllegalStateException | NullPointerException e) {
+            response.addProperty("throughputProfile", "SAFE_DIN");
+        }
+        ServerResponses.ack(session, requestId, response);
+    }
+
     private void handleSetMidiDevice(Session session, String requestId, JsonObject payload) {
         int index = payload.get("deviceId").getAsInt();
         boolean ok = ioManager.trySetOutputDevice(index);
@@ -364,9 +384,12 @@ public class ServerRouter {
         int newInput = payload.get("inputDeviceId").getAsInt();
         int newOutput = payload.get("outputDeviceId").getAsInt();
         String mappingString = payload.get("consoleType").getAsString();
-        boolean safeprofile = payload.get("safeprofile").getAsBoolean();
-        boolean mainprofile = payload.get("mainprofile").getAsBoolean();
-        boolean highprofile = payload.get("highprofile").getAsBoolean();
+        boolean safeprofile =
+            payload.has("safeprofile") && payload.get("safeprofile").getAsBoolean();
+        boolean mainprofile =
+            payload.has("mainprofile") && payload.get("mainprofile").getAsBoolean();
+        boolean highprofile =
+            payload.has("highprofile") && payload.get("highprofile").getAsBoolean();
 
         boolean outOk = ioManager.trySetOutputDevice(newOutput);
         boolean inOk = ioManager.trySetInputDevice(newInput);
@@ -427,14 +450,38 @@ public class ServerRouter {
         String consoleName = payload.get("consoleType").getAsString();
 
         if(handleApplyMidiSettings(session, requestId, payload)){
-                serverSettings.newSettings(newInput,
-                ioManager.getMidiIn().getDeviceInfo().getName(),
-                newOutput,
-                ioManager.getMidiOut().getDeviceInfo().getName(),
-                consoleName);
-            serverSettings.saveSettings();
+                String inputName = ioManager.getMidiIn() != null && ioManager.getMidiIn().getDeviceInfo() != null 
+                    ? ioManager.getMidiIn().getDeviceInfo().getName() 
+                    : "Unknown";
+                String outputName = ioManager.getMidiOut() != null && ioManager.getMidiOut().getDeviceInfo() != null 
+                    ? ioManager.getMidiOut().getDeviceInfo().getName() 
+                    : "Unknown";
+                serverSettings.newSettings(newInput, inputName, newOutput, outputName, consoleName);
+            boolean saved = serverSettings.saveSettings();
+            if (saved) {
+                JsonObject response = new JsonObject();
+                response.addProperty("inputDeviceId", serverSettings.getInputDeviceIndex());
+                response.addProperty("inputDeviceName", serverSettings.getInputDeviceName());
+                response.addProperty("outputDeviceId", serverSettings.getOutputDeviceIndex());
+                response.addProperty("outputDeviceName", serverSettings.getOutputDeviceName());
+                response.addProperty("consoleType", serverSettings.getConsoleName());
+                response.addProperty(
+                    "throughputProfile",
+                    ioManager.getThroughputProfile().name());
+                ServerResponses.ack(session, requestId, response);
+                logger.info("Settings saved successfully");
+            } else {
+                ServerResponses.error(session, requestId, "SAVE_FAILED", "Failed to save settings to file");
+                logger.warning("Settings save verification failed");
+            }
         }
-        else{logger.warning("Failed to save settings, configuration not accepted: "+payload);}
+        else{
+            JsonObject response = new JsonObject();
+            response.addProperty("status", "error");
+            response.addProperty("reason", "Failed to apply settings");
+            ServerResponses.ack(session, requestId, response);
+            logger.warning("Failed to save settings, configuration not accepted: "+payload);
+        }
     }
 
     private void handleRegisterSession(Session session, String requestId, JsonObject payload) {
