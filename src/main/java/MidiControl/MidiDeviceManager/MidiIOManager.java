@@ -17,6 +17,8 @@ public class MidiIOManager {
   private volatile MidiInput midiIn;
   private int outPort;
   private int inPort;
+  private String outPortName;
+  private String inPortName;
   private MidiServer server;
   private final Logger logger = Logger.getLogger(MidiIOManager.class.getName());
   private TransportMode mode;
@@ -29,13 +31,33 @@ public class MidiIOManager {
 
   public MidiIOManager(MidiServer server) {
     this.server = server;
-    Settings settings = new ServerSettings();
+    ServerSettings settings = new ServerSettings();
     int inputDeviceIndex = settings.getInputDeviceIndex();
     int outputDeviceIndex = settings.getOutputDeviceIndex();
+
+    if (server == null) {
+      logger.info("No MIDI server attached; devices remain closed for test/mock construction");
+      return;
+    }
 
     if (inputDeviceIndex < 0 && outputDeviceIndex < 0) {
       logger.info("No previously saved MIDI ports; devices remain closed");
       return;
+    }
+
+    inputDeviceIndex = resolveDeviceIndex(settings.getInputDeviceName(), inputDeviceIndex, true);
+    outputDeviceIndex =
+        resolveDeviceIndex(settings.getOutputDeviceName(), outputDeviceIndex, false);
+
+    if (inputDeviceIndex != settings.getInputDeviceIndex()
+        || outputDeviceIndex != settings.getOutputDeviceIndex()) {
+      settings.newSettings(
+          inputDeviceIndex,
+          resolveDeviceName(inputDeviceIndex, true),
+          outputDeviceIndex,
+          resolveDeviceName(outputDeviceIndex, false),
+          settings.getConsoleName());
+      settings.saveSettings();
     }
 
     boolean inOk = inputDeviceIndex < 0 || trySetInputDevice(inputDeviceIndex);
@@ -43,6 +65,47 @@ public class MidiIOManager {
     if (inOk && outOk) logger.info("Loaded previous midi ports from settings");
     else logger.warning("loading settings failed: " + settings.toJson());
     logger.info("MidiIOManger available");
+  }
+
+  private int resolveDeviceIndex(String savedName, int savedIndex, boolean input) {
+    if (savedName != null && !"empty".equals(savedName)) {
+      List<MidiDevice.Info> infos = listDevices();
+      if (infos == null) return savedIndex;
+      for (int i = 0; i < infos.size(); i++) {
+        MidiDevice.Info info = infos.get(i);
+        if (!savedName.equals(info.getName())) continue;
+        try {
+          MidiDevice device = MidiDeviceUtils.getDevice(info);
+          boolean compatible =
+              input ? device.getMaxTransmitters() != 0 : device.getMaxReceivers() != 0;
+          if (!compatible) continue;
+          int resolved = i;
+          if (resolved != savedIndex) {
+            logger.info(
+                String.format(
+                    "Resolving saved %s MIDI port '%s' to current index %d (saved index %d)",
+                    input ? "input" : "output", savedName, resolved, savedIndex));
+          }
+          return resolved;
+        } catch (Exception ignored) {
+        }
+      }
+    }
+    return savedIndex;
+  }
+
+  private String resolveDeviceName(int index, boolean input) {
+    if (index < 0) return "Unknown";
+    List<MidiDevice.Info> infos = listDevices();
+    if (infos == null || index >= infos.size()) return "Unknown";
+    MidiDevice.Info info = infos.get(index);
+    try {
+      MidiDevice device = MidiDeviceUtils.getDevice(info);
+      boolean compatible = input ? device.getMaxTransmitters() != 0 : device.getMaxReceivers() != 0;
+      if (compatible) return info.getName();
+    } catch (Exception ignored) {
+    }
+    return "Unknown";
   }
 
   public MidiIOManager() {
@@ -185,6 +248,14 @@ public class MidiIOManager {
     return "Device not set";
   }
 
+  public int getMidiInIndex() {
+    return inPort;
+  }
+
+  public int getMidiOutIndex() {
+    return outPort;
+  }
+
   public static void enableDebug() {
     debug = true;
   }
@@ -209,17 +280,13 @@ public class MidiIOManager {
       midiOut.close();
       midiOut = null;
     }
-
-    // Clear ports
-    inPort = -1;
-    outPort = -1;
   }
 
   public boolean rebuildDevices(int inIndex, int outIndex) {
     logger.info("Rebuilding MIDI devices");
 
-    boolean inOk = trySetInputDevice(inIndex);
-    boolean outOk = trySetOutputDevice(outIndex);
+    boolean outOk = outIndex >= 0 && trySetOutputDevice(outIndex);
+    boolean inOk = inIndex >= 0 && trySetInputDevice(inIndex);
 
     attachIngressTelemetry();
 
@@ -229,12 +296,44 @@ public class MidiIOManager {
   public synchronized boolean resetMidiSubsystem() {
     int cachedInput = inPort;
     int cachedOutput = outPort;
+    String cachedInputName = inPortName;
+    String cachedOutputName = outPortName;
+
+    if (cachedInputName == null) {
+      ServerSettings settings = new ServerSettings();
+      cachedInputName = settings.getInputDeviceName();
+    }
+    if (cachedOutputName == null) {
+      ServerSettings settings = new ServerSettings();
+      cachedOutputName = settings.getOutputDeviceName();
+    }
 
     logger.warning(
         String.format(
             "Resetting MIDI subsystem (cached in=%d, out=%d)", cachedInput, cachedOutput));
 
     hardReset();
+
+    if (cachedInputName != null && !"empty".equals(cachedInputName)) {
+      cachedInput = resolveDeviceIndex(cachedInputName, cachedInput, true);
+    }
+    if (cachedOutputName != null && !"empty".equals(cachedOutputName)) {
+      cachedOutput = resolveDeviceIndex(cachedOutputName, cachedOutput, false);
+    }
+
+    if (cachedInput < 0 || cachedOutput < 0) {
+      ServerSettings settings = new ServerSettings();
+      if (cachedInput < 0) {
+        cachedInput = settings.getInputDeviceIndex();
+      }
+      if (cachedOutput < 0) {
+        cachedOutput = settings.getOutputDeviceIndex();
+      }
+      cachedInputName = settings.getInputDeviceName();
+      cachedOutputName = settings.getOutputDeviceName();
+      cachedInput = resolveDeviceIndex(cachedInputName, cachedInput, true);
+      cachedOutput = resolveDeviceIndex(cachedOutputName, cachedOutput, false);
+    }
 
     boolean ok = rebuildDevices(cachedInput, cachedOutput);
 
@@ -272,6 +371,7 @@ public class MidiIOManager {
       midiOut = new ReceiverWrapper(device);
       logger.info("Opening output device: " + midiOut.getDeviceInfo().getName());
       outPort = index;
+      outPortName = midiOut.getDeviceInfo().getName();
 
       sendEngine = new MidiSendEngine(midiOut, 2048, 4096);
       sendEngine.setThroughputProfile(throughput);
@@ -295,6 +395,10 @@ public class MidiIOManager {
   }
 
   private boolean openInputDevice(int index) {
+    if (server == null) {
+      logger.info("Cannot open MIDI input without an attached MIDI server");
+      return false;
+    }
     MidiDevice device = null;
     try {
       if (midiIn != null) {
@@ -309,6 +413,7 @@ public class MidiIOManager {
       if (device.getMaxTransmitters() > 0 || device.getMaxTransmitters() == -1) {
         midiIn = new InputWrapper(device, server.getInputBuffer());
         inPort = index;
+        inPortName = midiIn.getDeviceInfo().getName();
 
         attachIngressTelemetry(); // always attach here
         logger.info("Transmitter set for input device index: " + index);

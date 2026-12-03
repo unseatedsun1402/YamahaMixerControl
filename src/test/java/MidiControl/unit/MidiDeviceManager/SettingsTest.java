@@ -13,11 +13,29 @@ import com.google.gson.*;
 import java.io.File;
 import java.io.FileWriter;
 import java.io.IOException;
+import java.nio.file.Path;
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.io.TempDir;
 
 @Tag("unit")
 public class SettingsTest {
+  @TempDir Path tempDir;
+  private String originalSavePath;
+
+  @BeforeEach
+  void isolateSettingsFile() {
+    originalSavePath = ServerSettings.getSavePath();
+    ServerSettings.setSavePathForTests(tempDir.resolve("settings.conf").toString());
+  }
+
+  @AfterEach
+  void restoreSettingsFile() {
+    ServerSettings.restoreSavePath(originalSavePath);
+  }
+
   @Test
   public void testSettingsInstatiate() {
     Settings settings = new ServerSettings();
@@ -285,6 +303,61 @@ public class SettingsTest {
 
     ServerSettings loaded = new ServerSettings();
 
+    assertEquals(12, loaded.getInputDeviceIndex());
+    assertEquals(4, loaded.getOutputDeviceIndex());
+    assertEquals("InputA", loaded.getInputDeviceName());
+    assertEquals("OutputB", loaded.getOutputDeviceName());
+  }
+
+  @Test
+  public void testEmptyFileDoesNotCrashSettingsComparison() throws IOException {
+    ServerSettings.clearCache();
+
+    File file = new File(ServerSettings.getSavePath());
+    if (file.exists()) {
+      try (FileWriter writer = new FileWriter(file, false)) {
+        writer.write("");
+      }
+    }
+
+    ServerSettings settings = new ServerSettings();
+    assertFalse(settings.evalSettings(settings.toJson()));
+  }
+
+  @Test
+  public void testReloadSettingsReadsRewrittenFile() throws IOException {
+    ServerSettings.clearCache();
+
+    ServerSettings settings = new ServerSettings();
+    settings.newSettings(12, "InputA", 4, "OutputB", "YAMAHA_01V96I");
+    assertTrue(settings.saveSettings());
+
+    ServerSettings rewritten = new ServerSettings();
+    rewritten.newSettings(3, "InputC", 7, "OutputD", "YAMAHA_M7CL");
+    assertTrue(rewritten.saveSettings());
+
+    settings.reloadSettings();
+    assertEquals(3, settings.getInputDeviceIndex());
+    assertEquals(7, settings.getOutputDeviceIndex());
+    assertEquals("InputC", settings.getInputDeviceName());
+    assertEquals("OutputD", settings.getOutputDeviceName());
+    assertEquals("YAMAHA_M7CL", settings.getConsoleName());
+  }
+
+  @Test
+  public void testEmptyPrimaryRecoversBackupSettings() throws IOException {
+    ServerSettings.clearCache();
+
+    ServerSettings original = new ServerSettings();
+    original.newSettings(12, "InputA", 4, "OutputB", "YAMAHA_01V96I");
+    assertTrue(original.saveSettings());
+
+    File primary = new File(ServerSettings.getSavePath());
+    try (FileWriter writer = new FileWriter(primary, false)) {
+      writer.write("");
+    }
+
+    ServerSettings loaded = new ServerSettings();
     assertEquals(12, loaded.getInputDeviceIndex());
     assertEquals(4, loaded.getOutputDeviceIndex());
     assertEquals("InputA", loaded.getInputDeviceName());

@@ -16,6 +16,7 @@ import java.util.concurrent.TimeUnit;
 import java.util.concurrent.atomic.AtomicReference;
 
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.Timeout;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.boot.test.web.server.LocalServerPort;
 
@@ -150,6 +151,12 @@ class EmbeddedPatchEndpointsTest {
                 throws Exception {
 
             socket.sendText(request, true).join();
+            JsonObject requestEnvelope =
+                    JsonParser.parseString(request).getAsJsonObject();
+            String expectedRequestId =
+                    requestEnvelope.has("requestId")
+                            ? requestEnvelope.get("requestId").getAsString()
+                            : null;
 
             long deadline =
                     System.nanoTime()
@@ -177,6 +184,13 @@ class EmbeddedPatchEndpointsTest {
                 JsonObject parsed =
                         JsonParser.parseString(message)
                                 .getAsJsonObject();
+
+                if (expectedRequestId != null
+                        && (!parsed.has("requestId")
+                                || !expectedRequestId.equals(
+                                        parsed.get("requestId").getAsString()))) {
+                    continue;
+                }
 
                 if (expectedType.equals(
                         parsed.get("type").getAsString())) {
@@ -231,6 +245,64 @@ class EmbeddedPatchEndpointsTest {
             assertFalse(outputModel.getAsJsonArray("controls").isEmpty(),
                     "Output patch view should contain a selector control");
             assertMap(httpClient, "/MidiControl/dest-map");
+        }
+    }
+
+    @Test
+    @Timeout(value = 20, unit = TimeUnit.SECONDS)
+    void settingsPageLoadsCurrentSettingsAndSaveProtocolIsHandled() throws Exception {
+        HttpResponse<String> page = HttpClient.newHttpClient().send(
+                HttpRequest.newBuilder(uri("/MidiControl/settings.html")).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+
+        assertEquals(200, page.statusCode());
+
+        HttpResponse<String> script = HttpClient.newHttpClient().send(
+                HttpRequest.newBuilder(uri("/MidiControl/js/settings.js")).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+
+        assertEquals(200, script.statusCode());
+        assertTrue(script.body().contains("ws.requestSettings();"));
+        assertTrue(script.body().contains("payload?.inputDeviceId"));
+        assertTrue(script.body().contains("safeprofile:"));
+        assertTrue(script.body().contains("throughputProfile"));
+        assertTrue(script.body().contains("auth-status"));
+        assertTrue(script.body().contains("auth-result"));
+
+        HttpResponse<String> clientScript = HttpClient.newHttpClient().send(
+                HttpRequest.newBuilder(uri("/MidiControl/js/websocketClient.js")).GET().build(),
+                HttpResponse.BodyHandlers.ofString());
+        assertEquals(200, clientScript.statusCode());
+        assertTrue(clientScript.body().contains("\"get-settings\""));
+
+        try (SocketMessages socket = new SocketMessages(
+                URI.create("ws://localhost:" + port + "/MidiControl/endpoint"))) {
+
+            JsonObject current = socket.requestAndAwait("""
+                    {"type":"get-settings","requestId":"settings-load","payload":{}}
+                    """, "ack");
+
+            assertTrue(current.has("inputDeviceId"));
+            assertTrue(current.has("outputDeviceId"));
+            assertTrue(current.has("consoleType"));
+            assertTrue(current.has("throughputProfile"));
+
+            JsonObject applied = socket.requestAndAwait("""
+                    {
+                      "type":"save-midi-settings",
+                      "requestId":"settings-save",
+                      "payload":{
+                        "inputDeviceId":0,
+                        "outputDeviceId":0,
+                        "consoleType":"YAMAHA_01V96I",
+                        "safeprofile":true,
+                        "mainprofile":false,
+                        "highprofile":false
+                      }
+                    }
+                    """, "ack");
+
+            assertTrue(applied.has("midi_status") || applied.has("status"));
         }
     }
 
