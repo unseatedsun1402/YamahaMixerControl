@@ -33,6 +33,7 @@ public class BankCatalog {
     mixes.addFilter(new BankFilter("bus", null, ContextType.MIX));
     mixes.addFilter(new BankFilter("mono", null, ContextType.MIX));
     mixes.addFilter(new BankFilter("stereo", null, ContextType.MIX));
+    mixes.addFilter(new BankFilter("matrix", null, ContextType.MATRIX));
     banks.put("bank.mixes", mixes);
 
     // Matrix

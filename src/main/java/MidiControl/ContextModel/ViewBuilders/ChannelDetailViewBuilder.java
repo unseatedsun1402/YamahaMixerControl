@@ -359,39 +359,19 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
                     fader, VIEW_TYPE, viewSuffix));
         }
 
+        addChannelOn(result, all, family, prefix, viewSuffix);
+
         // --- Pan / Balance ---
         ControlInstance pan = findFirst(all,
                 prefix + "Pan", "kPan",
-                prefix + "Pan", "kBalance");
+                prefix + "Balance", "kBalance");
         if (pan != null) {
-            result.add(createControl(pan, "PAN", "bus.pan", "Pan",
-                    ControlType.SLIDER_HORIZONTAL, viewSuffix, "BUS_PAN", null));
+            result.add(MidiControl.Controls.Widgets.Pan.createBusPan(
+                    pan, VIEW_TYPE, viewSuffix));
         }
 
         // --- Compressor / Dynamics 2 ---
-        ControlInstance compOn = findFirst(all,
-                prefix + "Comp", "kCompOn",
-                prefix + "Dyn", "kDynaOn");
-        if (compOn != null) {
-            result.add(createControl(compOn, "COMP_ON", "input.dynamics", "Comp",
-                    ControlType.TOGGLE, viewSuffix, "DYNAMICS2_ON", null));
-        }
-
-        ControlInstance compRatio = findFirst(all,
-                prefix + "Comp", "kCompRatio",
-                prefix + "Dyn", "kDynaRatio");
-        if (compRatio != null) {
-            result.add(createControl(compRatio, "COMP_RATIO", "input.dynamics", "Ratio",
-                    ControlType.SLIDER_HORIZONTAL, viewSuffix, "DYNAMICS2_RATIO", null));
-        }
-
-        ControlInstance compThresh = findFirst(all,
-                prefix + "Comp", "kCompThreshold",
-                prefix + "Dyn", "kDynaThreshold");
-        if (compThresh != null) {
-            result.add(createControl(compThresh, "COMP_THRESHOLD", "input.dynamics", "Threshold",
-                    ControlType.SLIDER_HORIZONTAL, viewSuffix, "DYNAMICS2_THRESHOLD", null));
-        }
+        addDynamicsControls(result, all, prefix, viewSuffix);
 
         // --- EQ (4 bands x G/F/Q) ---
         addBusEqControls(result, all, prefix, viewSuffix);
@@ -399,6 +379,115 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
         addMuteGroups(result, all, prefix + "Group", prefix + "OutGroup", viewSuffix);
 
         return result;
+    }
+
+    private void addChannelOn(
+            List<ViewControl> result,
+            List<ControlInstance> controls,
+            String family,
+            String prefix,
+            String viewSuffix) {
+
+        ControlInstance channelOn = switch (family) {
+            case "mix" -> findInstance(controls, "kMixOn", "kChannelOn");
+            case "matrix" -> findInstance(controls, "kMatrixOn", "kChannelOn");
+            case "aux" -> findFirst(
+                    controls,
+                    "kAUXChannelOn", "kChannelOn",
+                    "kAUXOn", "kChannelOn");
+            case "bus" -> findFirst(
+                    controls,
+                    "kBusChannelOn", "kChannelOn",
+                    "kBusOn", "kChannelOn");
+            case "stereo" -> findFirst(
+                    controls,
+                    "kStereoOn", "kChannelOn",
+                    "kStereoChannelOn", "kChannelOn");
+            case "mono" -> findInstance(controls, "kStereoOn", "kChannelOn");
+            default -> findInstance(controls, prefix + "On", "kChannelOn");
+        };
+
+        if (channelOn != null) {
+            result.add(MidiControl.Controls.Widgets.ChannelOn.createBusChannelOn(
+                    channelOn, VIEW_TYPE, viewSuffix));
+        }
+    }
+
+    private void addDynamicsControls(
+            List<ViewControl> result,
+            List<ControlInstance> controls,
+            String prefix,
+            String viewSuffix) {
+
+        addDynamicsControl(result, controls, prefix,
+                "kCompOn", "kDynaOn",
+                "DYN2_ON", "DYN2 On", ControlType.TOGGLE,
+                "DYNAMICS2_ON", viewSuffix);
+        addDynamicsControl(result, controls, prefix,
+                "kCompRatio", "kDynaRatio",
+                "DYN2_RATIO", "DYN2 Ratio", ControlType.SLIDER_HORIZONTAL,
+                "DYNAMICS2_RATIO", viewSuffix);
+        addDynamicsControl(result, controls, prefix,
+                "kCompThreshold", "kDynaThreshold",
+                "DYN2_THRESHOLD", "Threshold", ControlType.SLIDER_HORIZONTAL,
+                "DYNAMICS2_THRESHOLD", viewSuffix);
+        addDynamicsControl(result, controls, prefix,
+                "kCompAttack", "kDynaAttack",
+                "DYN2_ATTACK", "Attack", ControlType.SLIDER_HORIZONTAL,
+                "DYNAMICS2_ATTACK", viewSuffix);
+        addDynamicsControl(result, controls, prefix,
+                "kCompRelease", "kDynaRelease",
+                "DYN2_RELEASE", "Release", ControlType.SLIDER_HORIZONTAL,
+                "DYNAMICS2_RELEASE", viewSuffix);
+        addDynamicsControl(result, controls, prefix,
+                "kCompGain", "kDynaGain",
+                "DYN2_GAIN", "Makeup Gain", ControlType.SLIDER_HORIZONTAL,
+                "DYNAMICS2_GAIN", viewSuffix);
+        addDynamicsControl(result, controls, prefix,
+                "kCompKnee", "kDynaKnee",
+                "DYN2_KNEE", "Knee", ControlType.SLIDER_HORIZONTAL,
+                "DYNAMICS2_KNEE", viewSuffix);
+    }
+
+    private void addDynamicsControl(
+            List<ViewControl> result,
+            List<ControlInstance> controls,
+            String prefix,
+            String compSubcontrol,
+            String dynamicsSubcontrol,
+            String logicalId,
+            String label,
+            ControlType type,
+            String role,
+            String viewSuffix) {
+
+        ControlInstance control = findFirst(
+                controls,
+                prefix + "Comp", compSubcontrol,
+                prefix + "Dynamics", dynamicsSubcontrol);
+
+        if (control != null) {
+            ViewControl output = switch (logicalId) {
+                case "DYN2_ON" -> MidiControl.Controls.Widgets.Dynamics.createOn(
+                        control, VIEW_TYPE, viewSuffix);
+                case "DYN2_RATIO" -> MidiControl.Controls.Widgets.Dynamics.createRatio(
+                        control, VIEW_TYPE, viewSuffix);
+                case "DYN2_THRESHOLD" -> MidiControl.Controls.Widgets.Dynamics.createThreshold(
+                        control, VIEW_TYPE, viewSuffix);
+                case "DYN2_ATTACK" -> MidiControl.Controls.Widgets.Dynamics.createAttack(
+                        control, VIEW_TYPE, viewSuffix);
+                case "DYN2_RELEASE" -> MidiControl.Controls.Widgets.Dynamics.createRelease(
+                        control, VIEW_TYPE, viewSuffix);
+                case "DYN2_GAIN" -> MidiControl.Controls.Widgets.Dynamics.createGain(
+                        control, VIEW_TYPE, viewSuffix);
+                case "DYN2_KNEE" -> MidiControl.Controls.Widgets.Dynamics.createKnee(
+                        control, VIEW_TYPE, viewSuffix);
+                default -> null;
+            };
+            if (output != null) {
+                result.add(output);
+            }
+        }
     }
 
     private void addSendToggle(List<ViewControl> result, List<ControlInstance> all,
