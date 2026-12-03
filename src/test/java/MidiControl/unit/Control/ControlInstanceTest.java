@@ -37,6 +37,20 @@ public class ControlInstanceTest {
   }
 
   @Test
+  void pendingProbeResponseNotifiesListenersAtTheExistingValue() {
+    ControlInstance testInstance = new ControlInstance("Group.Test.1", 0, null, null);
+    final int[] notifications = {0};
+    testInstance.addListener((instance, newValue) -> notifications[0]++);
+
+    assertEquals(77, testInstance.updateValue(77));
+    testInstance.beginProbeResponse();
+    assertEquals(77, testInstance.updateValue(77));
+    testInstance.endProbeResponse();
+
+    assertEquals(2, notifications[0]);
+  }
+
+  @Test
   void testAddAListener() {
     String testID = "Group.Test.1";
     ControlInstance testInstance = new ControlInstance(testID, 0, null, null);
