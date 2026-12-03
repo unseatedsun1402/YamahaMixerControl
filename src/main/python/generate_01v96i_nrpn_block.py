@@ -74,8 +74,8 @@ blocks = [
 
     # OUTPUT FADERS
 
-    ("0060", "kAUXFader.kFader", 8),
-    ("0068", "kBusFader.kFader", 8),
+    ("0068", "kAUXFader.kFader", 8),
+    ("0060", "kBusFader.kFader", 8),
     ("0079", "kStereoFader.kFader", 5),
 ]
 

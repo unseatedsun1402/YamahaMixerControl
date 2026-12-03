@@ -58,13 +58,10 @@ public class BusContextDiscoverer implements ContextDiscoverer {
       List<ControlGroup> groups = entry.getValue();
 
       if (family == BusFamily.STEREO) {
-
         List<ContextFilter> filters = new ArrayList<>();
-
         for (ControlGroup group : groups) {
           filters.add(new ContextFilter(group.getName(), "*", 0));
         }
-
         out.add(
             new Context(
                 "stereo.0",
@@ -72,8 +69,28 @@ public class BusContextDiscoverer implements ContextDiscoverer {
                 ContextType.MIX,
                 List.of("Musician", "Monitor", "FOH"),
                 filters));
-
         log.info("Detected stereo context");
+
+        if ("YAMAHA_M7CL".equals(registry.getDeskType())) {
+          for (ControlGroup group : groups) {
+            SubControl fader =
+                group.getSubcontrols().values().stream()
+                    .filter(sub -> "kFader".equals(sub.getName()))
+                    .findFirst()
+                    .orElse(null);
+            if (fader != null && fader.getInstances().size() > 1) {
+              out.add(
+                  new Context(
+                      "mono.0",
+                      "Mono",
+                      ContextType.MIX,
+                      List.of("Musician", "Monitor", "FOH"),
+                      List.of(new ContextFilter(group.getName(), "*", 1))));
+              log.info("Detected M7CL mono master context");
+              break;
+            }
+          }
+        }
 
         continue;
       }
@@ -102,7 +119,7 @@ public class BusContextDiscoverer implements ContextDiscoverer {
             new Context(
                 contextId,
                 label,
-                ContextType.MIX, // You can refine this per family later if desired
+                family == BusFamily.MATRIX ? ContextType.MATRIX : ContextType.MIX,
                 List.of("Musician", "Monitor", "FOH"),
                 filters));
 

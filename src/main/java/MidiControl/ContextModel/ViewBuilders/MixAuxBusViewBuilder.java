@@ -40,6 +40,9 @@ public class MixAuxBusViewBuilder implements ViewBuilder {
                 switch (family) {
                     case "mix" -> "kMix";
                     case "aux" -> "kAUX";
+                    case "bus" -> "kBus";
+                    case "matrix" -> "kMatrix";
+                    case "mono" -> "kStereo";
                     case "stereo" -> "kStereo";
                     case "edit" -> "kInput";
                     default -> null;
@@ -182,6 +185,9 @@ public class MixAuxBusViewBuilder implements ViewBuilder {
     public boolean supports(Context context) {
         return context.getId().startsWith("mix.")
             || context.getId().startsWith("aux.")
+            || context.getId().startsWith("bus.")
+            || context.getId().startsWith("matrix.")
+            || context.getId().startsWith("mono.")
             || context.getId().startsWith("stereo.");
     }
 

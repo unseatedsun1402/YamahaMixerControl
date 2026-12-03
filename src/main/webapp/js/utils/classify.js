@@ -15,6 +15,10 @@ export function classifyControl(control) {
         ) return "fader-role-sof";
         if (
             controlRole === "BUS_FADER" &&
+            control.viewSuffix === "mono.0"
+        ) return "fader-role-mono";
+        if (
+            controlRole === "BUS_FADER" &&
             id.includes("StereoFader")
         ) return "fader-role-master";
         if (controlRole === "BUS_FADER" || uiGroup === "bus.fader")

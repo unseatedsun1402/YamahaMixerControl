@@ -146,6 +146,32 @@
             return `${family.charAt(0).toUpperCase()}${family.slice(1)} ${idx + 1}`;
         }
 
+        function outputBankLabel(contextIds) {
+            const familyLabels = [];
+
+            for (const family of ["aux", "bus", "mix", "matrix", "mono", "stereo"]) {
+                const indexes = contextIds
+                    .filter(ctxId => ctxId.startsWith(`${family}.`))
+                    .map(ctxId => Number(ctxId.split(".")[1]))
+                    .filter(Number.isInteger);
+
+                if (indexes.length === 0) continue;
+
+                if (family === "stereo") {
+                    familyLabels.push("Stereo");
+                } else if (family === "mono") {
+                    familyLabels.push("Mono");
+                } else {
+                    const first = Math.min(...indexes) + 1;
+                    const last = Math.max(...indexes) + 1;
+                    const type = family.charAt(0).toUpperCase() + family.slice(1);
+                    familyLabels.push(first === last ? `${type} ${first}` : `${type} ${first}-${last}`);
+                }
+            }
+
+            return familyLabels.join(", ") || "Outputs";
+        }
+
         function buildChannelSelector(contexts) {
             const selector = document.getElementById("channel-selector");
             if (!selector) return;
@@ -220,8 +246,21 @@
                     start + window.channelsPerBank - 1,
                     window.allContexts.length
                 );
-                btn.textContent = `${start}-${end}`;
-                btn.setAttribute("aria-label", `Channels ${start} through ${end}`);
+                const visibleContexts = window.allContexts.slice(
+                    i * window.channelsPerBank,
+                    (i + 1) * window.channelsPerBank
+                );
+                const label = window.currentDomain === "output"
+                    ? outputBankLabel(visibleContexts)
+                    : `${start}-${end}`;
+
+                btn.textContent = label;
+                btn.setAttribute(
+                    "aria-label",
+                    window.currentDomain === "output"
+                        ? label
+                        : `Channels ${start} through ${end}`
+                );
                 btn.setAttribute("aria-pressed", String(i === window.currentBank));
                 btn.onclick = () => loadBank(i);
                 container.appendChild(btn);
@@ -371,6 +410,10 @@
             };
 
             const expectedNameFamily = familyMap[contextFamily];
+
+            if (contextFamily === "stereo") {
+                return;
+            }
 
             if (
                 expectedNameFamily === nameFamily &&

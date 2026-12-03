@@ -61,13 +61,13 @@ public class ServerStatusWindow extends JFrame {
 
     JButton exitButton = new JButton("Exit");
     exitButton.addActionListener(event -> shutdownApplication());
-    
+
     JButton openBrowserButton = new JButton("Open in Browser");
     openBrowserButton.addActionListener(event -> openServerInBrowser());
-    
+
     JButton toggleLogsButton = new JButton("Max Log Level: OFF");
     toggleLogsButton.addActionListener(event -> toggleMaxLogLevel(toggleLogsButton));
-    
+
     JPanel actions = new JPanel(new FlowLayout(FlowLayout.RIGHT));
     actions.setBorder(BorderFactory.createEmptyBorder(0, 8, 8, 8));
     actions.add(toggleLogsButton);

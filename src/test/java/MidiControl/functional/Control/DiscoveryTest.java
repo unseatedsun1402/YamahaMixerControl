@@ -187,7 +187,9 @@ public class DiscoveryTest {
     ci.updateValue(2);
     ci.updateValue(2);
 
-    assertEquals(3, listenerNotifications[0],
+    assertEquals(
+        3,
+        listenerNotifications[0],
         "startup probe, liveness probe, and changed live update should notify; unchanged live update should not");
   }
 }

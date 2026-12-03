@@ -1,6 +1,7 @@
 package MidiControl.functional.CanonicalRegistry;
 
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -16,6 +17,30 @@ import java.util.Optional;
 import org.junit.jupiter.api.Test;
 
 public class ServerToHardwareTest {
+
+  @Test
+  public void testResolveAndBuild01v96iAuxAndBusFaders() throws Exception {
+    List<SysexMapping> mappings =
+        SysexMappingLoader.loadMappingsFromResource("MidiControl/01v96i_sysex_mappings.json");
+
+    List<NrpnMapping> nrpnMappings =
+        NrpnMappingLoader.loadFromResource("MidiControl/nrpn/01v96i_nrpn_mappings.json");
+
+    CanonicalRegistry registry = new CanonicalRegistry(mappings, new SysexParser(mappings));
+    registry.attachNrpnMappings(nrpnMappings);
+
+    ControlInstance aux = registry.resolveCanonicalId("kAUXFader.kFader.0");
+    ControlInstance bus = registry.resolveCanonicalId("kBusFader.kFader.0");
+
+    assertNotNull(aux);
+    assertNotNull(bus);
+
+    assertTrue(aux.getNrpn().isPresent());
+    assertTrue(bus.getNrpn().isPresent());
+
+    assertEquals(0x68, aux.getNrpn().orElseThrow().lsbInt());
+    assertEquals(0x60, bus.getNrpn().orElseThrow().lsbInt());
+  }
 
   @Test
   public void testResolveAndBuildForFader1Sysex() throws Exception {
