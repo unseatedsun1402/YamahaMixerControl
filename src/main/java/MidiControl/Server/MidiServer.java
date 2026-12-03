@@ -20,6 +20,7 @@ import MidiControl.DeskDiscovery.DeskDiscoveryResult;
 import MidiControl.LivenessMonitor.DeviceLivenessMonitor;
 import MidiControl.MidiDeviceManager.MidiIOManager;
 import MidiControl.MidiDeviceManager.MidiTelemetry;
+import MidiControl.MidiDeviceManager.ServerSettings;
 import MidiControl.NrpnUtils.NrpnMapping;
 import MidiControl.NrpnUtils.NrpnMappingLoader;
 import MidiControl.NrpnUtils.NrpnParser;
@@ -304,6 +305,23 @@ public class MidiServer implements Runnable, UiModelService {
         .processIncomingMidi();
   }
 
+  private void persistDiscoveredSettings(String deskModel) {
+    if (!deviceManager.hasValidDevices()) {
+      return;
+    }
+
+    ServerSettings settings = new ServerSettings();
+    settings.newSettings(
+        deviceManager.getMidiInIndex(),
+        deviceManager.getMidiInName(),
+        deviceManager.getMidiOutIndex(),
+        deviceManager.getMidiOutName(),
+        deskModel);
+    if (!settings.saveSettings()) {
+      logger.warning("Failed to persist discovered MIDI settings");
+    }
+  }
+
   @Override
   public void run() {
     try {
@@ -333,6 +351,7 @@ public class MidiServer implements Runnable, UiModelService {
       if (result != null) {
         String deskModel = result.getModel();
         logger.info(String.format("Detected valid desk %s", deskModel));
+        persistDiscoveredSettings(deskModel);
 
         List<SysexMapping> discoveredMappings =
             SysexMappingLoader.loadMappingsFromResource(MappingFiles.getFilePathByKey(deskModel));
@@ -359,6 +378,9 @@ public class MidiServer implements Runnable, UiModelService {
             new CanonicalRegistry(defaultMappings, new SysexParser(defaultMappings));
         newRegistry.setDeskType(deskType);
         onRegistryReloaded(newRegistry);
+        if (deviceManager.hasValidDevices()) {
+          persistDiscoveredSettings(deskType);
+        }
 
         logger.info(
             "Discovery failed to detect a valid desk response on the midi system\n"

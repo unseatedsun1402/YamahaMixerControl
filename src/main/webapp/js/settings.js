@@ -21,6 +21,11 @@ const deskStatusWidget = new DeskStatusWidget(document.getElementById("desk-stat
 const patchMatrix = document.getElementById("patch-matrix");
 const monitorControls = document.getElementById("monitor-controls");
 let pendingMonitorModel = null;
+let currentSettings = {
+  inputDeviceId: -1,
+  outputDeviceId: -1,
+  consoleType: "empty"
+};
 
 function requestMonitorControls() {
     pendingMonitorModel = null;
@@ -59,6 +64,14 @@ function dump(obj) {
 ws.connect();
 window.wsClient = ws;
 
+let initialSettingsRequested = false;
+
+function requestInitialSettings() {
+  if (!ws.authenticated || initialSettingsRequested) return;
+  initialSettingsRequested = true;
+  ws.requestSettings();
+}
+
 ws.on("connected", () => {
   console.log("[Settings] Connected, requesting device list...");
   ws.requestMidiDevices();
@@ -66,12 +79,27 @@ ws.on("connected", () => {
   ws.setSessionType("settings");
   if (!document.getElementById("tab-monitor").hidden) requestMonitorControls();
   console.info(`[Settings] Registering session type ${ws.sessionType}`);
+  requestInitialSettings();
+});
+
+ws.on("auth-status", payload => {
+  if (payload.authenticated) requestInitialSettings();
+});
+
+ws.on("auth-result", payload => {
+  if (payload.authenticated) requestInitialSettings();
 });
 
 ws.on("telemetry", updateTelemetry);
 ws.on("server-event", handleServerEvent)
 ws.on("diagnostics-history", restoreDiagnosticsHistory);
 ws.on("REGISTRY_CHANGED", handleRegistryChanged);
+
+ws.on("ack", (payload) => {
+  if (payload?.inputDeviceId !== undefined || payload?.consoleType) {
+    loadCurrentSettings(payload);
+  }
+});
 
 ws.on("midi-device-list", (devices) => {
   console.log("[Settings] Received device list:", devices);
@@ -210,7 +238,10 @@ document.getElementById("save-settings").addEventListener("click", () => {
   const settings = {
     inputDeviceId,
     outputDeviceId,
-    consoleType
+    consoleType,
+    safeprofile: document.getElementById("safe-profile").checked,
+    mainprofile: document.getElementById("main-profile").checked,
+    highprofile: document.getElementById("high-profile").checked
   };
 
   ws.saveMidiSettings(settings);
@@ -245,6 +276,49 @@ function populateDeviceDropdowns(devices) {
     if (d.canInput) inputSelect.appendChild(opt.cloneNode(true));
     if (d.canOutput) outputSelect.appendChild(opt.cloneNode(true));
   });
+
+  // Re-apply the current settings after populating options
+  if (currentSettings.inputDeviceId !== -1) {
+    inputSelect.value = String(currentSettings.inputDeviceId);
+  }
+  
+  if (currentSettings.outputDeviceId !== -1) {
+    outputSelect.value = String(currentSettings.outputDeviceId);
+  }
+}
+
+function loadCurrentSettings(payload) {
+  console.log("[Settings] Loading current settings:", payload);
+  
+  currentSettings.inputDeviceId = payload.inputDeviceId !== undefined ? payload.inputDeviceId : -1;
+  currentSettings.outputDeviceId = payload.outputDeviceId !== undefined ? payload.outputDeviceId : -1;
+  currentSettings.consoleType = payload.consoleType || "empty";
+  currentSettings.throughputProfile = payload.throughputProfile || "SAFE_DIN";
+
+  const inputSelect = document.getElementById("midi-input-device");
+  const outputSelect = document.getElementById("midi-output-device");
+  const consoleSelect = document.getElementById("console-type");
+
+  if (currentSettings.inputDeviceId !== -1 && inputSelect && inputSelect.options.length > 0) {
+    inputSelect.value = String(currentSettings.inputDeviceId);
+  }
+
+  if (currentSettings.outputDeviceId !== -1 && outputSelect && outputSelect.options.length > 0) {
+    outputSelect.value = String(currentSettings.outputDeviceId);
+  }
+
+  if (currentSettings.consoleType !== "empty" && consoleSelect) {
+    consoleSelect.value = currentSettings.consoleType;
+  }
+
+  document.getElementById("safe-profile").checked =
+      currentSettings.throughputProfile === "SAFE_DIN";
+  document.getElementById("main-profile").checked =
+      currentSettings.throughputProfile === "FAST_USB";
+  document.getElementById("high-profile").checked =
+      currentSettings.throughputProfile === "FAST_RTP";
+
+  console.log("[Settings] Current settings loaded:", currentSettings);
 }
 
 function showStatus(text) {
