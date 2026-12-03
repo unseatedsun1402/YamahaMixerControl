@@ -11,6 +11,7 @@ public final class DebugController {
 
     private static boolean resolution;
     private static boolean canonical;
+    private static String loggingLevel = null;
 
     private DebugController() {}
 
@@ -40,18 +41,54 @@ public final class DebugController {
         applyLoggingLevel();
     }
 
-    private static void applyLoggingLevel() {
-        boolean debugEnabled = resolution || canonical;
+    public static void setLoggingLevel(String level) {
+        loggingLevel = level == null ? null : level.toLowerCase();
+        applyLoggingLevel();
+    }
 
+    private static void applyLoggingLevel() {
         java.util.logging.Logger julRoot = Logger.getLogger("");
-        julRoot.setLevel(debugEnabled
-            ? java.util.logging.Level.FINE
-            : java.util.logging.Level.WARNING);
+        ch.qos.logback.classic.Logger logbackRoot = null;
 
         if (LoggerFactory.getILoggerFactory() instanceof LoggerContext loggerContext) {
-            loggerContext
-                .getLogger("ROOT")
-                .setLevel(debugEnabled ? Level.DEBUG : Level.WARN);
+            logbackRoot = loggerContext.getLogger("ROOT");
+        }
+
+        if (loggingLevel != null) {
+            switch (loggingLevel) {
+                case "error" -> {
+                    julRoot.setLevel(java.util.logging.Level.SEVERE);
+                    if (logbackRoot != null) logbackRoot.setLevel(Level.ERROR);
+                }
+                case "warning" -> {
+                    julRoot.setLevel(java.util.logging.Level.WARNING);
+                    if (logbackRoot != null) logbackRoot.setLevel(Level.WARN);
+                }
+                case "info" -> {
+                    julRoot.setLevel(java.util.logging.Level.INFO);
+                    if (logbackRoot != null) logbackRoot.setLevel(Level.INFO);
+                }
+                case "debug" -> {
+                    julRoot.setLevel(java.util.logging.Level.FINE);
+                    if (logbackRoot != null) logbackRoot.setLevel(Level.DEBUG);
+                }
+                case "trace" -> {
+                    julRoot.setLevel(java.util.logging.Level.FINEST);
+                    if (logbackRoot != null) logbackRoot.setLevel(Level.TRACE);
+                }
+                default -> {
+                    julRoot.setLevel(java.util.logging.Level.INFO);
+                    if (logbackRoot != null) logbackRoot.setLevel(Level.INFO);
+                }
+            }
+        } else {
+            boolean debugEnabled = resolution || canonical;
+            julRoot.setLevel(debugEnabled
+                ? java.util.logging.Level.FINE
+                : java.util.logging.Level.WARNING);
+            if (logbackRoot != null) {
+                logbackRoot.setLevel(debugEnabled ? Level.DEBUG : Level.WARN);
+            }
         }
     }
 
@@ -61,5 +98,9 @@ public final class DebugController {
 
     public static boolean canonical() {
         return canonical;
+    }
+
+    public static String getLoggingLevel() {
+        return loggingLevel;
     }
 }
