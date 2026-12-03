@@ -84,6 +84,49 @@ public class MixAuxBusViewBuilderTest {
   }
 
   @Test
+  public void testCreatesMatrixChannelOnAndDynamicsControls() {
+    MockCanonicalRegistry registry = new MockCanonicalRegistry();
+
+    ControlGroup fader = makeGroup("kMatrixFader", "kFader", 8);
+    ControlGroup on = makeGroup("kMatrixOn", "kChannelOn", 8);
+    ControlGroup balance = makeGroup("kMatrixBalance", "kBalance", 8);
+    ControlGroup dynamics = makeGroup("kMatrixDynamics", "kDynaOn", 8);
+
+    SubControl ratio = new SubControl(dynamics, "kDynaRatio");
+    for (int i = 0; i < 8; i++) {
+      ratio.addInstance(
+          new ControlInstance(ratio, i, dummyMapping("kMatrixDynamics", "kDynaRatio", 0, 15), null));
+    }
+    dynamics.getSubcontrols().put("kDynaRatio", ratio);
+
+    registry.getGroups().put("kMatrixFader", fader);
+    registry.getGroups().put("kMatrixOn", on);
+    registry.getGroups().put("kMatrixBalance", balance);
+    registry.getGroups().put("kMatrixDynamics", dynamics);
+
+    registry.mapContext("matrix.0", fader, on, balance, dynamics);
+
+    Context ctx =
+        new Context(
+            "matrix.0",
+            "Matrix 1",
+            ContextType.MATRIX,
+            List.of(),
+            List.of(
+                new ContextFilter("kMatrixFader", "*", 0),
+                new ContextFilter("kMatrixOn", "*", 0),
+                new ContextFilter("kMatrixBalance", "*", 0),
+                new ContextFilter("kMatrixDynamics", "*", 0)));
+
+    List<ViewControl> controls = new MixAuxBusViewBuilder().build(ctx, registry, null);
+
+    assertTrue(controls.stream().anyMatch(c -> "CHANNEL_ON".equals(c.logicId)));
+    assertTrue(controls.stream().anyMatch(c -> "PAN".equals(c.logicId)));
+    assertTrue(controls.stream().anyMatch(c -> "DYN2_ON".equals(c.logicId)));
+    assertTrue(controls.stream().anyMatch(c -> "DYN2_RATIO".equals(c.logicId)));
+  }
+
+  @Test
   public void testCreatesEQControls() {
 
     MockCanonicalRegistry registry = new MockCanonicalRegistry();
