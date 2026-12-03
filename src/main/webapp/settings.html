@@ -210,13 +210,24 @@
             <section class="settings-card">
                 <h2>Diagnostics</h2>
                 <label>
-                    <input type="checkbox" id="debug-resolution">
-                    Show Control Resolution
+                    Logging Level
+                    <select id="debug-resolution">
+                        <option value="error">Error Only</option>
+                        <option value="warning">Warning</option>
+                        <option value="info">Info (Normal)</option>
+                        <option value="debug">Debug (Detailed)</option>
+                        <option value="trace">Trace (Very Detailed)</option>
+                    </select>
                 </label>
+
                 <label>
                     <input type="checkbox" id="show-canonical">
                     Show Canonical Events
                 </label>
+                <p>
+                    Shows normalized internal event transformations for debugging. Use this to understand MIDI routing and how physical controls map to mixer parameters.
+                </p>
+
                 <button id="reset-midi">
                     Reset MIDI Engine
                 </button>

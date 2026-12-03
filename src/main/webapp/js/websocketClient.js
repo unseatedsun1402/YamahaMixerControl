@@ -548,18 +548,18 @@ export class WebSocketClient {
     console.info("[WebSocketClient] Requesting Channel Names", message);
   }
 
-  setDebugResolution(enabled) {
+  setDebugResolution(level) {
       const message = {
       "type": "set-debug-flag",
       "payload": {
-        "flag": "resolution",
-        "enabled": enabled
+        "flag": "logging-level",
+        "level": level
         }
       }
 
       console.info(
-          "[WebSocketClient] Setting Debug Resolution:",
-          enabled
+          "[WebSocketClient] Setting logging level:",
+          level
       );
 
       this._send(message);

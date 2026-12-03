@@ -126,10 +126,18 @@ public class ServerRouter {
             JsonObject payload)
     {
         String flag =
-            payload.get("flag").getAsString();
+            payload.has("flag") ? payload.get("flag").getAsString() : null;
+
+        if ("logging-level".equals(flag)) {
+            String level = payload.has("level") ? payload.get("level").getAsString() : "info";
+            DebugController.setLoggingLevel(level);
+            logger.info(String.format("Logging level set to: %s", level));
+            ServerResponses.ackOk(session, requestId);
+            return;
+        }
 
         boolean enabled =
-            payload.get("enabled").getAsBoolean();
+            payload.has("enabled") ? payload.get("enabled").getAsBoolean() : false;
 
         DebugController.set(flag, enabled);
 
