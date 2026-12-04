@@ -78,6 +78,37 @@ public final class ParameterTableResolver {
     control.options = options;
   }
 
+  public static String resolveSourceName(
+      String deskModel, ControlInstance instance, int sourceValue) {
+    if (instance == null
+        || instance.getSysex() == null
+        || deskModel == null
+        || deskModel.isBlank()) {
+      return null;
+    }
+
+    String tableNumber = tableNumber(instance.getSysex().getComment());
+    if (tableNumber == null) {
+      return null;
+    }
+
+    ParameterTable table =
+        load(deskModel).stream()
+            .filter(candidate -> tableNumber.equals(candidate.number))
+            .findFirst()
+            .orElse(null);
+    if (table == null) {
+      return null;
+    }
+
+    return table.entries.stream()
+        .filter(entry -> entry.value == sourceValue)
+        .map(entry -> entry.name)
+        .filter(name -> name != null)
+        .findFirst()
+        .orElse(null);
+  }
+
   private static void decorateCommentRange(
       ControlInstance instance, ViewControl control, String comment) {
     if (comment == null) {
