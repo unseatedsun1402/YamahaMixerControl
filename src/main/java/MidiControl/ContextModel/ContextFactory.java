@@ -66,7 +66,7 @@ public class ContextFactory {
         addDynamicFilter(schema, filters, "kMatrixNameShort");
         addDynamicFilter(schema, filters, "kMatrixNameLong");
 
-        // 3. Matrix Inputs (Mix → Matrix sends)
+        // 3. Matrix Inputs (Mix -> Matrix sends)
         addDynamicIndexedFilters(schema, filters, "kMatrixSend");
 
         // 4. Matrix EQ

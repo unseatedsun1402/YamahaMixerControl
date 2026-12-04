@@ -51,7 +51,7 @@ public class ContextDiscoveryEngine {
 
       if (filter.getPrefix() != null) {
         if (!ctx.getId().startsWith(filter.getPrefix() + ".")) {
-          continue; // prefix mismatch → try next filter
+          continue;
         }
       }
 

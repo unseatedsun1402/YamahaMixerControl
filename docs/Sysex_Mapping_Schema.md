@@ -25,26 +25,26 @@ Each mapping represents a unique control type (not per‑channel instance).
 
 ## Token Semantics
 
-- **"1n"** → Parameter change header byte (0x10 + device number nibble).  
-- **"3n"** → Parameter request header byte (0x30 + device number nibble).  
+- **"1n"** -> Parameter change header byte (0x10 + device number nibble).  
+- **"3n"** -> Parameter request header byte (0x30 + device number nibble).  
 
 ### Channel Index Tokens
-- **"cc"** → Channel index placeholder  
+- **"cc"** -> Channel index placeholder  
   - 01V96i: single "cc" (1 byte)  
   - M7CL: two consecutive "cc" tokens (2 bytes)
 
 ### Data Tokens
-- **"dd"** → Data byte placeholder  
+- **"dd"** -> Data byte placeholder  
   - 01V96i: 4 "dd" tokens  
   - M7CL: 5 "dd" tokens
 
 ### Fixed SysEx Bytes
-- **240** → SysEx start (F0)  
-- **67** → Yamaha manufacturer ID (0x43)  
-- **247** → SysEx end (F7)
+- **240** -> SysEx start (F0)  
+- **67** -> Yamaha manufacturer ID (0x43)  
+- **247** -> SysEx end (F7)
 
 ### Other SysEx Bytes
-- **@[2]** → Yamaha Model ID
+- **@[2]** -> Yamaha Model ID
 
 ## Example: 01V96i Input Fader
 

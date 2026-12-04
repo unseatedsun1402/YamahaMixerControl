@@ -61,7 +61,7 @@ public class MatrixContextDiscoverer implements ContextDiscoverer {
                 + groupName
                 + " sub="
                 + sub.getName()
-                + " → "
+                + " -> "
                 + label
                 + " (suffix="
                 + contextSuffix

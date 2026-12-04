@@ -308,9 +308,9 @@ Run `isort .` again.
 
 # 9. Summary
 
-- **Black** → formats code  
-- **isort** → sorts imports  
-- **Flake8** → linting and error detection  
+- **Black** -> formats code  
+- **isort** -> sorts imports  
+- **Flake8** -> linting and error detection  
 
 Run all three before committing to keep the codebase clean and consistent.
 
@@ -327,4 +327,4 @@ scripts/fail-fast.sh        # or scripts\fail-fast.ps1
 scripts/fail-fast-fix.sh    # or scripts\fail-fast-fix.ps1  (formats changed Java files with tools/google-java-format.jar first; BASE_REF defaults to origin/main)
 ```
 
-To block merging, mark the `Lint`, `Unit tests` and `Functional tests` checks as required in the branch protection rule (Settings → Branches).
+To block merging, mark the `Lint`, `Unit tests` and `Functional tests` checks as required in the branch protection rule (Settings -> Branches).

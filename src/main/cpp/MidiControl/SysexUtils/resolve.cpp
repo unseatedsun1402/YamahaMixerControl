@@ -50,7 +50,7 @@ Java_MidiControl_SysexUtils_NativeSysex_updateMappings(
     MidiControl::SysexUtils::addressBytes.resize(static_cast<size_t>(abLen));
     env->GetIntArrayRegion(addrBytes, 0, abLen, MidiControl::SysexUtils::addressBytes.data());
 
-    // --- Load key → index lookup table ---
+    // --- Load key -> index lookup table ---
     MidiControl::SysexUtils::lookup.clear();
     MidiControl::SysexUtils::lookup.reserve(static_cast<size_t>(len));
 

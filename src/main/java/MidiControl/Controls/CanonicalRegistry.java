@@ -230,11 +230,6 @@ public class CanonicalRegistry implements SourceAllInstances, DeskProvider {
             .collect(Collectors.toUnmodifiableList());
     }
 
-    /**
-     * Extracts the numeric instance index from a context ID.
-     * Examples:
-     *   "channel.1"   → 1
-     */
     public int extractContextIndex(String contextId) {
         int dot = contextId.lastIndexOf('.');
         if (dot == -1)
@@ -242,7 +237,6 @@ public class CanonicalRegistry implements SourceAllInstances, DeskProvider {
 
         String tail = contextId.substring(dot + 1);
 
-        // Handle ranges like "3-4"
         if (tail.contains("-")) {
             tail = tail.split("-")[0];
         }

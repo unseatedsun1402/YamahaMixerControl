@@ -34,9 +34,9 @@ Each context type gets its own builder:
 
 Responsibilities:
 - Select only relevant groups (e.g., kInputEQ, not kStereoEQ)
-- Normalize control types (bypass → toggle, send level → knob)
-- Normalize UI logic IDs (kEQ1G → EQ1_GAIN)
-- Normalize UI group names (kInputEQ → canonical kInputEQ)
+- Normalize control types (bypass -> toggle, send level -> knob)
+- Normalize UI logic IDs (kEQ1G -> EQ1_GAIN)
+- Normalize UI group names (kInputEQ -> canonical kInputEQ)
 - Normalize ON/MUTE and EQ ON/BYPASS into single toggles
 - Preserve hardware canonical_id for I/O
 - Order controls in canonical Yamaha‑style strip order
@@ -71,7 +71,7 @@ Controls (logic_id):
 - etc.
 
 Each control also carries:
-- canonical_id → (hwGroup, hwSubcontrol, hwInstance)
+- canonical_id -> (hwGroup, hwSubcontrol, hwInstance)
 
 Output: A stable, predictable model the UI can render
 
@@ -91,7 +91,7 @@ Just:
 Input: logic_id + UI metadata  
 Output: Interactive UI
 
-# 6. Input Handler Layer (UI → Server)
+# 6. Input Handler Layer (UI -> Server)
 - User interacts with UI controls
 - Renderer sends control changes using **logic_id**:
     sendControlChange("EQ1_GAIN", 5.0)
@@ -99,11 +99,11 @@ Output: Interactive UI
     sendControlChange("FADER", -12.0)
 
 - Server maps:
-    logic_id → canonical_id → vendor protocol
+    logic_id -> canonical_id -> vendor protocol
 
 Examples:
-    EQ1_GAIN   → kInputEQ.kEQ1G.22 → SysEx
-    CHANNEL_ON → kOn.22           → SysEx
-    FADER      → kFader.22        → SysEx
+    EQ1_GAIN   -> kInputEQ.kEQ1G.22 -> SysEx
+    CHANNEL_ON -> kOn.22           -> SysEx
+    FADER      -> kFader.22        -> SysEx
 
 Output: Vendor‑specific control messages back to the desk
