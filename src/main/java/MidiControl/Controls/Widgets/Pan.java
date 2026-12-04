@@ -5,8 +5,7 @@ import MidiControl.ContextModel.ViewControl;
 import MidiControl.Controls.ControlInstance;
 
 public class Pan {
-  public static ViewControl createBusPan(
-      ControlInstance ci, String viewType, String viewSuffix) {
+  public static ViewControl createBusPan(ControlInstance ci, String viewType, String viewSuffix) {
     return new ViewControl(
         "PAN",
         "bus.pan",

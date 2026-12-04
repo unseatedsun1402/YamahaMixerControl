@@ -98,7 +98,7 @@
     --mix-detail-left-width: 270px;
     --mix-detail-right-width: 230px;
     --mix-detail-graph-height: 132px;
-    --mix-detail-dynamics-height: 58px;
+    --mix-detail-dynamics-height: 36px;
 }
 
 @media (max-width: 768px) {

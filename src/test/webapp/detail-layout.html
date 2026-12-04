@@ -42,11 +42,51 @@
         add("TOGGLE", "input.hpf", "HPF", "INPUT_HPFON", { min: 0, max: 1, value: 0 });
         add("KNOB", "input.hpfreq", "HPF Frequency", "INPUT_HPFFREQ", { min: 4, max: 63, value: 28 });
         add("TOGGLE", "input.lpf", "LPF", "INPUT_LPF", { min: 0, max: 1, value: 0 });
-        add("TOGGLE", "input.dynamics", "Gate", "DYNAMICS1_ON");
-        add("SLIDER_HORIZONTAL", "input.dynamics", "Gate threshold", "DYNAMICS1_THRESHOLD");
-        add("TOGGLE", "input.dynamics", "Comp", "DYNAMICS2_ON");
-        add("SLIDER_HORIZONTAL", "input.dynamics", "Ratio", "DYNAMICS2_RATIO");
-        add("SLIDER_HORIZONTAL", "input.dynamics", "Threshold", "DYNAMICS2_THRESHOLD");
+        add("TOGGLE", "input.dynamics1", "On", "DYNAMICS1_ON", { min: 0, max: 1, value: 1 });
+        add("SELECT", "input.dynamics1", "Type", "DYNAMICS1_TYPE", {
+            min: 0, max: 1, value: 0,
+            options: [{ source: 0, name: "Gate" }, { source: 1, name: "Ducking" }]
+        });
+        add("SLIDER_HORIZONTAL", "input.dynamics1", "Attack", "DYNAMICS1_ATTACK", {
+            min: 0, max: 120, value: 30
+        });
+        add("SLIDER_HORIZONTAL", "input.dynamics1", "Range", "DYNAMICS1_RANGE", {
+            min: -70, max: 0, value: -56
+        });
+        add("SLIDER_HORIZONTAL", "input.dynamics1", "Threshold", "DYNAMICS1_THRESHOLD", {
+            min: -540, max: 0, value: -260
+        });
+        add("TOGGLE", "input.dynamics2", "On", "DYNAMICS2_ON", { min: 0, max: 1, value: 1 });
+        add("SELECT", "input.dynamics2", "Type", "DYNAMICS2_TYPE", {
+            min: 0, max: 3, value: 0,
+            options: [
+                { source: 0, name: "Comp" },
+                { source: 1, name: "Expander" },
+                { source: 2, name: "Compander H" },
+                { source: 3, name: "Compander S" }
+            ]
+        });
+        add("SELECT", "input.dynamics2", "Ratio", "DYNAMICS2_RATIO", {
+            min: 0, max: 15, value: 6,
+            options: Array.from({ length: 16 }, (_, source) => ({
+                source, name: source === 14 || source === 15 ? "∞:1" : `${source + 1}:1`
+            }))
+        });
+        add("SLIDER_HORIZONTAL", "input.dynamics2", "Attack", "DYNAMICS2_ATTACK", {
+            min: 0, max: 120, value: 30
+        });
+        add("SLIDER_HORIZONTAL", "input.dynamics2", "Release", "DYNAMICS2_RELEASE", {
+            min: 0, max: 159, value: 37
+        });
+        add("SLIDER_HORIZONTAL", "input.dynamics2", "Makeup Gain", "DYNAMICS2_GAIN", {
+            min: 0, max: 180, value: 0
+        });
+        add("SLIDER_HORIZONTAL", "input.dynamics2", "Knee", "DYNAMICS2_KNEE", {
+            min: 0, max: 89, value: 2
+        });
+        add("SLIDER_HORIZONTAL", "input.dynamics2", "Threshold", "DYNAMICS2_THRESHOLD", {
+            min: -540, max: 0, value: -80
+        });
         for (let send = 1; send <= 16; send++) {
             add("KNOB", "input.send", `Mix ${send}`, "INPUT_SEND_LEVEL", { sendIndex: send });
             add("TOGGLE", "input.send", "On", "INPUT_SEND_ON", { sendIndex: send });
@@ -176,13 +216,37 @@
             check(graph.getBoundingClientRect().height <= 66 && graph.querySelector("path"),
                 "dynamics response graph is missing or too tall");
         }
-        const dynamicsSection = doc.querySelector('[data-group="input.dynamics"]');
-        const dynamicsWidget = doc.querySelector(".dynamics-widget");
-        check(dynamicsSection && dynamicsWidget,
-            "dynamics section is missing");
-        check(dynamicsWidget.getBoundingClientRect().height > 180 &&
-            dynamicsSection.getBoundingClientRect().bottom <= panel.getBoundingClientRect().bottom + 1,
+        const dynamicsSection1 = doc.querySelector('[data-group="input.dynamics1"]');
+        const dynamicsSection2 = doc.querySelector('[data-group="input.dynamics2"]');
+        const dynamicsWidgets = doc.querySelectorAll(".dynamics-widget");
+        const dynamicsWidget = dynamicsWidgets[0];
+        check(dynamicsSection1 && dynamicsSection2 && dynamicsWidgets.length === 2 &&
+            dynamicsSection1 !== dynamicsSection2,
+            "Dynamics 1 and Dynamics 2 must be separate sections");
+        check(dynamicsSection1.getBoundingClientRect().top ===
+            dynamicsSection2.getBoundingClientRect().top &&
+            dynamicsSection1.getBoundingClientRect().right <=
+            dynamicsSection2.getBoundingClientRect().left,
+            "Dynamics 1 and Dynamics 2 must be separate side-by-side sections");
+        check(dynamicsWidget.getBoundingClientRect().height > 90 &&
+            dynamicsSection2.getBoundingClientRect().bottom <= panel.getBoundingClientRect().bottom + 1,
             "dynamics widget is obscured or clipped");
+        check(dynamicsWidget.querySelector(".dynamics-advanced-controls").hidden,
+            "advanced dynamics controls should start collapsed");
+        dynamicsWidget.querySelector(".dynamics-advanced-toggle").click();
+        check(!dynamicsWidget.querySelector(".dynamics-advanced-controls").hidden &&
+            dynamicsWidget.querySelector('[data-role="DYNAMICS1_TYPE"]') &&
+            dynamicsWidget.querySelector('[data-role="DYNAMICS1_RANGE"]'),
+            "advanced dynamics controls are not exposed per block");
+        check(doc.querySelectorAll(".dynamics-response-graph").length === 2,
+            "each dynamics block should have its own graph");
+        check(dynamicsWidget.querySelector('[data-role^="DYNAMICS2_"]') === null,
+            "Dynamics 1 must not contain Dynamics 2 controls");
+        const dynamics2Widget = doc.querySelector('.dynamics-widget[data-block="2"]');
+        check(dynamics2Widget &&
+            dynamics2Widget.querySelector('[data-role^="DYNAMICS1_"]') === null &&
+            dynamics2Widget.querySelector('[data-role="DYNAMICS2_RATIO"]') === null,
+            "Dynamics 2 must not contain Dynamics 1 controls or duplicate ratio controls");
         for (const group of ["input.control", "channel.solo", "channel.mute", "channel.pair", "input.pan"]) {
             const section = doc.querySelector(`[data-group="${group}"]`);
             check(section?.classList.contains("detail-section-single-control"),
@@ -194,6 +258,12 @@
         emit("control-update", { canonicalId: gate.dataset.canonicalId, value: 0 });
         check(doc.querySelector(".gate-response-graph .graph-bypass-line"),
             "compact gate curve did not update");
+        const compressorType = doc.querySelector('[data-role="DYNAMICS2_TYPE"] select');
+        compressorType.value = "1";
+        compressorType.dispatchEvent(new page.Event("change", { bubbles: true }));
+        check(doc.querySelector(".compressor-response-graph").getAttribute("aria-label")
+            .startsWith("Expander"),
+            "dynamics graph did not follow the processor type");
         check(buses.querySelectorAll(".control-toggle").length === 8 &&
             muteGroups.querySelectorAll(".control-toggle").length === 8,
             "routing or mute controls are missing");
