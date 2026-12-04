@@ -125,8 +125,31 @@ public class ChannelDetailViewBuilderTest {
   }
 
   @Test
+  void attachesHeadAmpControlsToThePatchedAdSource() {
+    CanonicalRegistry registry = registry("YAMAHA_M7CL", "m7cl");
+    registry.resolve("kPatchInInput.kPatchIn.55").updateValue(17);
+
+    List<ViewControl> controls = input(registry, 55);
+
+    assertEquals(Set.of("kInputHA.kHAGain.16"), ids(controls, "INPUT_HA_GAIN"));
+    assertEquals(Set.of("kInputHA.kHAPhantom.16"), ids(controls, "INPUT_HA_PHANTOM"));
+  }
+
+  @Test
+  void omitsHeadAmpControlsForSlotSources() {
+    CanonicalRegistry registry = registry("YAMAHA_M7CL", "m7cl");
+    registry.resolve("kPatchInInput.kPatchIn.55").updateValue(57);
+
+    List<ViewControl> controls = input(registry, 55);
+
+    assertFalse(controls.stream().anyMatch(control -> "INPUT_HA_GAIN".equals(control.controlRole)));
+    assertFalse(controls.stream().anyMatch(control -> "INPUT_HA_PHANTOM".equals(control.controlRole)));
+  }
+
+  @Test
   void discoversM7clDetailControlsAndMixConfiguration() {
     CanonicalRegistry registry = registry("YAMAHA_M7CL", "m7cl");
+    registry.resolve("kPatchInInput.kPatchIn.55").updateValue(56);
     List<ViewControl> controls = input(registry, 55);
     assertEquals(Set.of("kInputAttenuator.kAtt.55"), ids(controls, "INPUT_ATTENUATION"));
     ViewControl attenuation =
