@@ -213,15 +213,78 @@ a:hover {
 }
 
 #tab-patching .settings-card {
+    box-sizing: border-box;
+    display: flex;
+    flex-direction: column;
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
     padding: 0;
 }
 
 #tab-patching .settings-card h2 {
     margin: 0;
+    flex: 0 0 auto;
 }
 
 #tab-patching .warning {
+    flex: 0 0 auto;
     margin: var(--space-md);
+}
+
+#tab-patching .settings-column {
+    height: 100%;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#patch-ribbon {
+    box-sizing: border-box;
+    position: sticky;
+    top: 0;
+    z-index: 3;
+    display: flex;
+    flex: 0 0 auto;
+    gap: var(--space-sm);
+    min-width: 0;
+    max-width: 100%;
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding: var(--space-sm) var(--space-md);
+    border-bottom: var(--settings-border-width) solid var(--mix-color-strip-border);
+    background: var(--mix-color-toolbar);
+    white-space: nowrap;
+    -webkit-overflow-scrolling: touch;
+}
+
+#patch-ribbon .sof-btn {
+    flex: 0 0 auto;
+    margin: 0;
+}
+
+#patch-ribbon .sof-btn.active {
+    border-color: var(--mix-color-focus);
+    border-bottom-color: var(--mix-color-bank-active-bottom);
+    background: linear-gradient(160deg, var(--mix-color-focus), var(--mix-color-bank-active-bottom));
+    color: var(--mix-color-strip-inset);
+}
+
+#patch-matrix-scroll {
+    box-sizing: border-box;
+    flex: 1 1 auto;
+    min-height: 0;
+    max-height: 100%;
+    overflow: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+}
+
+#patch-matrix {
+    box-sizing: border-box;
+    width: 100%;
+    height: 100%;
+    min-width: 0;
+    min-height: 0;
 }
 
 /* ====== FORM ELEMENTS ====== */
@@ -558,8 +621,20 @@ input[type="checkbox"] {
     }
 
     #patch-matrix-scroll {
-        overflow-x: auto;
+        overflow: auto;
         -webkit-overflow-scrolling: touch;
+    }
+
+    #tab-patching.settings-tab {
+        flex-direction: column;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    #tab-patching .settings-column {
+        height: 100%;
+        max-width: none;
+        overflow: hidden;
     }
 }
 
@@ -607,5 +682,17 @@ input[type="checkbox"] {
 
     .settings-card {
         margin-bottom: var(--space-md);
+    }
+
+    #tab-patching.settings-tab {
+        flex-wrap: nowrap;
+        min-height: 0;
+        overflow: hidden;
+    }
+
+    #tab-patching .settings-column {
+        height: 100%;
+        max-width: none;
+        overflow: hidden;
     }
 }
