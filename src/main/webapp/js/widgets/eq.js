@@ -373,8 +373,13 @@ function createDetailedEQWidget(section, bands) {
             knobSlot.append(label, knob);
             bandPanel.appendChild(knobSlot);
 
-            const syncKnobToControl = () => {
-                const raw = Number(knob.dataset.rawValue);
+            const syncKnobToControl = (event) => {
+                const raw = Number(
+                    event?.detail?.rawValue
+                    ?? event?.detail?.value
+                    ?? knob.querySelector(".rotary-knob")?.dataset.rawValue
+                    ?? knob.dataset.rawValue
+                );
                 if (!Number.isFinite(raw)) return;
                 const input = control.querySelector('input[type="range"]');
                 if (input) input.value = String(raw);
@@ -385,13 +390,17 @@ function createDetailedEQWidget(section, bands) {
             };
 
             knob.addEventListener("wheel", syncKnobToControl);
-            knob.addEventListener("dblclick", syncKnobToControl);
+            knob.addEventListener("control-update", syncKnobToControl);
             knob.addEventListener("pointerdown", () => {
                 document.addEventListener("pointermove", syncKnobToControl);
-                document.addEventListener("pointerup", () => {
+                const endInteraction = () => {
                     syncKnobToControl();
                     document.removeEventListener("pointermove", syncKnobToControl);
-                }, { once: true });
+                    document.removeEventListener("pointerup", endInteraction);
+                    document.removeEventListener("pointercancel", endInteraction);
+                };
+                document.addEventListener("pointerup", endInteraction);
+                document.addEventListener("pointercancel", endInteraction);
             });
         });
 

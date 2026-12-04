@@ -3,6 +3,7 @@ import { clamp } from "../utils/math.js";
 import { valueToAngle } from "../utils/math.js";
 import { classifyControl } from "../utils/classify.js";
 import { getControlValueLabel } from "../utils/value-label.js";
+import { installResetGestures } from "../utils/controls-behaviours.js";
 
 export function renderKnob(control) {
     const wrapper = document.createElement("div");
@@ -111,12 +112,14 @@ export function renderKnob(control) {
     let startUiValue = null;
 
     knob.addEventListener("pointerdown", (e) => {
-        e.preventDefault();
+        if (control.readOnly) return;
+        if (e.pointerType !== "mouse") e.preventDefault();
         startY = e.clientY;
         startUiValue = uiValue;
 
         document.addEventListener("pointermove", onDrag);
         document.addEventListener("pointerup", endDrag);
+        document.addEventListener("pointercancel", endDrag);
     });
 
     function onDrag(e) {
@@ -134,23 +137,29 @@ export function renderKnob(control) {
         startUiValue = null;
         document.removeEventListener("pointermove", onDrag);
         document.removeEventListener("pointerup", endDrag);
+        document.removeEventListener("pointercancel", endDrag);
     }
-    wrapper.cancelInteraction = endDrag;
 
-    knob.addEventListener("dblclick", () => {
-        if (control.readOnly) return;
-        const rawValue = control.defaultValue;
-        if (!Number.isInteger(rawValue) || rawValue < control.min || rawValue > control.max) {
-            console.error("Cannot reset knob with invalid default value:", control.canonicalId, rawValue);
-            return;
-        }
+    const applyReset = rawValue => {
         updateValue(rawValue);
         wrapper.dispatchEvent(new CustomEvent("control-update", {
+            bubbles: true,
             detail: { value: rawValue, rawValue }
         }));
-        const canonicalId = canonicalIdFor(control);
-        window.wsClient?.sendControlChange(canonicalId, rawValue);
-    });
+    };
+
+    installResetGestures(
+        knob,
+        control,
+        () => canonicalIdFor(control),
+        applyReset
+    );
+    wrapper.resetDoubleTap = knob.resetDoubleTap;
+
+    wrapper.cancelInteraction = () => {
+        endDrag();
+        wrapper.resetDoubleTap?.();
+    };
 
     return result;
 }

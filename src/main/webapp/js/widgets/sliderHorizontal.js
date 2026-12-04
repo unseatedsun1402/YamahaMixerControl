@@ -1,5 +1,5 @@
 import { canonicalIdFor } from "../utils/canonical.js";
-import { doubleTapReset } from "../utils/controls-behaviours.js";
+import { installResetGestures } from "../utils/controls-behaviours.js";
 import { getControlValueLabel } from "../utils/value-label.js";
 
 export function renderHorizontalSlider(control) {
@@ -75,7 +75,6 @@ export function renderHorizontalSlider(control) {
         }
 
         input.value = rounded;
-
         updateSlider();
 
 
@@ -109,7 +108,7 @@ export function renderHorizontalSlider(control) {
 
         setValueFromPointer(e.clientX);
 
-        e.preventDefault();
+        if (e.pointerType !== "mouse") e.preventDefault();
     });
 
     wrapper.addEventListener("pointermove", (e) => {
@@ -120,7 +119,7 @@ export function renderHorizontalSlider(control) {
 
         setValueFromPointer(e.clientX);
 
-        e.preventDefault();
+        if (e.pointerType !== "mouse") e.preventDefault();
     });
 
     wrapper.addEventListener("pointerup", (e) => {
@@ -131,18 +130,29 @@ export function renderHorizontalSlider(control) {
             wrapper.releasePointerCapture(e.pointerId);
         } catch (_) {}
 
-        e.preventDefault();
+        if (e.pointerType !== "mouse") e.preventDefault();
     });
 
     wrapper.addEventListener("pointercancel", () => {
         dragging = false;
     });
 
+    const applyReset = rawValue => {
+        control.value = rawValue;
+        input.value = rawValue;
+        updateSlider();
+        wrapper.dispatchEvent(new CustomEvent("control-update", {
+            bubbles: true,
+            detail: { value: rawValue, rawValue }
+        }));
+    };
+    const getCanonicalId = () => control.canonicalId ?? canonicalIdFor(control);
 
-    doubleTapReset(
+    installResetGestures(
         wrapper,
-        () => control.canonicalId ?? canonicalIdFor(control),
-        control.defaultValue
+        control,
+        getCanonicalId,
+        applyReset
     );
 
     wrapper.appendChild(track);

@@ -27,6 +27,9 @@ and values from the desk. A changed control layout or profile rebuilds the
 affected strip. The desk status indicator retains its latest state while
 switching banks or input/output modes.
 
+Double-click a knob or horizontal slider, or double-tap it on a touchscreen,
+to restore its default value. Touch drags are not treated as taps.
+
 Run the strip-pool and channel-detail browser tests with
 `node src\test\webapp\run-strip-pool.mjs`. They use Microsoft Edge by default;
 set `CHROME_BIN` to use another Chromium-based browser.

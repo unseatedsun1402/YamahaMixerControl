@@ -10,6 +10,7 @@
     import { buildViewRibbonFromModel } from "../../main/webapp/js/view-ribbon.js";
     import { DeskStatusWidget } from "../../main/webapp/js/widgets/liveness.js";
     import { applyControlUpdate } from "../../main/webapp/js/partial-update.js";
+    import { renderKnob } from "../../main/webapp/js/widgets/knob.js";
 
     const sent = [];
     window.channelMeters = new Map();
@@ -49,8 +50,8 @@
         slider.setPointerCapture = () => {};
         slider.querySelector(".slider-track").getBoundingClientRect =
             () => ({ left: 0, width: 100 });
-        slider.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, clientX: x }));
-        slider.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, clientX: x }));
+        slider.dispatchEvent(new PointerEvent("pointerdown", { pointerId: 1, pointerType: "mouse", clientX: x }));
+        slider.dispatchEvent(new PointerEvent("pointerup", { pointerId: 1, pointerType: "mouse", clientX: x }));
     }
 
     try {
@@ -89,6 +90,26 @@
         knob.querySelector(".knob-dial").dispatchEvent(new WheelEvent("wheel", { deltaY: -1 }));
         check(sent.at(-1).id === "input.kMix1Level.8" && sent.at(-1).value === 51,
             "knob did not use new channel and value");
+        knob.querySelector(".knob-dial").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+        check(sent.at(-1).id === "input.kMix1Level.8" && sent.at(-1).value === 64 &&
+            knob.dataset.rawValue === "64",
+            "knob double click did not reset to default");
+        const knobDial = knob.querySelector(".knob-dial");
+        knobDial.dispatchEvent(new WheelEvent("wheel", { deltaY: -1 }));
+        const beforeKnobTaps = sent.length;
+        const tapKnob = id => {
+            const options = { bubbles: true, isPrimary: true, pointerId: id, pointerType: "touch", clientY: 20 };
+            knobDial.dispatchEvent(new PointerEvent("pointerdown", options));
+            knobDial.dispatchEvent(new PointerEvent("pointerup", options));
+        };
+        tapKnob(3);
+        tapKnob(4);
+        check(sent.length === beforeKnobTaps + 1 &&
+            sent.at(-1).id === "input.kMix1Level.8" && sent.at(-1).value === 64 &&
+            knob.dataset.rawValue === "64",
+            "knob double tap did not reset to default");
+        knobDial.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+        check(sent.length === beforeKnobTaps + 1, "touch-generated double click reset the knob twice");
         const select = strip.querySelector(".group-patch select");
         select.value = "3";
         select.dispatchEvent(new Event("change"));
@@ -96,8 +117,48 @@
             "select did not use new channel");
         pointer(slider, 25);
         pointer(slider, 30);
-        check(sent.at(-1).id === "input.pan.8" && sent.at(-1).value === 64,
-            "slider reset did not use new channel");
+        check(sent.at(-1).id === "input.pan.8" && sent.at(-1).value !== 64,
+            "ordinary mouse clicks unexpectedly reset the slider");
+        slider.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+        check(sent.at(-1).id === "input.pan.8" && sent.at(-1).value === 64 &&
+            slider.querySelector("input[type=range]").value === "64",
+            "horizontal slider double click did not reset to default");
+        const tapSlider = id => {
+            const options = { bubbles: true, isPrimary: true, pointerId: id, pointerType: "touch", clientX: 25 };
+            slider.dispatchEvent(new PointerEvent("pointerdown", options));
+            slider.dispatchEvent(new PointerEvent("pointerup", options));
+        };
+        tapSlider(5);
+        tapSlider(6);
+        check(sent.at(-1).id === "input.pan.8" && sent.at(-1).value === 64 &&
+            slider.querySelector("input[type=range]").value === "64",
+            "horizontal slider double tap did not reset to default");
+        const drag = { bubbles: true, isPrimary: true, pointerId: 7, pointerType: "touch", clientX: 25 };
+        slider.dispatchEvent(new PointerEvent("pointerdown", drag));
+        slider.dispatchEvent(new PointerEvent("pointermove", { ...drag, clientX: 75 }));
+        slider.dispatchEvent(new PointerEvent("pointerup", { ...drag, clientX: 75 }));
+        tapSlider(8);
+        check(sent.at(-1).value !== 64, "a drag followed by a tap reset the slider");
+        slider.cancelInteraction();
+        const panMeta = slider.closest(".control").controlMeta;
+        panMeta.readOnly = true;
+        const beforeReadOnly = sent.length;
+        slider.dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+        tapSlider(9);
+        tapSlider(10);
+        check(sent.length === beforeReadOnly, "a read-only slider sent a reset");
+        panMeta.readOnly = false;
+        const wrappedControl = {
+            hwGroup: "input", hwSubcontrol: "gain", hwInstance: 8,
+            canonicalId: "input.gain.8", min: 0, max: 127, value: 40,
+            defaultValue: 64, readOnly: false, unit: "dB"
+        };
+        const wrappedKnob = renderKnob(wrappedControl);
+        let resetValue;
+        wrappedKnob.addEventListener("control-update", event => { resetValue = event.detail.rawValue; });
+        wrappedKnob.querySelector(".knob-dial").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+        check(resetValue === 64 && wrappedKnob.querySelector(".knob-readout").textContent === "64",
+            "readout-wrapped knob did not propagate its reset");
         pointer(eqSlider, 25);
         check(sent.at(-1).id === "input.gain.8", "EQ slider retained old channel");
         pointer(dynamicsSlider, 25);
@@ -173,7 +234,9 @@
         const muteRequest = requests().at(-1);
         const muteControl = {
             type: "TOGGLE", uiGroup: "mute", label: "Mute 1", index: 0,
-            canonicalId: "kSceneMuteMaster.kMuteMaster.0", min: 0, max: 1,
+            canonicalId: "kSceneMuteMaster.kMuteMaster.0",
+            hwGroup: "kSceneMuteMaster", hwSubcontrol: "kMuteMaster", hwInstance: 0,
+            min: 0, max: 1,
             value: 0, defaultValue: 0, readOnly: false
         };
         emit("ui-model", { contextId: "mute.0", viewType: "system-controls-view",
@@ -335,7 +398,8 @@
         const id = "kSetupCue.kCueLocInput.0";
         const control = {
             type: "SELECT", uiGroup: "monitor", label: "Input cue point", index: 0,
-            canonicalId: id, min: 0, max: 2, value: 0, defaultValue: 0, readOnly: false,
+            canonicalId: id, hwGroup: "kSetupCue", hwSubcontrol: "kCueLocInput", hwInstance: 0,
+            min: 0, max: 2, value: 0, defaultValue: 0, readOnly: false,
             options: [{ source: 0, name: "PFL" }, { source: 1, name: "AFL" },
                 { source: 2, name: "Post Pan" }]
         };
