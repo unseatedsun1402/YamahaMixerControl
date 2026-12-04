@@ -97,6 +97,7 @@
             add("TOGGLE", "input.bus-routing", `Bus ${bus}`, "INPUT_BUS_ROUTE", { sendIndex: bus });
         }
         add("FADER", "input.fader", "Fader", "INPUT_FADER", { unit: "dB" });
+        add("SELECT", "input.direct-out", "Direct Out", "INPUT_DIRECT_OUT");
         return { contextId: "channel.0", viewType: "channel-detail-view", controls };
     }
 
@@ -220,6 +221,10 @@
         const columnBottoms = Array.from(doc.querySelectorAll(".detail-column"))
             .map(column => column.getBoundingClientRect().bottom);
         const faderSection = doc.querySelector('[data-group="input.fader"], [data-group="bus.fader"]');
+        const directOutSection = doc.querySelector('[data-group="input.direct-out"]');
+        check(directOutSection &&
+            directOutSection.closest(".detail-column-left"),
+            "Direct Out should be placed in the left detail column");
         check(faderSection.getBoundingClientRect().bottom <= Math.max(...columnBottoms) + 1,
             "fader extends below the tallest detail column");
         for (const graph of doc.querySelectorAll(".gate-response-graph, .compressor-response-graph")) {
@@ -253,10 +258,23 @@
         check(dynamicsWidget.querySelector('[data-role^="DYNAMICS2_"]') === null,
             "Dynamics 1 must not contain Dynamics 2 controls");
         const dynamics2Widget = doc.querySelector('.dynamics-widget[data-block="2"]');
+        const dynamics2Advanced = dynamics2Widget.querySelector(".dynamics-advanced-controls");
+        const ratioControl = dynamics2Widget.querySelector('[data-role="DYNAMICS2_RATIO"]');
+        const ratioInBasic = dynamics2Widget.querySelector(
+            ".dynamics-basic-controls [data-role=\"DYNAMICS2_RATIO\"]"
+        );
+        const ratioShortcut = dynamics2Widget.querySelector(".dynamics-ratio-shortcut");
         check(dynamics2Widget &&
             dynamics2Widget.querySelector('[data-role^="DYNAMICS1_"]') === null &&
-            dynamics2Widget.querySelector('[data-role="DYNAMICS2_RATIO"]') === null,
-            "Dynamics 2 must not contain Dynamics 1 controls or duplicate ratio controls");
+            ratioControl &&
+            !ratioInBasic &&
+            ratioShortcut &&
+            ratioControl.closest(".dynamics-advanced-controls") === dynamics2Advanced &&
+            dynamics2Advanced.hidden,
+            "Dynamics 2 shortcut belongs in the widget and ratio belongs only in advanced");
+        dynamics2Widget.querySelector(".dynamics-advanced-toggle").click();
+        check(!dynamics2Advanced.hidden && ratioControl.offsetParent !== null,
+            "Dynamics 2 ratio is not exposed by the advanced toggle");
         for (const group of ["input.control", "channel.solo", "channel.mute", "channel.pair", "input.pan"]) {
             const section = doc.querySelector(`[data-group="${group}"]`);
             check(section?.classList.contains("detail-section-single-control"),

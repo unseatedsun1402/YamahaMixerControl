@@ -33,6 +33,20 @@ export function classifyControl(control) {
     if (control.type !== "KNOB") return "";
 
     if (
+        controlRole === "INPUT_PAN" ||
+        controlRole === "BUS_PAN"
+    ) return "knob-role-pan";
+    if (
+        controlRole?.startsWith("INPUT_EQ") ||
+        controlRole?.startsWith("DYNAMICS")
+    ) return controlRole.startsWith("DYNAMICS")
+        ? "knob-role-dyn"
+        : "knob-role-eq";
+    if (
+        controlRole === "INPUT_HA_GAIN" ||
+        controlRole === "INPUT_ATTENUATION"
+    ) return "knob-role-gain";
+    if (
         controlRole === "INPUT_SEND_LEVEL" ||
         uiGroup.startsWith("input.send") ||
         logicId.startsWith("SEND_") ||

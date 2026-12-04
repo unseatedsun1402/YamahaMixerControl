@@ -27,6 +27,21 @@ let currentSettings = {
   consoleType: "empty"
 };
 
+const uiThemeSelect = document.getElementById("ui-theme");
+if (uiThemeSelect && window.MixerThemes) {
+  uiThemeSelect.value = window.MixerThemes.getThemePreference();
+  uiThemeSelect.addEventListener("change", () => {
+    window.MixerThemes.setThemePreference(uiThemeSelect.value);
+  });
+}
+
+const consoleTypeSelect = document.getElementById("console-type");
+if (consoleTypeSelect && window.MixerThemes) {
+  consoleTypeSelect.addEventListener("change", () => {
+    window.MixerThemes.setDeskType(consoleTypeSelect.value);
+  });
+}
+
 function requestMonitorControls() {
     pendingMonitorModel = null;
     pendingMonitorBankRequest = ws.requestBank("bank.monitor");
@@ -328,6 +343,9 @@ function loadCurrentSettings(payload) {
 
   if (currentSettings.consoleType !== "empty" && consoleSelect) {
     consoleSelect.value = currentSettings.consoleType;
+  }
+  if (window.MixerThemes) {
+    window.MixerThemes.setDeskType(currentSettings.consoleType);
   }
 
   document.getElementById("safe-profile").checked =

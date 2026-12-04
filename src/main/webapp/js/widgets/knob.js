@@ -52,6 +52,7 @@ export function renderKnob(control) {
         const labeledValue = getControlValueLabel(control, raw);
         if (labeledValue) {
             readout.textContent = labeledValue;
+            window.MixerThemes?.classifyReadout(readout);
             return;
         }
         if (control.unit === "dB"
@@ -63,9 +64,11 @@ export function renderKnob(control) {
                 : (raw - control.min) / (control.max - control.min);
             const db = control.unitMin + normalized * (control.unitMax - control.unitMin);
             readout.textContent = `${db > 0 ? "+" : ""}${db.toFixed(1)} dB`;
+            window.MixerThemes?.classifyReadout(readout);
             return;
         }
         readout.textContent = String(raw);
+        window.MixerThemes?.classifyReadout(readout);
     }
 
     let uiValue = clampRaw(control.value);

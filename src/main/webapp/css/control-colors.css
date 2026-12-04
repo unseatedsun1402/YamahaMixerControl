@@ -60,3 +60,7 @@
 .knob-role-gain .knob-dial {
     border-color: var(--mix-color-knob-gain);
 }
+
+.knob-role-pan .knob-dial {
+    border-color: var(--mix-color-knob-pan, #dd5555);
+}
