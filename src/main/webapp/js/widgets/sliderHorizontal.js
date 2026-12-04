@@ -1,10 +1,21 @@
 import { canonicalIdFor } from "../utils/canonical.js";
 import { doubleTapReset } from "../utils/controls-behaviours.js";
+import { getControlValueLabel } from "../utils/value-label.js";
 
 export function renderHorizontalSlider(control) {
 
-    const wrapper = document.createElement("div");
-    wrapper.className = "slider-container";
+    const slider = document.createElement("div");
+    slider.className = "slider-container";
+    let result = slider;
+    let readout = null;
+    if (control.options?.length || control.unit) {
+        result = document.createElement("div");
+        result.className = "slider-with-readout";
+        readout = document.createElement("output");
+        readout.className = "knob-readout slider-readout";
+        readout.setAttribute("aria-label", control.label || "Control value");
+    }
+    const wrapper = slider;
 
     const track = document.createElement("div");
     track.className = "slider-track";
@@ -36,6 +47,10 @@ export function renderHorizontalSlider(control) {
 
         thumb.style.left = `${pct * 100}%`;
         fill.style.width = `${pct * 100}%`;
+        if (readout) {
+            readout.textContent = getControlValueLabel(control, val)
+                ?? String(val);
+        }
     }
 
     function setValueFromPointer(clientX) {
@@ -133,8 +148,10 @@ export function renderHorizontalSlider(control) {
     wrapper.appendChild(track);
     wrapper.appendChild(thumb);
     wrapper.appendChild(input);
+    if (readout) result.append(wrapper, readout);
+    else result = wrapper;
 
-    return wrapper;
+    return result;
 }
 
 export function updateHorizontalSlider(el, value) {
@@ -166,6 +183,13 @@ export function updateHorizontalSlider(el, value) {
 
     if (fill) {
         fill.style.width = `${pct * 100}%`;
+    }
+
+    const readout = el.querySelector(".slider-readout");
+    if (readout) {
+        readout.textContent = el.controlMeta
+            ? getControlValueLabel(el.controlMeta, value) ?? String(value)
+            : String(value);
     }
 
     el.dispatchEvent(

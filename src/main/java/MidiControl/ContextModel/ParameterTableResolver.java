@@ -19,6 +19,13 @@ public final class ParameterTableResolver {
   private static final Pattern TABLE_COMMENT =
       Pattern.compile("PRM TABLE #(\\d+(?:-\\d+)?)", Pattern.CASE_INSENSITIVE);
   private static final Pattern EXCLUDED_RANGE = Pattern.compile("(\\d+)(?:-(\\d+))?");
+  private static final Pattern DB_RANGE =
+      Pattern.compile(
+          "([+-]?\\d+(?:\\.\\d+)?)dB\\s*[-–]\\s*([+-]?\\d+(?:\\.\\d+)?)dB",
+          Pattern.CASE_INSENSITIVE);
+  private static final Pattern MSEC_RANGE =
+      Pattern.compile("(\\d+)\\s*[-–]\\s*(\\d+)\\s*m(?:illi)?s(?:ec)?",
+          Pattern.CASE_INSENSITIVE);
   private static final Map<String, List<ParameterTable>> TABLES = new ConcurrentHashMap<>();
 
   private ParameterTableResolver() {}
@@ -34,6 +41,7 @@ public final class ParameterTableResolver {
     String comment = instance.getSysex().getComment();
     String tableNumber = tableNumber(comment);
     if (tableNumber == null) {
+      decorateCommentRange(instance, control, comment);
       return;
     }
 
@@ -43,6 +51,7 @@ public final class ParameterTableResolver {
             .findFirst()
             .orElse(null);
     if (table == null) {
+      decorateCommentRange(instance, control, comment);
       return;
     }
 
@@ -67,6 +76,116 @@ public final class ParameterTableResolver {
     control.parameterTable = table.number;
     control.parameterTableName = table.name;
     control.options = options;
+  }
+
+  private static void decorateCommentRange(
+      ControlInstance instance, ViewControl control, String comment) {
+    if (comment == null) {
+      return;
+    }
+
+    Matcher dbMatcher = DB_RANGE.matcher(comment);
+    if (dbMatcher.find()) {
+      double minimumDb = Double.parseDouble(dbMatcher.group(1));
+      double maximumDb = Double.parseDouble(dbMatcher.group(2));
+      int minimumRaw = instance.getMin();
+      int maximumRaw = instance.getMax();
+
+      control.unit = "dB";
+      control.unitMin = minimumDb;
+      control.unitMax = maximumDb;
+      control.options =
+          linearOptions(
+              minimumRaw,
+              maximumRaw,
+              minimumDb,
+              maximumDb,
+              comment.toLowerCase(Locale.ROOT).contains("-inf"));
+      return;
+    }
+
+    Matcher msecMatcher = MSEC_RANGE.matcher(comment);
+    if (msecMatcher.find()) {
+      int minimumMs = Integer.parseInt(msecMatcher.group(1));
+      int maximumMs = Integer.parseInt(msecMatcher.group(2));
+      int minimumRaw = instance.getMin();
+      int maximumRaw = instance.getMax();
+      control.unit = "ms";
+      control.unitMin = (double) minimumMs;
+      control.unitMax = (double) maximumMs;
+
+      List<ChannelSource> options = new java.util.ArrayList<>();
+      if (maximumRaw == minimumRaw) {
+        ChannelSource option = new ChannelSource();
+        option.source = minimumRaw;
+        option.name = formatMs((double) minimumMs);
+        options.add(option);
+        control.options = options;
+        return;
+      }
+      for (int raw = minimumRaw; raw <= maximumRaw; raw++) {
+        double ms =
+            minimumMs
+                + ((double) (raw - minimumRaw) / (maximumRaw - minimumRaw))
+                    * (maximumMs - minimumMs);
+        ChannelSource option = new ChannelSource();
+        option.source = raw;
+        option.name = formatMs(ms);
+        options.add(option);
+      }
+      control.options = options;
+    }
+  }
+
+  private static List<ChannelSource> linearOptions(
+      int minimumRaw,
+      int maximumRaw,
+      double minimumValue,
+      double maximumValue,
+      boolean negativeInfinity) {
+    List<ChannelSource> options = new java.util.ArrayList<>();
+    if (maximumRaw == minimumRaw) {
+      ChannelSource option = new ChannelSource();
+      option.source = minimumRaw;
+      option.name = negativeInfinity ? "-InfdB" : formatDb(minimumValue);
+      options.add(option);
+      return options;
+    }
+    for (int raw = minimumRaw; raw <= maximumRaw; raw++) {
+      ChannelSource option = new ChannelSource();
+      option.source = raw;
+      if (negativeInfinity && raw == minimumRaw) {
+        option.name = "-InfdB";
+      } else {
+        double value =
+            minimumValue
+                + ((double) (raw - minimumRaw) / (maximumRaw - minimumRaw))
+                    * (maximumValue - minimumValue);
+        option.name = formatDb(value);
+      }
+      options.add(option);
+    }
+    return options;
+  }
+
+  private static String formatDb(double value) {
+    if (Math.abs(value) < 0.05) {
+      return "0.00dB";
+    }
+    return String.format(Locale.ROOT, "%+.2fdB", value).replace("+", "");
+  }
+
+  private static String formatMs(double value) {
+    if (value == 0.0) {
+      return "0 ms";
+    }
+    if (value < 1.0) {
+      return String.format(Locale.ROOT, "%.2f ms", value);
+    }
+    if (value < 10.0) {
+      return String.format(Locale.ROOT, "%.1f ms", value);
+    }
+    return String.format(Locale.ROOT, "%.0f ms", value);
   }
 
   public static String tableNumber(String comment) {

@@ -80,6 +80,25 @@ class ParameterTableResolverTest {
         "YAMAHA_M7CL", "PRM TABLE #15", 0, 120, new int[] {1, 16}, new String[] {"AD1", "AD16"});
   }
 
+  @Test
+  void exposesLinearDynamicsLabelsWithoutASeparateTable() {
+    ControlInstance attack = mapping("0 - 120msec", 0, 120);
+    ViewControl attackControl = control();
+    ParameterTableResolver.decorate("YAMAHA_01V96I", attack, attackControl);
+    assertEquals("ms", attackControl.unit);
+    assertTrue(
+        attackControl.options.stream()
+            .anyMatch(option -> option.source == 60 && "60 ms".equals(option.name)));
+
+    ControlInstance threshold = mapping("-54dB - 0dB", -540, 0);
+    ViewControl thresholdControl = control();
+    ParameterTableResolver.decorate("YAMAHA_01V96I", threshold, thresholdControl);
+    assertEquals("dB", thresholdControl.unit);
+    assertTrue(
+        thresholdControl.options.stream()
+            .anyMatch(option -> option.source == -540 && "-54.00dB".equals(option.name)));
+  }
+
   private static void assertTableOptions(
       String desk, String comment, int min, int max, int[] values, String[] names) {
     ControlInstance instance = mapping(comment, min, max);
