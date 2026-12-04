@@ -10,7 +10,7 @@
 
 .eq-widget h4 {
     margin: 0;
-    color: #ddd;
+    color: var(--mix-color-neutral-lighter);
     font-size: 0.9rem;
 }
 
@@ -18,7 +18,7 @@
     display: grid;
     gap: 4px;
 
-    color: #aaa;
+    color: var(--mix-color-text-muted);
     font-size: 0.75rem;
 }
 
@@ -26,16 +26,16 @@
     width: 100%;
     padding: 6px;
 
-    background: #171717;
-    border: 1px solid #444;
+    background: var(--mix-color-strip-inset);
+    border: 1px solid var(--mix-color-strip-border);
     border-radius: 4px;
 
-    color: #eee;
+    color: var(--mix-color-neutral-lighter);
     font-size: 0.85rem;
 }
 
 .eq-preset-status {
-    color: #fca5a5;
+    color: var(--mix-color-dynamics-text);
     font-size: 0.75rem;
 }
 
@@ -44,15 +44,15 @@
 }
 
 .eq-widget .toggle-button.active {
-    border-bottom-color: #22c55e;
+    border-bottom-color: var(--mix-color-eq-active);
 }
 
 .eq-widget input[type="range"] {
-    accent-color: #22c55e;
+    accent-color: var(--mix-color-eq-active);
 }
 
 .eq-widget .slider-fill {
-    background: #22c55e;
+    background: var(--mix-color-eq-active);
 }
 
 .eq-widget .slider-thumb {
@@ -66,8 +66,8 @@
 
     padding: 8px;
 
-    background: #222;
-    border: 1px solid #333;
+    background: var(--mix-color-neutral-dark);
+    border: 1px solid var(--mix-color-strip-inset);
     border-radius: 6px;
 }
 
@@ -79,14 +79,14 @@
     width: 100%;
     padding: 6px;
 
-    background: #1e1e1e;
+    background: var(--mix-color-strip-inset);
     border-radius: 4px;
 }
 
 .eq-band-title {
     margin-bottom: 4px;
 
-    color: #aaa;
+    color: var(--mix-color-text-muted);
     font-size: 0.75rem;
     text-align: center;
     text-transform: uppercase;
@@ -202,14 +202,14 @@
 
 .eq-detail-knob .knob-dial,
 .eq-detail-knob .knob-role-eq .knob-dial {
-    border-color: #58c7d2;
+    border-color: var(--mix-color-knob-eq);
     background:
-        radial-gradient(circle at 34% 24%, rgb(192 255 230 / 72%), transparent 48%),
-        linear-gradient(150deg, #39a85f, #267a43 60%, #15542d);
+        radial-gradient(circle at 34% 24%, var(--mix-color-knob-metal-light), transparent 48%),
+        linear-gradient(150deg, var(--mix-color-eq-active), var(--mix-color-led) 60%, var(--mix-color-fader-output-border));
 }
 
 .eq-detail-knob .knob-value {
-    background-color: #d8ffe8;
+    background-color: var(--mix-color-knob-metal-light);
 }
 
 .eq-row {

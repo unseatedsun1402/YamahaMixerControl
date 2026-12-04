@@ -1,5 +1,9 @@
 import { renderSelect } from "./select.js";
 
+function getCssColor(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
 function loadPatchMatrixCss() {
   const link = document.createElement("link");
   link.rel = "stylesheet";
@@ -187,7 +191,7 @@ function drawMatrix(container) {
     ctx.clearRect(0, 0, canvas.width, canvas.height);
 
     ctx.font = "12px Segoe UI";
-    ctx.fillStyle = "#e6e6e6";
+    ctx.fillStyle = getCssColor("--mix-color-patch-text");
     ctx.imageSmoothingEnabled = false;
     ctx.textBaseline = "top";
 
@@ -205,7 +209,7 @@ function drawMatrix(container) {
 
         const y = headerH + rowIndex * cellH;
 
-        ctx.fillStyle = "#e6e6e6";
+        ctx.fillStyle = getCssColor("--mix-color-patch-text");
         ctx.fillText(`${hidden.dataset.label} ${destNo}`, marginLeft, y + 4);
         destNo ++;
 
@@ -214,8 +218,8 @@ function drawMatrix(container) {
 
             ctx.fillStyle =
                 (col.value === current)
-                    ? "#4da3ff"
-                    : "#1a1a1c";
+                    ? getCssColor("--mix-color-patch-selected")
+                    : getCssColor("--mix-color-patch-bg");
 
             ctx.fillRect(x, y, cellW - 1, cellH - 1);
         });

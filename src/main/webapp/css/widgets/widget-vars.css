@@ -3,14 +3,14 @@
     --patch-cell-size: 32px;
     --patch-cell-height: 24px;
 
-    --patch-cell-bg: #1a1a1c;
-    --patch-cell-bg-hover: #2a2a2d;
-    --patch-cell-bg-selected: #4da3ff;
+    --patch-cell-bg: var(--mix-color-patch-bg);
+    --patch-cell-bg-hover: var(--mix-color-patch-bg-hover);
+    --patch-cell-bg-selected: var(--mix-color-patch-selected);
 
-    --patch-cell-border: #3a3a3d;
+    --patch-cell-border: var(--mix-color-patch-border);
 
-    --patch-header-bg: #242427;
-    --patch-header-text: #e6e6e6;
+    --patch-header-bg: var(--mix-color-patch-header);
+    --patch-header-text: var(--mix-color-patch-text);
 
     --patch-label-width: 120px;
 }

@@ -318,9 +318,9 @@
     gap: 3px;
     min-width: 0;
     padding: 3px 2px;
-    border: 1px solid rgb(70 83 107 / 55%);
+    border: 1px solid var(--mix-color-strip-border);
     border-radius: 3px;
-    background: rgb(12 18 28 / 24%);
+    background: var(--mix-color-section-wash);
 }
 
 .detail-send .control.control-knob {
