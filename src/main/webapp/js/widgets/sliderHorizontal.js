@@ -50,6 +50,7 @@ export function renderHorizontalSlider(control) {
         if (readout) {
             readout.textContent = getControlValueLabel(control, val)
                 ?? String(val);
+            window.MixerThemes?.classifyReadout(readout);
         }
     }
 
@@ -200,6 +201,7 @@ export function updateHorizontalSlider(el, value) {
         readout.textContent = el.controlMeta
             ? getControlValueLabel(el.controlMeta, value) ?? String(value)
             : String(value);
+        window.MixerThemes?.classifyReadout(readout);
     }
 
     el.dispatchEvent(

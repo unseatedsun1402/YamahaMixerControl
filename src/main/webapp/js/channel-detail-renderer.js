@@ -29,7 +29,9 @@ const SECTION_TITLES = {
     "channel.pair":         "Pair",
     "channel.attenuation":  "Attenuation",
     "input.patch":          "Input Patch",
-    "input.bus-routing":    "Bus Assignments"
+    "input.bus-routing":    "Bus Assignments",
+    "input.direct-out":     "Direct Out",
+    "output.direct-out":    "Direct Out"
 };
 
 /**
@@ -46,6 +48,8 @@ const SECTION_ORDER = [
     "channel.mute-groups",
     "channel.attenuation",
     "input.patch",
+    "input.direct-out",
+    "output.direct-out",
     "input.eq",
     "input.dynamics",
     "input.dynamics1",
@@ -66,7 +70,9 @@ const COLUMN_GROUPS = {
         "input.pan",
         "bus.pan",
         "channel.attenuation",
-        "input.patch"
+        "input.patch",
+        "input.direct-out",
+        "output.direct-out"
     ]),
     center: new Set([
         "input.eq",

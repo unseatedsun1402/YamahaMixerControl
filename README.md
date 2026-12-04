@@ -34,6 +34,11 @@ Run the strip-pool and channel-detail browser tests with
 `node src\test\webapp\run-strip-pool.mjs`. They use Microsoft Edge by default;
 set `CHROME_BIN` to use another Chromium-based browser.
 
+The web interface includes Modern Clean, 01V96i Green, 02R Classic, and M7CL
+Full Colour themes. The appearance choice is saved in browser local storage.
+The theme colour system and display-font credits are documented in
+[CREDITS.md](CREDITS.md).
+
 The channel detail page includes input patch selection, attenuation, send on and
 pre/post controls, and mute-group assignments where supported. On the 01V96i,
 bus assignments are separate from aux sends. On the M7CL, fixed mixes use the

@@ -1,0 +1,227 @@
+@font-face {
+    font-family: "DSEG7 Classic";
+    src: url("fonts/DSEG7Classic-Regular.woff2") format("woff2");
+    font-style: normal;
+    font-weight: 400;
+    font-display: swap;
+}
+
+:root {
+    --mix-font-lcd: var(--mix-font-interface);
+    --mix-font-numeric: var(--mix-font-readout);
+    --mix-theme-lcd-background: transparent;
+    --mix-theme-lcd-text: var(--mix-color-text);
+    --mix-theme-numeric-text: var(--mix-theme-lcd-text);
+    --mix-theme-mute-active: #e16660;
+    --mix-theme-select-active: #52d1a2;
+    --mix-theme-other-active: #e7a44c;
+    --mix-theme-knob-rim: var(--mix-color-text-dim);
+    --mix-theme-knob-shadow-dark: var(--mix-color-knob-shadow-dark);
+    --mix-theme-knob-indicator: #f5f6fa;
+    --mix-theme-knob-indicator-shadow: #101520;
+}
+
+:root[data-theme="01v96i"] {
+    --mix-color-canvas: #101511;
+    --mix-color-toolbar: #182019;
+    --mix-color-strip: #20291f;
+    --mix-color-strip-raised: #293429;
+    --mix-color-strip-inset: #101710;
+    --mix-color-strip-border: #526151;
+    --mix-color-section-border: #40503f;
+    --mix-color-text: #d9efdc;
+    --mix-color-text-muted: #b2cab5;
+    --mix-color-text-dim: #839b86;
+    --mix-color-display-blue: #174523;
+    --mix-color-display-blue-bright: #55b66a;
+    --mix-color-focus: #82cf8e;
+    --mix-color-led: #77db86;
+    --mix-color-button: #465747;
+    --mix-color-button-hover: #5b7160;
+    --mix-color-button-active: #31633a;
+    --mix-color-button-active-border: #82cf8e;
+    --mix-color-knob-eq: #75c984;
+    --mix-color-knob-dyn: #87998a;
+    --mix-color-knob-gain: #c3cbd1;
+    --mix-color-knob-send-pink: #507657;
+    --mix-color-knob-send-blue: #70a67a;
+    --mix-color-knob-send-aqua: #91b79a;
+    --mix-color-knob-send-purple: #9aaa9c;
+    --mix-font-lcd: "Courier New", monospace;
+    --mix-font-numeric: "Courier New", monospace;
+    --mix-theme-lcd-background: #07120a;
+    --mix-theme-lcd-text: #72df82;
+    --mix-theme-numeric-text: #72df82;
+}
+
+:root[data-theme="02r"] {
+    --mix-color-canvas: #0d1420;
+    --mix-color-toolbar: #101c2d;
+    --mix-color-strip: #17243a;
+    --mix-color-strip-raised: #20324b;
+    --mix-color-strip-inset: #090f1a;
+    --mix-color-strip-border: #455d7b;
+    --mix-color-section-border: #394e69;
+    --mix-color-text: #eef5ff;
+    --mix-color-text-muted: #b8c9dc;
+    --mix-color-text-dim: #8399b3;
+    --mix-color-display-blue: #153c74;
+    --mix-color-display-blue-bright: #277ed1;
+    --mix-color-focus: #58a8ed;
+    --mix-color-led: #6ac7de;
+    --mix-color-button: #304963;
+    --mix-color-button-hover: #486886;
+    --mix-color-button-active: #70402d;
+    --mix-color-button-active-border: #ea5a45;
+    --mix-color-knob-eq: #58c7d2;
+    --mix-color-knob-dyn: #7f91a3;
+    --mix-color-knob-gain: #c4ccd5;
+    --mix-color-meter-green: #65d2ff;
+    --mix-font-lcd: "Courier New", monospace;
+    --mix-font-numeric: "DSEG7 Classic", monospace;
+    --mix-theme-lcd-background: #07111e;
+    --mix-theme-lcd-text: #ff4b37;
+    --mix-theme-numeric-text: #ff4b37;
+}
+
+:root[data-theme="m7cl"] {
+    --mix-color-canvas: #11151a;
+    --mix-color-toolbar: #171d24;
+    --mix-color-strip: #252e38;
+    --mix-color-strip-raised: #303b48;
+    --mix-color-strip-inset: #171c22;
+    --mix-color-strip-border: #596573;
+    --mix-color-section-border: #47525f;
+    --mix-color-text: #f4f6f8;
+    --mix-color-text-muted: #c1c8d0;
+    --mix-color-text-dim: #929dab;
+    --mix-color-display-blue: #28527b;
+    --mix-color-display-blue-bright: #4da0d5;
+    --mix-color-focus: #ffd45a;
+    --mix-color-led: #6ce0a0;
+    --mix-color-button: #46505b;
+    --mix-color-button-hover: #5b6876;
+    --mix-color-button-active: #8e4a32;
+    --mix-color-button-active-border: #f1bd58;
+    --mix-color-knob-eq: #63bf78;
+    --mix-color-knob-dyn: #9ba4ad;
+    --mix-color-knob-gain: #d1d5db;
+    --mix-font-lcd: "Arial Narrow", Arial, sans-serif;
+    --mix-font-numeric: "Arial Narrow", Arial, sans-serif;
+    --mix-theme-lcd-background: #07130f;
+    --mix-theme-lcd-text: #f4f6f8;
+    --mix-theme-numeric-text: #f4f6f8;
+}
+
+.knob-dial,
+.knob-value,
+.knob-readout,
+.fader-readout,
+.slider-readout,
+.seven-segment-display {
+    border-radius: inherit;
+}
+
+.knob-dial {
+    border-radius: 50%;
+    overflow: hidden;
+}
+
+.knob-dial .knob-value,
+.knob-value {
+    width: 3px;
+    height: 9px;
+    left: calc(50% - 1.5px);
+    border: 1px solid var(--mix-theme-knob-indicator-shadow);
+    background: var(--mix-theme-knob-indicator);
+    box-shadow:
+        0 0 0 1px rgb(255 255 255 / 35%),
+        0 0 5px var(--mix-theme-knob-indicator-shadow);
+}
+
+.knob-readout,
+.fader-readout,
+.slider-readout,
+.seven-segment-display {
+    color: var(--mix-theme-numeric-text);
+}
+
+.knob-readout,
+.fader-readout,
+.slider-readout {
+    font-family: var(--mix-font-numeric);
+}
+
+:root[data-theme="02r"] .knob-readout:not(.numeric-display),
+:root[data-theme="02r"] .fader-readout:not(.numeric-display),
+:root[data-theme="02r"] .slider-readout:not(.numeric-display),
+:root[data-theme="02r"] .knob-readout.numeric-display,
+:root[data-theme="02r"] .fader-readout.numeric-display,
+:root[data-theme="02r"] .slider-readout.numeric-display {
+    font-family: var(--mix-font-lcd);
+}
+
+:root[data-theme="02r"] .knob-readout.numeric-display,
+:root[data-theme="02r"] .fader-readout.numeric-display,
+:root[data-theme="02r"] .slider-readout.numeric-display,
+:root[data-theme="02r"] .seven-segment-display {
+    color: var(--mix-theme-numeric-text);
+    font-family: "DSEG7 Classic", monospace;
+}
+
+:root[data-theme="02r"] .knob-readout:not(.numeric-display),
+:root[data-theme="02r"] .fader-readout:not(.numeric-display),
+:root[data-theme="02r"] .slider-readout:not(.numeric-display) {
+    color: var(--mix-theme-lcd-text);
+}
+
+:root[data-theme="01v96i"] .knob-readout,
+:root[data-theme="01v96i"] .fader-readout,
+:root[data-theme="01v96i"] .slider-readout {
+    color: var(--mix-theme-lcd-text);
+    font-family: var(--mix-font-lcd);
+}
+
+.seven-segment-display {
+    font-family: "DSEG7 Classic", monospace;
+}
+
+.toggle-button.active {
+    box-shadow:
+        inset 0 1px 0 var(--mix-color-button-inset-highlight),
+        0 0 10px var(--mix-theme-other-active);
+}
+
+.control[data-role="MUTE_MASTER"] .toggle-button.active,
+.control[data-role="INPUT_HA_PHANTOM"] .toggle-button.active,
+.control[data-role="INPUT_MUTE"] .toggle-button.active,
+.control[data-role="INPUT_SOLO"] .toggle-button.active {
+    background: var(--mix-theme-mute-active);
+    border-color: var(--mix-theme-mute-active);
+    box-shadow:
+        inset 0 1px 0 rgb(255 255 255 / 35%),
+        0 0 12px var(--mix-theme-mute-active);
+}
+
+.control.control-select select:focus,
+.control.control-select select:active {
+    border-color: var(--mix-theme-select-active);
+    box-shadow:
+        0 0 0 1px var(--mix-theme-select-active),
+        0 0 8px var(--mix-alpha-red-20);
+}
+
+.knob-role-eq .knob-dial,
+.eq-detail-knob .knob-dial {
+    border-width: 2px;
+    box-shadow:
+        inset 0 2px 3px var(--mix-color-knob-shadow-light),
+        inset 0 -3px 5px var(--mix-color-knob-shadow-dark),
+        0 0 0 1px var(--mix-theme-knob-rim),
+        0 2px 4px var(--mix-theme-knob-shadow-dark);
+}
+
+.knob-role-pan .knob-dial,
+.knob-role-matrix .knob-dial {
+    border-width: 2px;
+}

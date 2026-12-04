@@ -73,10 +73,12 @@ function createBlockWidget(section, block) {
     advanced.hidden = true;
 
     for (const [parameter, control] of controls) {
-        if (
-            BASIC_PARAMETERS.includes(parameter)
-            || BASIC_ONLY_PARAMETERS.has(parameter)
-        ) continue;
+        if (BASIC_PARAMETERS.includes(parameter)) continue;
+        if (parameter === "RATIO") {
+            advanced.appendChild(control);
+            control.classList.add("dynamics-source-control");
+            continue;
+        }
         control.classList.add("dynamics-source-control");
         advanced.appendChild(control);
     }

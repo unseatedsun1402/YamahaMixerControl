@@ -50,6 +50,7 @@ export function renderFader(control) {
         if (readout) {
             readout.textContent = getControlValueLabel(control, Number(input.value))
                 ?? String(input.value);
+            window.MixerThemes?.classifyReadout(readout);
         }
     }
 
@@ -194,6 +195,7 @@ export function updateFader(el, value) {
         readout.textContent = controlMeta
             ? getControlValueLabel(controlMeta, value) ?? String(value)
             : String(value);
+        window.MixerThemes?.classifyReadout(readout);
     }
 
     

@@ -20,7 +20,7 @@
 
 .dynamics-widget-title {
     margin: 0;
-    color: var(--mix-color-dynamics-text);
+    color: var(--mix-color-text);
     font-size: 0.85rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -60,6 +60,7 @@
 .dynamics-basic-controls .dynamics-ratio-shortcut {
     grid-column: 1 / -1;
 }
+
 
 .dynamics-advanced-toggle {
     min-height: 28px;
