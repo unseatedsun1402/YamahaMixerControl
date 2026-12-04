@@ -1,15 +1,5 @@
 package MidiControl.Server;
 
-import java.util.List;
-import java.util.Map;
-import java.util.Set;
-import java.util.concurrent.TimeUnit;
-import java.util.logging.Logger;
-
-import com.google.gson.Gson;
-import com.google.gson.JsonArray;
-import com.google.gson.JsonObject;
-
 import MidiControl.ControlServer.GuiInputHandler;
 import MidiControl.Controls.CanonicalRegistry;
 import MidiControl.Controls.ControlInstance;
@@ -17,7 +7,6 @@ import MidiControl.MidiDeviceManager.CoalesceEngine;
 import MidiControl.MidiDeviceManager.MidiDeviceDTO;
 import MidiControl.MidiDeviceManager.MidiIOManager;
 import MidiControl.MidiDeviceManager.ServerSettings;
-import MidiControl.MidiDeviceManager.Settings;
 import MidiControl.Routing.HardwareOutputRouter;
 import MidiControl.Routing.WebSocketEndpoint;
 import MidiControl.Server.EventStream.ServerEvents;
@@ -30,467 +19,475 @@ import MidiControl.SysexUtils.MappingFiles;
 import MidiControl.SysexUtils.SysexMapping;
 import MidiControl.SysexUtils.SysexMappingLoader;
 import MidiControl.SysexUtils.SysexParser;
-import MidiControl.UserInterface.UiModelService;
 import MidiControl.UserInterface.ChannelName.ChannelNameAssembler;
 import MidiControl.UserInterface.ChannelName.ChannelNameBroadcaster;
 import MidiControl.UserInterface.DTO.UiModelDTO;
 import MidiControl.UserInterface.Meter.MeterCategory;
 import MidiControl.UserInterface.Meter.MeterSource;
+import MidiControl.UserInterface.UiModelService;
+import com.google.gson.Gson;
+import com.google.gson.JsonArray;
+import com.google.gson.JsonObject;
 import jakarta.websocket.Session;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.TimeUnit;
+import java.util.logging.Logger;
 
 public class ServerRouter {
 
-    private final UiModelService uiModels;
-    private final Gson gson = new Gson();
-    private final SubscriptionManager subscriptions;
-    private final GuiInputHandler guiInputHandler;
-    private final HardwareOutputRouter outputRouter;
-    private final ServerRequestParser requestParser;
+  private final UiModelService uiModels;
+  private final Gson gson = new Gson();
+  private final SubscriptionManager subscriptions;
+  private final GuiInputHandler guiInputHandler;
+  private final HardwareOutputRouter outputRouter;
+  private final ServerRequestParser requestParser;
 
-    private long lastMeterRefreshNanos;
-    private static final Logger logger = Logger.getLogger(ServerRouter.class.getName());
-    private final MidiIOManager ioManager;
-    private volatile CanonicalRegistry registry;
-    private StateRehydrationService rehydrationService;
-    private ServerSettings serverSettings = new ServerSettings();
+  private long lastMeterRefreshNanos;
+  private static final Logger logger = Logger.getLogger(ServerRouter.class.getName());
+  private final MidiIOManager ioManager;
+  private volatile CanonicalRegistry registry;
+  private StateRehydrationService rehydrationService;
+  private ServerSettings serverSettings = new ServerSettings();
 
-    private static final long TIMEOUT_MS = 10_000;
-    private static final long METER_REFRESH_INTERVAL_NANOS =
-            TimeUnit.MILLISECONDS.toNanos(TIMEOUT_MS);
-    private static boolean debug = false;
+  private static final long TIMEOUT_MS = 10_000;
+  private static final long METER_REFRESH_INTERVAL_NANOS =
+      TimeUnit.MILLISECONDS.toNanos(TIMEOUT_MS);
+  private static boolean debug = false;
 
-    public ServerRouter(UiModelService uiModels,
-                        SubscriptionManager subscriptions,
-                        CanonicalRegistry registry,
-                        MidiIOManager ioManager)
-    {
-        this.uiModels = uiModels;
-        this.subscriptions = subscriptions;
-        this.registry = registry;
-        this.ioManager = ioManager;
-        this.outputRouter = new HardwareOutputRouter(registry, this.ioManager);
-        this.guiInputHandler = new GuiInputHandler(outputRouter);
-        this.rehydrationService = null;
-        this.requestParser = new ServerRequestParser(gson);
+  public ServerRouter(
+      UiModelService uiModels,
+      SubscriptionManager subscriptions,
+      CanonicalRegistry registry,
+      MidiIOManager ioManager) {
+    this.uiModels = uiModels;
+    this.subscriptions = subscriptions;
+    this.registry = registry;
+    this.ioManager = ioManager;
+    this.outputRouter = new HardwareOutputRouter(registry, this.ioManager);
+    this.guiInputHandler = new GuiInputHandler(outputRouter);
+    this.rehydrationService = null;
+    this.requestParser = new ServerRequestParser(gson);
+  }
+
+  public void injectApp(StateRehydrationService serv) {
+    this.rehydrationService = serv;
+  }
+
+  public void setRegistry(CanonicalRegistry registry) {
+    this.registry = registry;
+    outputRouter.setRegistry(registry);
+  }
+
+  public static void enableDebug() {
+    debug = true;
+  }
+
+  public void handleMessage(Session session, String message) {
+    ServerRequest req = requestParser.parse(message);
+
+    String type = req.type();
+    String requestId = req.requestId();
+    JsonObject payload = req.payload();
+
+    switch (type) {
+      case "get-ui-model":
+        handleGetUiModel(session, requestId, payload);
+        break;
+      case "set-control-value":
+        handleSetControlValue(session, requestId, payload);
+        break;
+      case "subscribe-context":
+        handleSubscribe(session, requestId, payload);
+        break;
+      case "unsubscribe-context":
+        handleUnsubscribe(session, requestId, payload);
+        break;
+      case "list-midi-devices":
+        handleListMidiDevices(session, requestId);
+        break;
+      case "set-midi-device":
+        handleSetMidiDevice(session, requestId, payload);
+        break;
+      case "get-settings":
+        handleGetSettings(session, requestId);
+        break;
+      case "apply-midi-settings":
+        handleApplyMidiSettings(session, requestId, payload);
+        break;
+      case "save-midi-settings":
+        handleSaveMidiSettings(session, requestId, payload);
+        break;
+      case "trigger-rehydration":
+        handleTriggerRehydration(session, requestId);
+        break;
+      case "request-meters":
+        handleRequestMeters(session, requestId, payload);
+        break;
+      case "meter-keep-alive":
+        handleMeterKeepAlive();
+        break;
+      case "request-channel-names":
+        handleRequestChannelNames(session, requestId, payload);
+        break;
+      case "register-session":
+        handleRegisterSession(session, requestId, payload);
+        break;
+      case "set-debug-flag":
+        handleSetDebugFlag(session, requestId, payload);
+        break;
+      default:
+        ServerResponses.error(session, requestId, "UNKNOWN_TYPE", "Unknown message type: " + type);
+        break;
+    }
+  }
+
+  private void handleSetDebugFlag(Session session, String requestId, JsonObject payload) {
+    String flag = payload.has("flag") ? payload.get("flag").getAsString() : null;
+
+    if ("logging-level".equals(flag)) {
+      String level = payload.has("level") ? payload.get("level").getAsString() : "info";
+      DebugController.setLoggingLevel(level);
+      logger.info(String.format("Logging level set to: %s", level));
+      ServerResponses.ackOk(session, requestId);
+      return;
     }
 
-    public void injectApp(StateRehydrationService serv){
-        this.rehydrationService = serv;
+    boolean enabled = payload.has("enabled") ? payload.get("enabled").getAsBoolean() : false;
+
+    DebugController.set(flag, enabled);
+
+    logger.info(String.format("Debug flag %s -> %s", flag, enabled));
+
+    ServerResponses.ackOk(session, requestId);
+  }
+
+  private void handleRequestChannelNames(Session session, String requestId, JsonObject payload) {
+    logger.info("Channel name request: " + requestId);
+    Map<String, String> knownNames = ChannelNameAssembler.getChannelNames();
+    Set<String> keys = knownNames.keySet();
+    for (String key : keys) {
+      WebSocketEndpoint.send(session, ChannelNameBroadcaster.toJson(key, knownNames.get(key)));
+    }
+  }
+
+  private synchronized void handleMeterKeepAlive() {
+    long now = System.nanoTime();
+    if ((now - lastMeterRefreshNanos) > METER_REFRESH_INTERVAL_NANOS
+        && rehydrationService != null) {
+      lastMeterRefreshNanos = now;
+      NotifyClients.publish(
+          ServerEvent.warning("KEEP_ALIVE", "Meter keep-alive timeout – forcing meter refresh"));
+      rehydrationService.requestMeters();
+    }
+  }
+
+  private void handleRequestMeters(Session session, String requestId, JsonObject payload) {
+    if (rehydrationService == null) {
+      ServerResponses.error(
+          session, requestId, "METERS_UNAVAILABLE", "Meter service is unavailable");
+      return;
     }
 
-    public void setRegistry(CanonicalRegistry registry) {
-        this.registry = registry;
-        outputRouter.setRegistry(registry);
-    }
-
-    public static void enableDebug(){
-        debug = true;
-    }
-
-
-    public void handleMessage(Session session, String message) {
-        ServerRequest req = requestParser.parse(message);
-
-        String type = req.type();
-        String requestId = req.requestId();
-        JsonObject payload = req.payload();
-
-        switch (type) {
-            case "get-ui-model" -> handleGetUiModel(session, requestId, payload);
-            case "set-control-value" -> handleSetControlValue(session, requestId, payload);
-            case "subscribe-context" -> handleSubscribe(session, requestId, payload);
-            case "unsubscribe-context" -> handleUnsubscribe(session, requestId, payload);
-            case "list-midi-devices" -> handleListMidiDevices(session, requestId);
-            case "set-midi-device" -> handleSetMidiDevice(session, requestId, payload);
-            case "get-settings" -> handleGetSettings(session, requestId);
-            case "apply-midi-settings" -> handleApplyMidiSettings(session, requestId, payload);
-            case "save-midi-settings" -> handleSaveMidiSettings(session, requestId, payload);
-            case "trigger-rehydration" -> handleTriggerRehydration(session, requestId);
-            case "request-meters" -> handleRequestMeters(session, requestId, payload);
-            case "meter-keep-alive" -> handleMeterKeepAlive();
-            case "request-channel-names" -> handleRequestChannelNames(session, requestId, payload);
-            case "register-session" -> handleRegisterSession(session,requestId,payload);
-            case "set-debug-flag" -> handleSetDebugFlag(session,requestId,payload);
-
-            default -> ServerResponses.error(
-                session,
-                requestId,
-                "UNKNOWN_TYPE",
-                "Unknown message type: " + type
-            );
-        }
-    }
-
-    private void handleSetDebugFlag(
-            Session session,
-            String requestId,
-            JsonObject payload)
-    {
-        String flag =
-            payload.has("flag") ? payload.get("flag").getAsString() : null;
-
-        if ("logging-level".equals(flag)) {
-            String level = payload.has("level") ? payload.get("level").getAsString() : "info";
-            DebugController.setLoggingLevel(level);
-            logger.info(String.format("Logging level set to: %s", level));
-            ServerResponses.ackOk(session, requestId);
-            return;
-        }
-
-        boolean enabled =
-            payload.has("enabled") ? payload.get("enabled").getAsBoolean() : false;
-
-        DebugController.set(flag, enabled);
-
-        logger.info(String.format(
-            "Debug flag %s -> %s",
-            flag,
-            enabled
-        ));
-
+    try {
+      int categoryCode = parseMeterCategory(payload);
+      int sourceCode = parseMeterSource(payload);
+      int startChannel = payload.get("startChannel").getAsInt();
+      int channelCount = payload.get("channelCount").getAsInt();
+      rehydrationService.requestMeters(categoryCode, sourceCode, startChannel, channelCount);
+      if (requestId != null) {
         ServerResponses.ackOk(session, requestId);
+      }
+    } catch (IllegalArgumentException | IllegalStateException exception) {
+      ServerResponses.error(session, requestId, "INVALID_METER_REQUEST", exception.getMessage());
+    } catch (NullPointerException exception) {
+      ServerResponses.error(
+          session,
+          requestId,
+          "INVALID_METER_REQUEST",
+          "category, source, startChannel, and channelCount are required");
     }
-    private void handleRequestChannelNames(Session session, String requestId, JsonObject payload) {
-        logger.info("Channel name request: " + requestId);
-        Map<String,String> knownNames = ChannelNameAssembler.getChannelNames();
-        Set<String> keys = knownNames.keySet();
-        for (String key : keys){
-            WebSocketEndpoint.send(session, ChannelNameBroadcaster.toJson(key,knownNames.get(key)));
-        }
+  }
+
+  private static int parseMeterCategory(JsonObject payload) {
+    if (!payload.has("category")) {
+      throw new IllegalArgumentException("category is required");
     }
-
-    private synchronized void handleMeterKeepAlive() {
-        long now = System.nanoTime();
-        if ((now - lastMeterRefreshNanos) > METER_REFRESH_INTERVAL_NANOS
-                && rehydrationService != null) {
-            lastMeterRefreshNanos = now;
-            NotifyClients.publish(
-                ServerEvent.warning("KEEP_ALIVE",
-                    "Meter keep-alive timeout – forcing meter refresh")
-            );
-            rehydrationService.requestMeters();
-        }
+    var value = payload.get("category");
+    MeterCategory category =
+        value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()
+            ? MeterCategory.fromInt(value.getAsInt())
+            : MeterCategory.fromName(value.getAsString());
+    if (category == MeterCategory.UNKNOWN || category == MeterCategory.DISABLE) {
+      throw new IllegalArgumentException("Unsupported meter category");
     }
+    return category.getCode();
+  }
 
-    private void handleRequestMeters(Session session, String requestId, JsonObject payload) {
-        if (rehydrationService == null) {
-            ServerResponses.error(
-                    session, requestId, "METERS_UNAVAILABLE", "Meter service is unavailable");
-            return;
-        }
-
-        try {
-            int categoryCode = parseMeterCategory(payload);
-            int sourceCode = parseMeterSource(payload);
-            int startChannel = payload.get("startChannel").getAsInt();
-            int channelCount = payload.get("channelCount").getAsInt();
-            rehydrationService.requestMeters(
-                    categoryCode, sourceCode, startChannel, channelCount);
-            if (requestId != null) {
-                ServerResponses.ackOk(session, requestId);
-            }
-        } catch (IllegalArgumentException | IllegalStateException exception) {
-            ServerResponses.error(
-                    session, requestId, "INVALID_METER_REQUEST", exception.getMessage());
-        } catch (NullPointerException exception) {
-            ServerResponses.error(
-                    session,
-                    requestId,
-                    "INVALID_METER_REQUEST",
-                    "category, source, startChannel, and channelCount are required");
-        }
+  private static int parseMeterSource(JsonObject payload) {
+    if (!payload.has("source")) {
+      throw new IllegalArgumentException("source is required");
     }
-
-    private static int parseMeterCategory(JsonObject payload) {
-        if (!payload.has("category")) {
-            throw new IllegalArgumentException("category is required");
-        }
-        var value = payload.get("category");
-        MeterCategory category = value.isJsonPrimitive()
-                && value.getAsJsonPrimitive().isNumber()
-                ? MeterCategory.fromInt(value.getAsInt())
-                : MeterCategory.fromName(value.getAsString());
-        if (category == MeterCategory.UNKNOWN || category == MeterCategory.DISABLE) {
-            throw new IllegalArgumentException("Unsupported meter category");
-        }
-        return category.getCode();
+    var value = payload.get("source");
+    if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()) {
+      int source = value.getAsInt();
+      if (source >= 0 && source <= 127) {
+        return source;
+      }
+    } else {
+      MeterSource source = MeterSource.fromName(value.getAsString());
+      if (source != MeterSource.UNKNOWN) {
+        return source.getCode();
+      }
     }
+    throw new IllegalArgumentException("Unsupported meter source");
+  }
 
-    private static int parseMeterSource(JsonObject payload) {
-        if (!payload.has("source")) {
-            throw new IllegalArgumentException("source is required");
-        }
-        var value = payload.get("source");
-        if (value.isJsonPrimitive() && value.getAsJsonPrimitive().isNumber()) {
-            int source = value.getAsInt();
-            if (source >= 0 && source <= 127) {
-                return source;
-            }
-        } else {
-            MeterSource source = MeterSource.fromName(value.getAsString());
-            if (source != MeterSource.UNKNOWN) {
-                return source.getCode();
-            }
-        }
-        throw new IllegalArgumentException("Unsupported meter source");
+  private void handleGetUiModel(Session session, String requestId, JsonObject payload) {
+
+    String uiType =
+        payload.has("uiType") ? payload.get("uiType").getAsString() : "basic-input-view";
+
+    UiModelDTO model;
+    JsonObject out = new JsonObject();
+
+    String contextId = payload.get("contextId").getAsString();
+    model = uiModels.buildUiModel(contextId, uiType);
+    out.addProperty("contextId", model.contextId);
+
+    JsonObject response = new JsonObject();
+    response.addProperty("type", "ui-model");
+    if (requestId != null) response.addProperty("requestId", requestId);
+
+    out.add("controls", gson.toJsonTree(model.controls));
+    out.add("metadata", gson.toJsonTree(model.metadata));
+    out.addProperty("viewType", uiType);
+    response.add("payload", out);
+
+    WebSocketEndpoint.send(session, response.toString());
+  }
+
+  private void handleSetControlValue(Session session, String requestId, JsonObject payload) {
+    String canonicalId = payload.get("canonicalId").getAsString();
+    int value = payload.get("value").getAsInt();
+    if (debug) logger.fine("Update from " + canonicalId + " val: " + value);
+
+    ControlInstance ci = registry.resolveCanonicalId(canonicalId);
+    if (ci != null) {
+      int previousValue = ci.getValue();
+      ci.updateValue(value);
+      guiInputHandler.handleGuiChange(canonicalId, value);
+      if (previousValue != value) {
+        subscriptions.broadcastControlUpdate(canonicalId, value, session);
+      }
+      ServerResponses.ackOk(session, requestId);
+    } else {
+      logger.warning("Unknown canonicalId in set-control-value: " + canonicalId);
+
+      NotifyClients.publish(
+          ServerEvent.error("PROTOCOL", "Unknown canonicalId received: " + canonicalId, payload));
+
+      ServerResponses.error(
+          session,
+          requestId,
+          "UNKNOWN_CANONICAL_ID",
+          "Unknown canonicalId in set-control-value: " + canonicalId);
     }
+  }
 
-    private void handleGetUiModel(Session session, String requestId, JsonObject payload) {
+  private void handleSubscribe(Session session, String requestId, JsonObject payload) {
+    String contextId = payload.get("contextId").getAsString();
+    subscriptions.subscribe(session, contextId);
+    if (debug) logger.info("Session: " + session.getId() + " subscribed to " + contextId);
+    ServerResponses.ackOk(session, requestId);
+    logger.fine("Received subscribe request from " + session.getId());
+  }
 
-        String uiType = payload.has("uiType")
-                ? payload.get("uiType").getAsString()
-                : "basic-input-view";
+  private void handleUnsubscribe(Session session, String requestId, JsonObject payload) {
+    String contextId = payload.get("contextId").getAsString();
+    subscriptions.unsubscribe(session, contextId);
+    ServerResponses.ackOk(session, requestId);
+    logger.fine("Received unsubscribe request from " + session.getId());
+  }
 
-        UiModelDTO model;
-        JsonObject out = new JsonObject();
+  private void handleListMidiDevices(Session session, String requestId) {
+    List<MidiDeviceDTO> devices = ioManager.listDeviceDTOs();
 
-        String contextId = payload.get("contextId").getAsString();
-        model = uiModels.buildUiModel(contextId, uiType);
-        out.addProperty("contextId", model.contextId);
+    JsonObject response = new JsonObject();
+    response.addProperty("type", "midi-device-list");
+    if (requestId != null) response.addProperty("requestId", requestId);
 
-        JsonObject response = new JsonObject();
-        response.addProperty("type", "ui-model");
-        if (requestId != null) response.addProperty("requestId", requestId);
-
-        out.add("controls", gson.toJsonTree(model.controls));
-        out.add("metadata", gson.toJsonTree(model.metadata));
-        out.addProperty("viewType",uiType);
-        response.add("payload", out);
-
-        WebSocketEndpoint.send(session, response.toString());
-    }
-
-    private void handleSetControlValue(Session session, String requestId, JsonObject payload) {
-        String canonicalId = payload.get("canonicalId").getAsString();
-        int value = payload.get("value").getAsInt();
-        if(debug)logger.fine("Update from " + canonicalId + " val: " + value);
-
-        ControlInstance ci = registry.resolveCanonicalId(canonicalId);
-        if (ci != null) {
-            int previousValue = ci.getValue();
-            ci.updateValue(value);
-            guiInputHandler.handleGuiChange(canonicalId, value);
-            if (previousValue != value) {
-                subscriptions.broadcastControlUpdate(canonicalId, value, session);
-            }
-            ServerResponses.ackOk(session, requestId);
-        } else {
-            logger.warning("Unknown canonicalId in set-control-value: " + canonicalId);
-            
-            NotifyClients.publish(
-                ServerEvent.error(
-                    "PROTOCOL",
-                    "Unknown canonicalId received: " + canonicalId,
-                    payload
-                )
-            );
-
-            ServerResponses.error(session, requestId, "UNKNOWN_CANONICAL_ID",
-                    "Unknown canonicalId in set-control-value: " + canonicalId);
-        }
+    JsonArray arr = new JsonArray();
+    for (MidiDeviceDTO d : devices) {
+      JsonObject o = new JsonObject();
+      o.addProperty("id", d.id);
+      o.addProperty("name", d.name);
+      o.addProperty("description", d.description);
+      o.addProperty("vendor", d.vendor);
+      o.addProperty("version", d.version);
+      o.addProperty("canInput", d.canInput);
+      o.addProperty("canOutput", d.canOutput);
+      arr.add(o);
     }
 
-    private void handleSubscribe(Session session, String requestId, JsonObject payload) {
-        String contextId = payload.get("contextId").getAsString();
-        subscriptions.subscribe(session, contextId);
-        if (debug) logger.info("Session: " + session.getId() + " subscribed to " + contextId);
-        ServerResponses.ackOk(session, requestId);
-        logger.fine("Received subscribe request from " + session.getId());
+    JsonObject payload = new JsonObject();
+    payload.add("devices", arr);
+    response.add("payload", payload);
+
+    WebSocketEndpoint.send(session, response.toString());
+  }
+
+  private void handleGetSettings(Session session, String requestId) {
+    logger.info("Getting current settings");
+    serverSettings.reloadSettings();
+    JsonObject response = new JsonObject();
+    response.addProperty("inputDeviceId", serverSettings.getInputDeviceIndex());
+    response.addProperty("inputDeviceName", serverSettings.getInputDeviceName());
+    response.addProperty("outputDeviceId", serverSettings.getOutputDeviceIndex());
+    response.addProperty("outputDeviceName", serverSettings.getOutputDeviceName());
+    response.addProperty("consoleType", serverSettings.getConsoleName());
+    try {
+      response.addProperty("throughputProfile", ioManager.getThroughputProfile().name());
+    } catch (IllegalStateException | NullPointerException e) {
+      response.addProperty("throughputProfile", "SAFE_DIN");
+    }
+    ServerResponses.ack(session, requestId, response);
+  }
+
+  private void handleSetMidiDevice(Session session, String requestId, JsonObject payload) {
+    int index = payload.get("deviceId").getAsInt();
+    boolean ok = ioManager.trySetOutputDevice(index);
+
+    ServerResponses.ackStatus(session, requestId, ok);
+
+    if (ok) {
+      logger.info("Session[" + session.getId() + "] selected MIDI output device index " + index);
+
+      NotifyClients.publish(
+          ServerEvent.info("MIDI", "MIDI output device switched to index " + index));
+    } else {
+      logger.warning(
+          "Session[" + session.getId() + "] failed to select MIDI output device index " + index);
+
+      NotifyClients.publish(
+          ServerEvent.error("MIDI", "Failed to select MIDI output device index " + index, payload));
+    }
+  }
+
+  private boolean handleApplyMidiSettings(Session session, String requestId, JsonObject payload) {
+    logger.info("Applying new settings " + payload.toString());
+    int newInput = payload.get("inputDeviceId").getAsInt();
+    int newOutput = payload.get("outputDeviceId").getAsInt();
+    String mappingString = payload.get("consoleType").getAsString();
+    boolean safeprofile = payload.has("safeprofile") && payload.get("safeprofile").getAsBoolean();
+    boolean mainprofile = payload.has("mainprofile") && payload.get("mainprofile").getAsBoolean();
+    boolean highprofile = payload.has("highprofile") && payload.get("highprofile").getAsBoolean();
+
+    boolean outOk = ioManager.trySetOutputDevice(newOutput);
+    boolean inOk = ioManager.trySetInputDevice(newInput);
+
+    if (safeprofile)
+      ioManager.setThroughputProfile(
+          MidiControl.MidiDeviceManager.MidiSendEngine.ThroughputProfile.SAFE_DIN);
+    else if (mainprofile)
+      ioManager.setThroughputProfile(
+          MidiControl.MidiDeviceManager.MidiSendEngine.ThroughputProfile.FAST_USB);
+    else if (highprofile)
+      ioManager.setThroughputProfile(
+          MidiControl.MidiDeviceManager.MidiSendEngine.ThroughputProfile.FAST_RTP);
+    else
+      ioManager.setThroughputProfile(
+          MidiControl.MidiDeviceManager.MidiSendEngine.ThroughputProfile.SAFE_DIN);
+
+    List<SysexMapping> newMappings =
+        SysexMappingLoader.loadMappingsFromResource(MappingFiles.getFilePathByKey(mappingString));
+    if (newMappings != null) {
+      this.registry.reloadMappings(newMappings, new SysexParser(newMappings), mappingString);
+      outputRouter.setRegistry(registry);
+      CoalesceEngine coalesceEngine = ioManager.getCoalesceEngine();
+      if (coalesceEngine != null) coalesceEngine.onChange(mappingString);
+      logger.info("New registry loaded " + mappingString);
+      ServerEvents.registryChanged(mappingString, Long.toString(System.currentTimeMillis()));
+    } else {
+      NotifyClients.publish(
+          ServerEvent.error(
+              "MAPPING", "Failed to load SYSEX mappings for console type " + mappingString));
     }
 
-    private void handleUnsubscribe(Session session, String requestId, JsonObject payload) {
-        String contextId = payload.get("contextId").getAsString();
-        subscriptions.unsubscribe(session, contextId);
-        ServerResponses.ackOk(session, requestId);
-        logger.fine("Received unsubscribe request from " + session.getId());
+    JsonObject p = new JsonObject();
+    p.addProperty("type", "apply-settings");
+    p.addProperty("midi_status", (inOk && outOk) ? "ok" : "error");
+    p.addProperty("mapping_status", (newMappings != null) ? "ok" : "error");
+    ServerResponses.ack(session, requestId, p);
+
+    return (inOk && outOk && (newMappings != null));
+  }
+
+  private void handleTriggerRehydration(Session session, String requestId) {
+    if (rehydrationService == null) {
+      ServerResponses.error(
+          session, requestId, "REHYDRATION_UNAVAILABLE", "Rehydration service is unavailable");
+      return;
+    }
+    if (!ioManager.hasValidDevices()) {
+      ServerResponses.error(
+          session, requestId, "REHYDRATION_UNAVAILABLE", "No valid MIDI devices are open");
+      return;
     }
 
-    private void handleListMidiDevices(Session session, String requestId) {
-        List<MidiDeviceDTO> devices = ioManager.listDeviceDTOs();
+    logger.info("Rehydration manually triggered from settings page");
+    rehydrationService.rehydrate();
+    ServerResponses.ackOk(session, requestId);
+  }
 
-        JsonObject response = new JsonObject();
-        response.addProperty("type", "midi-device-list");
-        if (requestId != null) response.addProperty("requestId", requestId);
+  private void handleSaveMidiSettings(Session session, String requestId, JsonObject payload) {
+    logger.info("Saving settings " + payload.toString());
+    int newInput = payload.get("inputDeviceId").getAsInt();
+    int newOutput = payload.get("outputDeviceId").getAsInt();
+    String consoleName = payload.get("consoleType").getAsString();
 
-        JsonArray arr = new JsonArray();
-        for (MidiDeviceDTO d : devices) {
-            JsonObject o = new JsonObject();
-            o.addProperty("id", d.id);
-            o.addProperty("name", d.name);
-            o.addProperty("description", d.description);
-            o.addProperty("vendor", d.vendor);
-            o.addProperty("version", d.version);
-            o.addProperty("canInput", d.canInput);
-            o.addProperty("canOutput", d.canOutput);
-            arr.add(o);
-        }
-
-        JsonObject payload = new JsonObject();
-        payload.add("devices", arr);
-        response.add("payload", payload);
-
-        WebSocketEndpoint.send(session, response.toString());
-    }
-
-    private void handleGetSettings(Session session, String requestId) {
-        logger.info("Getting current settings");
-        serverSettings.reloadSettings();
+    if (handleApplyMidiSettings(session, requestId, payload)) {
+      String inputName =
+          ioManager.getMidiIn() != null && ioManager.getMidiIn().getDeviceInfo() != null
+              ? ioManager.getMidiIn().getDeviceInfo().getName()
+              : "Unknown";
+      String outputName =
+          ioManager.getMidiOut() != null && ioManager.getMidiOut().getDeviceInfo() != null
+              ? ioManager.getMidiOut().getDeviceInfo().getName()
+              : "Unknown";
+      serverSettings.newSettings(newInput, inputName, newOutput, outputName, consoleName);
+      boolean saved = serverSettings.saveSettings();
+      if (saved) {
         JsonObject response = new JsonObject();
         response.addProperty("inputDeviceId", serverSettings.getInputDeviceIndex());
         response.addProperty("inputDeviceName", serverSettings.getInputDeviceName());
         response.addProperty("outputDeviceId", serverSettings.getOutputDeviceIndex());
         response.addProperty("outputDeviceName", serverSettings.getOutputDeviceName());
         response.addProperty("consoleType", serverSettings.getConsoleName());
-        try {
-            response.addProperty(
-                "throughputProfile",
-                ioManager.getThroughputProfile().name());
-        } catch (IllegalStateException | NullPointerException e) {
-            response.addProperty("throughputProfile", "SAFE_DIN");
-        }
+        response.addProperty("throughputProfile", ioManager.getThroughputProfile().name());
         ServerResponses.ack(session, requestId, response);
+        logger.info("Settings saved successfully");
+      } else {
+        ServerResponses.error(session, requestId, "SAVE_FAILED", "Failed to save settings to file");
+        logger.warning("Settings save verification failed");
+      }
+    } else {
+      JsonObject response = new JsonObject();
+      response.addProperty("status", "error");
+      response.addProperty("reason", "Failed to apply settings");
+      ServerResponses.ack(session, requestId, response);
+      logger.warning("Failed to save settings, configuration not accepted: " + payload);
     }
+  }
 
-    private void handleSetMidiDevice(Session session, String requestId, JsonObject payload) {
-        int index = payload.get("deviceId").getAsInt();
-        boolean ok = ioManager.trySetOutputDevice(index);
+  private void handleRegisterSession(Session session, String requestId, JsonObject payload) {
+    String sessionType = payload.get("sessionType").getAsString();
+    subscriptions.registerSessionType(session, sessionType);
+    ServerResponses.ackOk(session, requestId);
+  }
 
-        ServerResponses.ackStatus(session, requestId, ok);
-
-        if (ok) {
-            logger.info("Session[" + session.getId() + "] selected MIDI output device index " + index);
-
-            NotifyClients.publish(
-                ServerEvent.info(
-                    "MIDI",
-                    "MIDI output device switched to index " + index
-                )
-            );
-        } else {
-            logger.warning("Session[" + session.getId() + "] failed to select MIDI output device index " + index);
-
-            NotifyClients.publish(
-                ServerEvent.error(
-                    "MIDI",
-                    "Failed to select MIDI output device index " + index,
-                    payload
-                )
-            );
-        }
-    }
-
-    private boolean handleApplyMidiSettings(Session session, String requestId, JsonObject payload) {
-        logger.info("Applying new settings "+payload.toString());
-        int newInput = payload.get("inputDeviceId").getAsInt();
-        int newOutput = payload.get("outputDeviceId").getAsInt();
-        String mappingString = payload.get("consoleType").getAsString();
-        boolean safeprofile =
-            payload.has("safeprofile") && payload.get("safeprofile").getAsBoolean();
-        boolean mainprofile =
-            payload.has("mainprofile") && payload.get("mainprofile").getAsBoolean();
-        boolean highprofile =
-            payload.has("highprofile") && payload.get("highprofile").getAsBoolean();
-
-        boolean outOk = ioManager.trySetOutputDevice(newOutput);
-        boolean inOk = ioManager.trySetInputDevice(newInput);
-
-        if (safeprofile) ioManager.setThroughputProfile(MidiControl.MidiDeviceManager.MidiSendEngine.ThroughputProfile.SAFE_DIN);
-        else if (mainprofile) ioManager.setThroughputProfile(MidiControl.MidiDeviceManager.MidiSendEngine.ThroughputProfile.FAST_USB);
-        else if (highprofile) ioManager.setThroughputProfile(MidiControl.MidiDeviceManager.MidiSendEngine.ThroughputProfile.FAST_RTP);
-        else ioManager.setThroughputProfile(MidiControl.MidiDeviceManager.MidiSendEngine.ThroughputProfile.SAFE_DIN);
-        
-        List<SysexMapping> newMappings = SysexMappingLoader.loadMappingsFromResource(MappingFiles.getFilePathByKey(mappingString));
-        if (newMappings != null ){
-            this.registry.reloadMappings(newMappings, new SysexParser(newMappings), mappingString);
-            outputRouter.setRegistry(registry);
-            CoalesceEngine coalesceEngine = ioManager.getCoalesceEngine();
-            if(coalesceEngine!= null) coalesceEngine.onChange(mappingString);
-            logger.info("New registry loaded "+ mappingString);
-            ServerEvents.registryChanged(mappingString,Long.toString(System.currentTimeMillis()));
-        }
-        else{
-            NotifyClients.publish(
-                ServerEvent.error(
-                    "MAPPING",
-                    "Failed to load SYSEX mappings for console type " + mappingString
-                )
-            );
-        }
-
-        JsonObject p = new JsonObject();
-        p.addProperty("type", "apply-settings");
-        p.addProperty("midi_status", (inOk && outOk) ? "ok" : "error");
-        p.addProperty("mapping_status", (newMappings != null) ? "ok" : "error");
-        ServerResponses.ack(session, requestId, p);
-
-        return ( inOk && outOk && (newMappings != null) );
-    }
-
-    private void handleTriggerRehydration(Session session, String requestId) {
-        if (rehydrationService == null) {
-            ServerResponses.error(
-                    session, requestId, "REHYDRATION_UNAVAILABLE", "Rehydration service is unavailable");
-            return;
-        }
-        if (!ioManager.hasValidDevices()) {
-            ServerResponses.error(
-                    session, requestId, "REHYDRATION_UNAVAILABLE", "No valid MIDI devices are open");
-            return;
-        }
-
-        logger.info("Rehydration manually triggered from settings page");
-        rehydrationService.rehydrate();
-        ServerResponses.ackOk(session, requestId);
-    }
-
-    private void handleSaveMidiSettings(Session session, String requestId, JsonObject payload) {
-        logger.info("Saving settings "+payload.toString());
-        int newInput = payload.get("inputDeviceId").getAsInt();
-        int newOutput = payload.get("outputDeviceId").getAsInt();
-        String consoleName = payload.get("consoleType").getAsString();
-
-        if(handleApplyMidiSettings(session, requestId, payload)){
-                String inputName = ioManager.getMidiIn() != null && ioManager.getMidiIn().getDeviceInfo() != null 
-                    ? ioManager.getMidiIn().getDeviceInfo().getName() 
-                    : "Unknown";
-                String outputName = ioManager.getMidiOut() != null && ioManager.getMidiOut().getDeviceInfo() != null 
-                    ? ioManager.getMidiOut().getDeviceInfo().getName() 
-                    : "Unknown";
-                serverSettings.newSettings(newInput, inputName, newOutput, outputName, consoleName);
-            boolean saved = serverSettings.saveSettings();
-            if (saved) {
-                JsonObject response = new JsonObject();
-                response.addProperty("inputDeviceId", serverSettings.getInputDeviceIndex());
-                response.addProperty("inputDeviceName", serverSettings.getInputDeviceName());
-                response.addProperty("outputDeviceId", serverSettings.getOutputDeviceIndex());
-                response.addProperty("outputDeviceName", serverSettings.getOutputDeviceName());
-                response.addProperty("consoleType", serverSettings.getConsoleName());
-                response.addProperty(
-                    "throughputProfile",
-                    ioManager.getThroughputProfile().name());
-                ServerResponses.ack(session, requestId, response);
-                logger.info("Settings saved successfully");
-            } else {
-                ServerResponses.error(session, requestId, "SAVE_FAILED", "Failed to save settings to file");
-                logger.warning("Settings save verification failed");
-            }
-        }
-        else{
-            JsonObject response = new JsonObject();
-            response.addProperty("status", "error");
-            response.addProperty("reason", "Failed to apply settings");
-            ServerResponses.ack(session, requestId, response);
-            logger.warning("Failed to save settings, configuration not accepted: "+payload);
-        }
-    }
-
-    private void handleRegisterSession(Session session, String requestId, JsonObject payload) {
-        String sessionType = payload.get("sessionType").getAsString();
-        subscriptions.registerSessionType(session, sessionType);
-        ServerResponses.ackOk(session, requestId);
-    }
-
-    public HardwareOutputRouter getOutputRouter() {
-        return outputRouter;
-    }
+  public HardwareOutputRouter getOutputRouter() {
+    return outputRouter;
+  }
 }

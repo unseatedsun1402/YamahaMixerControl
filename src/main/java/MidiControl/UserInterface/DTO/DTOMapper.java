@@ -46,6 +46,8 @@ public class DTOMapper {
     dto.unit = vc.unit;
     dto.unitMin = vc.unitMin;
     dto.unitMax = vc.unitMax;
+    dto.parameterTable = vc.parameterTable;
+    dto.parameterTableName = vc.parameterTableName;
 
     dto.controlRole = vc.controlRole;
     dto.sendIndex = vc.sendIndex;

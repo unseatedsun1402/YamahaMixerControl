@@ -242,30 +242,31 @@ public class NrpnLearnMain {
         for (Cc cc : messages) {
             ChannelState state = channels.computeIfAbsent(cc.channel, ignored -> new ChannelState());
             switch (cc.controller) {
-                case 99 -> {
+                case 99:
                     flush(state, observations, cc.channel);
                     state.msb = cc.value;
                     state.nrpn = true;
-                }
-                case 98 -> {
+                    break;
+                case 98:
                     flush(state, observations, cc.channel);
                     state.lsb = cc.value;
                     state.nrpn = true;
-                }
-                case 101, 100 -> {
+                    break;
+                case 101:
+                case 100:
                     flush(state, observations, cc.channel);
                     state.nrpn = false;
                     state.msb = -1;
                     state.lsb = -1;
-                }
-                case 6 -> {
+                    break;
+                case 6:
                     flush(state, observations, cc.channel);
                     if (state.nrpn && state.msb >= 0 && state.lsb >= 0) {
                         state.pendingAddress = (state.msb << 7) | state.lsb;
                         state.pendingMsb = cc.value;
                     }
-                }
-                case 38 -> {
+                    break;
+                case 38:
                     if (state.pendingMsb >= 0) {
                         state.pendingLsb = cc.value;
                         flush(state, observations, cc.channel);
@@ -276,8 +277,9 @@ public class NrpnLearnMain {
                                 ignored -> new Observation(cc.channel + 1, address))
                                 .addLsb(cc.value);
                     }
-                }
-                default -> { }
+                    break;
+                default:
+                    break;
             }
         }
         channels.forEach((channel, state) -> flush(state, observations, channel));

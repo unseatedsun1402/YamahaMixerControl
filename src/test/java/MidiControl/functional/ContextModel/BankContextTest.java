@@ -1,6 +1,7 @@
 package MidiControl.functional.ContextModel;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import MidiControl.ContextModel.BankCatalog;
@@ -44,5 +45,16 @@ public class BankContextTest {
     BankContext testBank = new BankContext();
     testCatalog.addBankContext("testKey", testBank);
     assertEquals(null, testCatalog.getBank("doesNotExist"));
+  }
+
+  @Test
+  public void patchCatalogUsesPhysicalBanksWithoutGenericOutput() {
+    BankCatalog testCatalog = new BankCatalog();
+
+    assertFalse(testCatalog.getAllBanks().containsKey("bank.outputs"));
+    assertTrue(testCatalog.getAllBanks().containsKey("bank.inputs"));
+    assertTrue(testCatalog.getAllBanks().containsKey("bank.slot"));
+    assertTrue(testCatalog.getAllBanks().containsKey("bank.omni"));
+    assertTrue(testCatalog.getAllBanks().containsKey("bank.digital2tr"));
   }
 }

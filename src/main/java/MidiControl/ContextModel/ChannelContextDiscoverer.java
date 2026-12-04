@@ -33,7 +33,9 @@ public class ChannelContextDiscoverer implements ContextDiscoverer {
           "kEffectInput",
           "kPatchInInput",
           "kPatchInInsertIn",
-          "kPatchInInsertOut");
+          "kPatchInInsertOut",
+          "kDirectOut",
+          "kInputDirectOut");
 
   private static final Set<String> DETAIL_GROUPS =
       Set.of(

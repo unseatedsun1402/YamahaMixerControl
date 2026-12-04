@@ -27,6 +27,8 @@ public class ViewControlDTO {
   public String unit;
   public Double unitMin;
   public Double unitMax;
+  public String parameterTable;
+  public String parameterTableName;
 
   public String controlRole;
   public Integer sendIndex;

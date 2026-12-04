@@ -76,6 +76,8 @@ public class ChannelDetailViewBuilderTest {
             .label);
     assertEquals(Set.of("kSetupSoloChOn.kSoloChOn.39"), ids(controls, "INPUT_SOLO"));
     assertEquals(Set.of("kChannelInput.kChannelIn.39"), ids(controls, "INPUT_PATCH"));
+    assertEquals(
+        Set.of("kDirectOut.kDirectOutIndex.31"), ids(input(registry, 31), "INPUT_DIRECT_OUT"));
     ViewControl patch =
         controls.stream()
             .filter(c -> "INPUT_PATCH".equals(c.controlRole))
@@ -155,6 +157,12 @@ public class ChannelDetailViewBuilderTest {
 
     assertEquals(Set.of("kSetupCueInput.kCueOn.55"), ids(controls, "INPUT_SOLO"));
     assertEquals(Set.of("kPatchInInput.kPatchIn.55"), ids(controls, "INPUT_PATCH"));
+    assertEquals(Set.of("kInputDirectOut.kDirectOutOn.55"), ids(controls, "INPUT_DIRECT_OUT_ON"));
+    assertEquals(
+        Set.of("kInputDirectOut.kDirectOutLocation.55"),
+        ids(controls, "INPUT_DIRECT_OUT_LOCATION"));
+    assertEquals(
+        Set.of("kInputDirectOut.kDirectOutLevel.55"), ids(controls, "INPUT_DIRECT_OUT_LEVEL"));
     for (int n = 1; n <= 16; n++) {
       assertTrue(ids(controls, "INPUT_SEND_LEVEL").contains("kInputToMix.kMix" + n + "Level.55"));
       assertTrue(ids(controls, "INPUT_SEND_ON").contains("kInputToMix.kMix" + n + "On.55"));

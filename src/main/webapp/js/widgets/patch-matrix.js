@@ -53,11 +53,6 @@ export function renderPatchMatrixOverlay(container) {
         console.info("Rendering Patch Matrix");
     }
 
-    if (!container._channelMap) {
-        console.error("Channel map does not exist and it should!");
-        return;
-    }
-
     const canvas = document.createElement("canvas");
     canvas.className = "patch-matrix-canvas";
     container._canvas = canvas;
@@ -68,10 +63,12 @@ export function renderPatchMatrixOverlay(container) {
     const btnDefault = createMacroButton("Patch Default", () => {
         container._lastPatchState = snapshotPatchState(container);
 
-        const { rows } = container._canvasState;
-        rows.forEach(([canonicalId, hidden], index) => {
+        const { rows, visibleColumns } = container._canvasState;
+        rows.forEach(([canonicalId, hidden], rowIndex) => {
             const sel = hidden.querySelector("select");
-            sel.value = hidden.dataset.default;
+            const sourceIndex = getPatchDefaultValue(sel, visibleColumns, rowIndex);
+            if (sourceIndex === null) return;
+            sel.value = String(sourceIndex);
             sel.dispatchEvent(new Event("change"));
             hidden.dispatchEvent(new CustomEvent("control-update", { detail: { value: Number(sel.value) } }));
         });
@@ -126,48 +123,48 @@ export function renderPatchMatrixOverlay(container) {
 
     const anyHidden = rows[0][1];
     const select = anyHidden.querySelector("select");
+    if (!select || select.options.length === 0) {
+        canvas.remove();
+        scroll.remove();
+        macroBar.remove();
+        console.warn("Patch matrix has no valid source values");
+        return;
+    }
 
     const minSrc = Number(select.options[0].value);
     const maxSrc = Number(select.options[select.options.length - 1].value);
 
-    const visibleColumns = [];
-
-    for (let src = minSrc; src <= maxSrc; src++) {
-
-        const entry = container._channelMap.find(
-            entry =>
-                (Object.prototype.hasOwnProperty.call(entry, "source") &&
-                    entry.source === src) ||
-                (Object.prototype.hasOwnProperty.call(entry, "destination") &&
-                    entry.destination === src)
-        );
-
-        const name = entry?.name ?? `S${src}`;
-
-        if (name.toUpperCase() === "NA") {
-            continue;
-        }
-
-        visibleColumns.push({
-            value: src,
-            name
+    const columnMap = new Map();
+    rows.forEach(([, hidden]) => {
+        const rowSelect = hidden.querySelector("select");
+        [...(rowSelect?.options ?? [])].forEach(option => {
+            if (option.text.toUpperCase() === "NA") return;
+            const value = Number(option.value);
+            if (!columnMap.has(value)) {
+                columnMap.set(value, option.text);
+            }
         });
-    }
+    });
+    const visibleColumns = [...columnMap.entries()]
+        .sort((left, right) => left[0] - right[0])
+        .map(([value, name]) => ({ value, name }));
 
     const cellW = 52;
     const cellH = 24;
     const labelW = 120;
+    const headerH = 24;
+    const marginLeft = 24;
 
     const dpr = window.devicePixelRatio || 1;
 
-    canvas.width = (labelW + visibleColumns.length * cellW) * dpr;
-    canvas.height = (rows.length * cellH) * dpr;
+    canvas.width = (marginLeft + labelW + visibleColumns.length * cellW) * dpr;
+    canvas.height = (headerH + rows.length * cellH) * dpr;
 
     canvas.style.width =
-        (labelW + visibleColumns.length * cellW) + "px";
+        (marginLeft + labelW + visibleColumns.length * cellW) + "px";
 
     canvas.style.height =
-    rows.length * cellH + "px";
+        (headerH + rows.length * cellH) + "px";
 
     ctx.scale(dpr, dpr);
 
@@ -231,9 +228,15 @@ function drawMatrix(container) {
 
         visibleColumns.forEach((col, columnIndex) => {
             const x = marginLeft + labelW + columnIndex * cellW;
+            const validOptions = [...hiddenSelect.options]
+                .filter(option => option.text.toUpperCase() !== "NA")
+                .map(option => Number(option.value));
+            const valid = validOptions.includes(col.value);
 
             ctx.fillStyle =
-                (col.value === current)
+                (!valid)
+                    ? getCssColor("--mix-color-patch-bg")
+                    : (col.value === current)
                     ? getCssColor("--mix-color-patch-selected")
                     : getCssColor("--mix-color-patch-bg");
 
@@ -281,6 +284,18 @@ function attachCanvasEvents(container) {
             console.error("No hidden select for row", rowIndex);
             return;
         }
+        const valid = [...hiddenSelect.options].some(
+            option => Number(option.value) === srcIndex
+                && option.text.toUpperCase() !== "NA"
+        );
+        if (!valid) {
+            console.warn("Patch source is not valid for this destination", {
+                srcIndex,
+                rowIndex,
+                canonicalId: rows[rowIndex][0]
+            });
+            return;
+        }
 
         hiddenSelect.value = String(srcIndex);
         hiddenSelect.dispatchEvent(new Event("change",{bubbles:true}));
@@ -324,4 +339,35 @@ function statesDiffer(a, b) {
     if (!a || !b) return true;
     if (a.length !== b.length) return true;
     return a.some((v, i) => v !== b[i]);
+}
+
+export function getPatchDefaultValue(select, visibleColumns, rowIndex) {
+    if (!select) return null;
+
+    const validOptions = [...select.options]
+        .filter(option => option.text.toUpperCase() !== "NA")
+        .map(option => Number(option.value));
+
+    if (validOptions.length === 0) return null;
+
+    const columnValue = visibleColumns?.[rowIndex + 1]?.value;
+    if (columnValue !== undefined && validOptions.includes(columnValue)) {
+        return columnValue;
+    }
+
+    return validOptions[rowIndex] ?? null;
+}
+
+function restorePatchState(container, previousState) {
+    const { rows } = container._canvasState;
+    rows.forEach(([, hidden], rowIndex) => {
+        const sel = hidden.querySelector("select");
+        if (!sel || previousState[rowIndex] === undefined) return;
+        sel.value = String(previousState[rowIndex]);
+        sel.dispatchEvent(new Event("change"));
+        hidden.dispatchEvent(new CustomEvent("control-update", {
+            detail: { value: previousState[rowIndex] }
+        }));
+    });
+    drawMatrix(container);
 }

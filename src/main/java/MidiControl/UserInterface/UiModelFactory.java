@@ -1,6 +1,7 @@
 package MidiControl.UserInterface;
 
 import MidiControl.ContextModel.*;
+import MidiControl.ContextModel.ParameterTableResolver;
 import MidiControl.Controls.CanonicalRegistry;
 import MidiControl.UserInterface.DTO.*;
 import java.util.List;
@@ -45,6 +46,10 @@ public class UiModelFactory {
     }
 
     List<ViewControl> controls = viewBuilder.build(ctx, registry, suffix);
+    for (ViewControl control : controls) {
+      ParameterTableResolver.decorate(
+          registry.getDeskType(), registry.resolveCanonicalId(control.canonicalId), control);
+    }
     if (debug)
       logger.fine(
           String.format(

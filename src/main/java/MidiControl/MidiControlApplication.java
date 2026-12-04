@@ -1,6 +1,5 @@
 package MidiControl;
 
-import MidiControl.ContextModel.PatchViewBuilder;
 import MidiControl.Routing.WebSocketEndpoint;
 import MidiControl.Routing.WebSocketPeerAddressFilter;
 import MidiControl.Server.MidiServerListener;
@@ -11,7 +10,6 @@ import MidiControl.Services.LocalServiceDiscovery;
 import MidiControl.Services.MidiControlCompatibilityFilter;
 import MidiControl.Services.SetSystemPasswordServlet;
 import MidiControl.SystemTools.ConfigDirectoryProvider;
-import jakarta.servlet.http.HttpServlet;
 import java.awt.GraphicsEnvironment;
 import java.io.IOException;
 import java.net.InetAddress;
@@ -152,16 +150,6 @@ public class MidiControlApplication {
     registration.addUrlPatterns("/endpoint");
     registration.setOrder(1);
     return registration;
-  }
-
-  @Bean
-  ServletRegistrationBean<HttpServlet> sourceMapServlet() {
-    return new ServletRegistrationBean<>(new PatchViewBuilder.SourceMapServlet(), "/source-map");
-  }
-
-  @Bean
-  ServletRegistrationBean<HttpServlet> destinationMapServlet() {
-    return new ServletRegistrationBean<>(new PatchViewBuilder.DestinationMapServlet(), "/dest-map");
   }
 
   @Bean
