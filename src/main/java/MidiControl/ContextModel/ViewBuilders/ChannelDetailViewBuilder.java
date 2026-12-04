@@ -205,63 +205,10 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
         // --- EQ (4 bands x G/F/Q) ---
         addInputEqControls(result, registry, channelIndex, viewSuffix);
 
-        // --- Gate / Dynamics 1 ---
-        ControlInstance gate = registry.find(channelIndex, "kInputDynamics1", "kDynaOn");
-        if (gate == null) {
-            gate = registry.find(channelIndex, "kInputGate", "kGateOn");
-        }
-        if (gate != null) {
-            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
-                    gate, "GATE_ON", "input.dynamics", "Gate",
-                    ControlType.TOGGLE, VIEW_TYPE, viewSuffix,
-                    "DYNAMICS1_ON", null));
-        }
-
-        ControlInstance gateThreshold =
-                registry.find(channelIndex, "kInputDynamics1", "kDynaThreshold");
-        if (gateThreshold == null) {
-            gateThreshold = registry.find(channelIndex, "kInputGate", "kGateThreshold");
-        }
-        if (gateThreshold != null) {
-            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
-                    gateThreshold, "GATE_THRESHOLD", "input.dynamics", "Gate Threshold",
-                    ControlType.SLIDER_HORIZONTAL, VIEW_TYPE, viewSuffix,
-                    "DYNAMICS1_THRESHOLD", null));
-        }
-
-        // --- Compressor / Dynamics 2 ---
-        ControlInstance compOn = registry.find(channelIndex, "kInputDynamics2", "kDynaOn");
-        if (compOn == null) {
-            compOn = registry.find(channelIndex, "kInputComp", "kCompOn");
-        }
-        if (compOn != null) {
-            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
-                    compOn, "COMP_ON", "input.dynamics", "Comp",
-                    ControlType.TOGGLE, VIEW_TYPE, viewSuffix,
-                    "DYNAMICS2_ON", null));
-        }
-
-        ControlInstance compRatio = registry.find(channelIndex, "kInputDynamics2", "kDynaRatio");
-        if (compRatio == null) {
-            compRatio = registry.find(channelIndex, "kInputComp", "kCompRatio");
-        }
-        if (compRatio != null) {
-            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
-                    compRatio, "COMP_RATIO", "input.dynamics", "Ratio",
-                    ControlType.SLIDER_HORIZONTAL, VIEW_TYPE, viewSuffix,
-                    "DYNAMICS2_RATIO", null));
-        }
-
-        ControlInstance compThresh = registry.find(channelIndex, "kInputDynamics2", "kDynaThreshold");
-        if (compThresh == null) {
-            compThresh = registry.find(channelIndex, "kInputComp", "kCompThreshold");
-        }
-        if (compThresh != null) {
-            result.add(MidiControl.Controls.Widgets.Generic.createGenericControl(
-                    compThresh, "COMP_THRESHOLD", "input.dynamics", "Threshold",
-                    ControlType.SLIDER_HORIZONTAL, VIEW_TYPE, viewSuffix,
-                    "DYNAMICS2_THRESHOLD", null));
-        }
+        MidiControl.Controls.Widgets.Dynamics.addBlock(
+                result, all, "kInputDynamics1", "kInputGate", 1, VIEW_TYPE, viewSuffix);
+        MidiControl.Controls.Widgets.Dynamics.addBlock(
+                result, all, "kInputDynamics2", "kInputComp", 2, VIEW_TYPE, viewSuffix);
 
         // --- All Send Mix knobs (sorted by bus index) ---
         all.stream()
@@ -370,8 +317,8 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
                     pan, VIEW_TYPE, viewSuffix));
         }
 
-        // --- Compressor / Dynamics 2 ---
-        addDynamicsControls(result, all, prefix, viewSuffix);
+        MidiControl.Controls.Widgets.Dynamics.addBlock(
+                result, all, prefix + "Dynamics", prefix + "Comp", 2, VIEW_TYPE, viewSuffix);
 
         // --- EQ (4 bands x G/F/Q) ---
         addBusEqControls(result, all, prefix, viewSuffix);
@@ -410,83 +357,6 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
         if (channelOn != null) {
             result.add(MidiControl.Controls.Widgets.ChannelOn.createBusChannelOn(
                     channelOn, VIEW_TYPE, viewSuffix));
-        }
-    }
-
-    private void addDynamicsControls(
-            List<ViewControl> result,
-            List<ControlInstance> controls,
-            String prefix,
-            String viewSuffix) {
-
-        addDynamicsControl(result, controls, prefix,
-                "kCompOn", "kDynaOn",
-                "DYN2_ON", "DYN2 On", ControlType.TOGGLE,
-                "DYNAMICS2_ON", viewSuffix);
-        addDynamicsControl(result, controls, prefix,
-                "kCompRatio", "kDynaRatio",
-                "DYN2_RATIO", "DYN2 Ratio", ControlType.SLIDER_HORIZONTAL,
-                "DYNAMICS2_RATIO", viewSuffix);
-        addDynamicsControl(result, controls, prefix,
-                "kCompThreshold", "kDynaThreshold",
-                "DYN2_THRESHOLD", "Threshold", ControlType.SLIDER_HORIZONTAL,
-                "DYNAMICS2_THRESHOLD", viewSuffix);
-        addDynamicsControl(result, controls, prefix,
-                "kCompAttack", "kDynaAttack",
-                "DYN2_ATTACK", "Attack", ControlType.SLIDER_HORIZONTAL,
-                "DYNAMICS2_ATTACK", viewSuffix);
-        addDynamicsControl(result, controls, prefix,
-                "kCompRelease", "kDynaRelease",
-                "DYN2_RELEASE", "Release", ControlType.SLIDER_HORIZONTAL,
-                "DYNAMICS2_RELEASE", viewSuffix);
-        addDynamicsControl(result, controls, prefix,
-                "kCompGain", "kDynaGain",
-                "DYN2_GAIN", "Makeup Gain", ControlType.SLIDER_HORIZONTAL,
-                "DYNAMICS2_GAIN", viewSuffix);
-        addDynamicsControl(result, controls, prefix,
-                "kCompKnee", "kDynaKnee",
-                "DYN2_KNEE", "Knee", ControlType.SLIDER_HORIZONTAL,
-                "DYNAMICS2_KNEE", viewSuffix);
-    }
-
-    private void addDynamicsControl(
-            List<ViewControl> result,
-            List<ControlInstance> controls,
-            String prefix,
-            String compSubcontrol,
-            String dynamicsSubcontrol,
-            String logicalId,
-            String label,
-            ControlType type,
-            String role,
-            String viewSuffix) {
-
-        ControlInstance control = findFirst(
-                controls,
-                prefix + "Comp", compSubcontrol,
-                prefix + "Dynamics", dynamicsSubcontrol);
-
-        if (control != null) {
-            ViewControl output = switch (logicalId) {
-                case "DYN2_ON" -> MidiControl.Controls.Widgets.Dynamics.createOn(
-                        control, VIEW_TYPE, viewSuffix);
-                case "DYN2_RATIO" -> MidiControl.Controls.Widgets.Dynamics.createRatio(
-                        control, VIEW_TYPE, viewSuffix);
-                case "DYN2_THRESHOLD" -> MidiControl.Controls.Widgets.Dynamics.createThreshold(
-                        control, VIEW_TYPE, viewSuffix);
-                case "DYN2_ATTACK" -> MidiControl.Controls.Widgets.Dynamics.createAttack(
-                        control, VIEW_TYPE, viewSuffix);
-                case "DYN2_RELEASE" -> MidiControl.Controls.Widgets.Dynamics.createRelease(
-                        control, VIEW_TYPE, viewSuffix);
-                case "DYN2_GAIN" -> MidiControl.Controls.Widgets.Dynamics.createGain(
-                        control, VIEW_TYPE, viewSuffix);
-                case "DYN2_KNEE" -> MidiControl.Controls.Widgets.Dynamics.createKnee(
-                        control, VIEW_TYPE, viewSuffix);
-                default -> null;
-            };
-            if (output != null) {
-                result.add(output);
-            }
         }
     }
 

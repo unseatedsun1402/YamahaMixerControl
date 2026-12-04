@@ -17,6 +17,8 @@ const SECTION_TITLES = {
     "input.pan":            "Pan",
     "input.eq":             "EQ",
     "input.dynamics":       "Dynamics",
+    "input.dynamics1":      "Dynamics 1",
+    "input.dynamics2":      "Dynamics 2",
     "input.send":           "Sends",
     "input.fader":          "Fader",
     "bus.fader":            "Fader",
@@ -46,6 +48,8 @@ const SECTION_ORDER = [
     "input.patch",
     "input.eq",
     "input.dynamics",
+    "input.dynamics1",
+    "input.dynamics2",
     "input.send",
     "input.bus-routing",
     "input.fader",
@@ -66,7 +70,9 @@ const COLUMN_GROUPS = {
     ]),
     center: new Set([
         "input.eq",
-        "input.dynamics"
+        "input.dynamics",
+        "input.dynamics1",
+        "input.dynamics2"
     ]),
     right: new Set([
         "input.send",
@@ -280,7 +286,7 @@ function enhanceCompositeWidgets(panel) {
         const hasChannelOn =
             section.querySelector('[data-role="INPUT_CHANNEL_ON"]');
         const hasDynamics =
-            section.querySelector('[data-role="DYNAMICS1_ON"]');
+            section.querySelector('[data-role^="DYNAMICS"]');
         const hasEQ =
             section.querySelector('[data-role^="INPUT_EQ"][data-role$="_GAIN"]');
 

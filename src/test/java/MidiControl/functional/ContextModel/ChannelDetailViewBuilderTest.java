@@ -52,6 +52,13 @@ public class ChannelDetailViewBuilderTest {
         .collect(Collectors.toSet());
   }
 
+  private ViewControl control(List<ViewControl> controls, String role) {
+    return controls.stream()
+        .filter(candidate -> role.equals(candidate.controlRole))
+        .findFirst()
+        .orElseThrow();
+  }
+
   @Test
   void discovers01v96iDetailControlsForLastChannel() {
     CanonicalRegistry registry = registry("YAMAHA_01V96I", "01v96i");
@@ -88,6 +95,23 @@ public class ChannelDetailViewBuilderTest {
     assertEquals(8, ids(controls, "INPUT_SEND_LEVEL").size());
     assertEquals(8, ids(controls, "INPUT_BUS_ROUTE").size());
     assertEquals(8, ids(controls, "MUTE_GROUP_ASSIGN").size());
+    List<ViewControl> dynamics = input(registry, 0);
+    assertEquals(Set.of("kInputGate.kGateType.0"), ids(dynamics, "DYNAMICS1_TYPE"));
+    assertEquals(Set.of("kInputGate.kGateAttack.0"), ids(dynamics, "DYNAMICS1_ATTACK"));
+    assertEquals(Set.of("kInputGate.kGateRange.0"), ids(dynamics, "DYNAMICS1_RANGE"));
+    assertEquals(Set.of("kInputGate.kGateDecay.0"), ids(dynamics, "DYNAMICS1_RELEASE"));
+    assertEquals(
+        List.of("Self", "Channel", "AUX"),
+        control(dynamics, "DYNAMICS1_KEY_IN").options.stream().map(option -> option.name).toList());
+    assertEquals("Channel 1", control(dynamics, "DYNAMICS1_KEY_CHANNEL").options.get(0).name);
+    assertEquals(Set.of("kInputComp.kCompType.0"), ids(dynamics, "DYNAMICS2_TYPE"));
+    assertEquals(Set.of("kInputComp.kCompAttack.0"), ids(dynamics, "DYNAMICS2_ATTACK"));
+    assertEquals(Set.of("kInputComp.kCompRelease.0"), ids(dynamics, "DYNAMICS2_RELEASE"));
+    assertEquals("input.dynamics1", control(dynamics, "DYNAMICS1_ON").uiGroup);
+    assertEquals("input.dynamics2", control(dynamics, "DYNAMICS2_ON").uiGroup);
+    assertEquals(
+        List.of("Comp", "Expander", "Compander H", "Compander S"),
+        control(dynamics, "DYNAMICS2_TYPE").options.stream().map(option -> option.name).toList());
     assertEquals(
         Set.of(
             "kAUXOutGroup.kBusGroupMute1.7",
@@ -138,7 +162,19 @@ public class ChannelDetailViewBuilderTest {
       assertTrue(ids(controls, "INPUT_SEND_TYPE").contains("kMixBusType.kBusType." + (n - 1)));
     }
     assertEquals(8, ids(controls, "MUTE_GROUP_ASSIGN").size());
+    assertEquals(Set.of("kInputDynamics1.kDynaRange.55"), ids(controls, "DYNAMICS1_RANGE"));
+    assertEquals(Set.of("kInputDynamics1.kDynaDecay.55"), ids(controls, "DYNAMICS1_RELEASE"));
+    assertEquals(Set.of("kInputDynamics2.kDynaAttack.55"), ids(controls, "DYNAMICS2_ATTACK"));
+    assertEquals(Set.of("kInputDynamics2.kDynaRelease.55"), ids(controls, "DYNAMICS2_RELEASE"));
+    assertEquals(
+        List.of("Gate", "Ducking", "Comp", "Expander", "Compander H", "Compander S", "De-Essor"),
+        control(controls, "DYNAMICS1_TYPE").options.stream().map(option -> option.name).toList());
+    assertEquals(
+        List.of("Comp", "Expander", "Compander H", "Compander S", "De-Essor"),
+        control(controls, "DYNAMICS2_TYPE").options.stream().map(option -> option.name).toList());
     assertFalse(controls.stream().anyMatch(c -> "MUTE".equals(c.logicId)));
+    assertEquals(
+        Set.of("kMixDynamics.kDynaAttack.15"), ids(bus(registry, "mix.15"), "DYNAMICS2_ATTACK"));
     assertTrue(
         ids(bus(registry, "mix.15"), "MUTE_GROUP_ASSIGN").contains("kMixGroup.kMuteAssign8.15"));
     assertTrue(

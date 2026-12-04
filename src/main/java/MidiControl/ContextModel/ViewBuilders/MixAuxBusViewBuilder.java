@@ -96,7 +96,8 @@ public class MixAuxBusViewBuilder implements ViewBuilder {
                     pan, viewType, viewSuffix));
         }
 
-        addDynamicsControls(result, all, prefix, viewType, viewSuffix);
+        MidiControl.Controls.Widgets.Dynamics.addBlock(
+                result, all, prefix + "Dynamics", prefix + "Comp", 2, viewType, viewSuffix);
 
         addEqControls(result, all, prefix, viewType, viewSuffix);
 
@@ -143,92 +144,6 @@ public class MixAuxBusViewBuilder implements ViewBuilder {
         if (channelOn != null) {
             result.add(MidiControl.Controls.Widgets.ChannelOn.createBusChannelOn(
                     channelOn, viewType, viewSuffix));
-        }
-    }
-
-    private void addDynamicsControls(
-            List<ViewControl> result,
-            List<ControlInstance> controls,
-            String prefix,
-            String viewType,
-            String viewSuffix) {
-
-        addDynamicsControl(
-                result, controls, prefix,
-                "kCompOn", "kDynaOn",
-                "DYN2_ON", "DYN2 On", ControlType.TOGGLE,
-                "DYNAMICS2_ON", viewType, viewSuffix);
-        addDynamicsControl(
-                result, controls, prefix,
-                "kCompRatio", "kDynaRatio",
-                "DYN2_RATIO", "DYN2 Ratio", ControlType.SLIDER_HORIZONTAL,
-                "DYNAMICS2_RATIO", viewType, viewSuffix);
-        addDynamicsControl(
-                result, controls, prefix,
-                "kCompThreshold", "kDynaThreshold",
-                "DYN2_THRESHOLD", "Threshold", ControlType.SLIDER_HORIZONTAL,
-                "DYNAMICS2_THRESHOLD", viewType, viewSuffix);
-        addDynamicsControl(
-                result, controls, prefix,
-                "kCompAttack", "kDynaAttack",
-                "DYN2_ATTACK", "Attack", ControlType.SLIDER_HORIZONTAL,
-                "DYNAMICS2_ATTACK", viewType, viewSuffix);
-        addDynamicsControl(
-                result, controls, prefix,
-                "kCompRelease", "kDynaRelease",
-                "DYN2_RELEASE", "Release", ControlType.SLIDER_HORIZONTAL,
-                "DYNAMICS2_RELEASE", viewType, viewSuffix);
-        addDynamicsControl(
-                result, controls, prefix,
-                "kCompGain", "kDynaGain",
-                "DYN2_GAIN", "Makeup Gain", ControlType.SLIDER_HORIZONTAL,
-                "DYNAMICS2_GAIN", viewType, viewSuffix);
-        addDynamicsControl(
-                result, controls, prefix,
-                "kCompKnee", "kDynaKnee",
-                "DYN2_KNEE", "Knee", ControlType.SLIDER_HORIZONTAL,
-                "DYNAMICS2_KNEE", viewType, viewSuffix);
-    }
-
-    private void addDynamicsControl(
-            List<ViewControl> result,
-            List<ControlInstance> controls,
-            String prefix,
-            String compSubcontrol,
-            String dynamicsSubcontrol,
-            String logicalId,
-            String label,
-            ControlType type,
-            String role,
-            String viewType,
-            String viewSuffix) {
-
-        ControlInstance control = findFirst(
-                controls,
-                prefix + "Comp", compSubcontrol,
-                prefix + "Dynamics", dynamicsSubcontrol);
-
-        if (control != null) {
-            ViewControl output = switch (logicalId) {
-                case "DYN2_ON" -> MidiControl.Controls.Widgets.Dynamics.createOn(
-                        control, viewType, viewSuffix);
-                case "DYN2_RATIO" -> MidiControl.Controls.Widgets.Dynamics.createRatio(
-                        control, viewType, viewSuffix);
-                case "DYN2_THRESHOLD" -> MidiControl.Controls.Widgets.Dynamics.createThreshold(
-                        control, viewType, viewSuffix);
-                case "DYN2_ATTACK" -> MidiControl.Controls.Widgets.Dynamics.createAttack(
-                        control, viewType, viewSuffix);
-                case "DYN2_RELEASE" -> MidiControl.Controls.Widgets.Dynamics.createRelease(
-                        control, viewType, viewSuffix);
-                case "DYN2_GAIN" -> MidiControl.Controls.Widgets.Dynamics.createGain(
-                        control, viewType, viewSuffix);
-                case "DYN2_KNEE" -> MidiControl.Controls.Widgets.Dynamics.createKnee(
-                        control, viewType, viewSuffix);
-                default -> null;
-            };
-            if (output != null) {
-                result.add(output);
-            }
         }
     }
 

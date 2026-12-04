@@ -1,37 +1,128 @@
+.dynamics-widget {
+    display: grid;
+    gap: 3px;
+    padding: 6px;
+    border: 1px solid rgb(255 255 255 / 12%);
+    border-radius: 6px;
+    background: rgb(0 0 0 / 12%);
+}
+
+.dynamics-widget + .dynamics-widget {
+    margin-top: 10px;
+}
+
+.dynamics-widget-header {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 8px;
+}
+
+.dynamics-widget-title {
+    margin: 0;
+    color: #fca5a5;
+    font-size: 0.85rem;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.dynamics-block-label {
+    grid-column: 1 / -1;
+    grid-row: 1;
+    color: var(--mix-color-text-muted);
+    font-size: 0.72rem;
+    font-weight: 700;
+    letter-spacing: 0.04em;
+    text-transform: uppercase;
+}
+
+.dynamics-widget-title {
+    grid-column: 1;
+    grid-row: 2;
+}
+
+.dynamics-basic-controls {
+    display: grid;
+    grid-template-columns: minmax(64px, auto) minmax(0, 1fr);
+    gap: 6px;
+    align-items: center;
+}
+
+.dynamics-basic-controls .control-toggle,
+.dynamics-basic-controls .dynamics-ratio-shortcut {
+    width: 100%;
+}
+
+.dynamics-basic-controls .control-slider-horizontal {
+    min-width: 0;
+}
+
+.dynamics-basic-controls .dynamics-ratio-shortcut {
+    grid-column: 1 / -1;
+}
+
+.dynamics-advanced-toggle {
+    min-height: 28px;
+    border: 1px solid rgb(255 255 255 / 16%);
+    border-radius: 4px;
+    background: rgb(255 255 255 / 5%);
+    color: inherit;
+    cursor: pointer;
+}
+
+.dynamics-advanced-toggle:hover,
+.dynamics-advanced-toggle.active {
+    background: rgb(239 68 68 / 20%);
+    border-color: rgb(239 68 68 / 55%);
+}
+
+.dynamics-advanced-controls {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 7px 10px;
+    padding-top: 6px;
+    border-top: 1px solid rgb(255 255 255 / 10%);
+}
+
+.dynamics-advanced-controls[hidden] {
+    display: none;
+}
+
+.dynamics-source-control {
+    min-width: 0;
+}
+
+.dynamics-source-control .control-label {
+    display: block;
+    font-size: 0.72rem;
+    opacity: 0.8;
+}
+
+.dynamics-advanced-controls .control {
+    display: grid;
+    gap: 3px;
+}
+
 .dynamics-widget input[type="range"],
 .dynamics-widget input[type="checkbox"] {
     accent-color: #ef4444;
 }
-
 
 .dynamics-widget .slider-fill {
     background: #ef4444;
 }
 
 .dynamics-widget .slider-thumb {
-    background-image:
-        url("../assets/slider-thumb-red.svg");
+    background-image: url("../assets/slider-thumb-red.svg");
 }
 
-
-.dynamics-row {
-    display: grid;
-    grid-template-columns: 55px 1fr;
-    gap: 6px;
-    align-items: center;
-}
-
-.dynamics-toggle-row {
-    display: flex;
-    justify-content: center;
-    margin-bottom: 6px;
+.dynamics-widget select {
+    width: 100%;
+    min-width: 0;
 }
 
 @media (max-width: 768px) {
-    .dynamics-row {
-        display: grid;
-        grid-template-columns: 50px 1fr;
-        gap: 4px;
-        align-items: center;
+    .dynamics-advanced-controls {
+        grid-template-columns: 1fr;
     }
 }

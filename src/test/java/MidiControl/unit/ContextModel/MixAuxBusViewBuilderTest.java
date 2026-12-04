@@ -95,7 +95,8 @@ public class MixAuxBusViewBuilderTest {
     SubControl ratio = new SubControl(dynamics, "kDynaRatio");
     for (int i = 0; i < 8; i++) {
       ratio.addInstance(
-          new ControlInstance(ratio, i, dummyMapping("kMatrixDynamics", "kDynaRatio", 0, 15), null));
+          new ControlInstance(
+              ratio, i, dummyMapping("kMatrixDynamics", "kDynaRatio", 0, 15), null));
     }
     dynamics.getSubcontrols().put("kDynaRatio", ratio);
 

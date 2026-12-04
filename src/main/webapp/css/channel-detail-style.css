@@ -350,10 +350,6 @@
     padding: 2px;
 }
 
-.detail-section .control[data-role="DYNAMICS1_THRESHOLD"] {
-    width: 100%;
-}
-
 .detail-section .control-fader {
     display: flex;
     justify-content: center;
@@ -366,37 +362,31 @@
 
 .detail-section .dynamics-widget {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto auto;
-    grid-template-areas:
-        "gate-title gate-on gate-on"
-        "gate-graph gate-graph gate-graph"
-        "comp-title comp-on ratio"
-        "comp-graph comp-graph comp-graph"
-        "threshold threshold threshold";
-    gap: 5px 8px;
-    align-items: center;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 6px;
 }
 
-.detail-section .dynamics-widget h4 {
-    margin: 0;
-}
-
-.detail-section .dynamics-gate-title { grid-area: gate-title; }
-.detail-section .dynamics-gate-row { grid-area: gate-on; }
-.detail-section .gate-response-graph { grid-area: gate-graph; }
-.detail-section .dynamics-compressor-title { grid-area: comp-title; }
-.detail-section .dynamics-compressor-row { grid-area: comp-on; }
-.detail-section .dynamics-ratio-row { grid-area: ratio; }
-.detail-section .compressor-response-graph { grid-area: comp-graph; }
-.detail-section .dynamics-threshold-row { grid-area: threshold; }
-
-.detail-section .dynamics-toggle-row {
-    margin: 0;
-}
-
-.detail-section .dynamics-toggle-row .toggle-button {
+.detail-section .dynamics-widget .toggle-button {
     min-height: 32px;
     padding: 4px 8px;
+}
+
+@media (min-width: 769px) {
+    .detail-column-center {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        align-items: start;
+        gap: var(--mix-detail-section-gap);
+    }
+
+    .detail-column-center > .detail-section[data-group="input.eq"] {
+        grid-column: 1 / -1;
+    }
+
+    .detail-column-center > .detail-section[data-group="input.dynamics1"],
+    .detail-column-center > .detail-section[data-group="input.dynamics2"] {
+        min-width: 0;
+    }
 }
 
 @media (min-width: 1051px) {
