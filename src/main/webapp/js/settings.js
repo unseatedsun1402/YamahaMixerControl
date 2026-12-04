@@ -40,6 +40,8 @@ window.patchBanks = [
     { id: "bank.outputs", label: "OUTPUT" },
     { id: "bank.slot", label: "SLOT" },
     { id: "bank.omni", label: "OMNI" },
+    { id: "bank.direct", label: "DIRECT" },
+    { id: "bank.digital2tr", label: "2TR" },
 ];
 
 
@@ -50,6 +52,7 @@ document.querySelector('[data-tab="patching"]').addEventListener("click", () => 
     window.currentView = "patch-view";
     window.currentBank = 0;
     window.ribbonInitialised = false;
+    window.currentBankId = "bank.outputs";
 
     buildPatchRibbon(selectPatchBank);
     window.ribbonInitialised = true;
@@ -756,9 +759,11 @@ document.getElementById("show-canonical")
 function getMapEndpoint(bankId) {
     switch (bankId) {
         case "bank.outputs":
+        case "bank.direct":
+        case "bank.digital2tr":
         case "bank.slot":
         case "bank.omni":
-            return "dest-map";
+            return "source-map";
 
         case "bank.inputs":
         default:
