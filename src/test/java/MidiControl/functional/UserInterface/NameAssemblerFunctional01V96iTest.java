@@ -158,7 +158,7 @@ public class NameAssemblerFunctional01V96iTest {
     server.addtoinputqueue(new SysexMessage(buildInputNameSysex(registry, 2, 0, 'c'), len));
     server.addtoinputqueue(new SysexMessage(buildInputNameSysex(registry, 3, 0, 'k'), len));
 
-    // Channel 1 → Snr
+    // Channel 1 -> Snr
     server.addtoinputqueue(new SysexMessage(buildInputNameSysex(registry, 0, 1, 'S'), len));
     server.addtoinputqueue(new SysexMessage(buildInputNameSysex(registry, 1, 1, 'n'), len));
     server.addtoinputqueue(new SysexMessage(buildInputNameSysex(registry, 2, 1, 'r'), len));
@@ -285,7 +285,7 @@ public class NameAssemblerFunctional01V96iTest {
     server.addtoinputqueue(new SysexMessage(buildInputNameSysex(registry, 2, 0, 'c'), len));
     server.addtoinputqueue(new SysexMessage(buildInputNameSysex(registry, 3, 0, 'k'), len));
 
-    // User edits name → "Fook"
+    // User edits name -> "Fook"
     server.addtoinputqueue(new SysexMessage(buildInputNameSysex(registry, 0, 0, 'F'), len));
     server.addtoinputqueue(new SysexMessage(buildInputNameSysex(registry, 1, 0, 'o'), len));
 

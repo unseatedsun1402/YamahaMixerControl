@@ -35,7 +35,7 @@ public class ControlSchemaTest {
     Set<String> mixPrefixes = schema.getPrefixesForGroup("kInputToMix");
     assertTrue(mixPrefixes.contains("kMix"), "kInputMixSend should contain prefix kMixSend");
 
-    // Reverse lookup: prefix → groups
+    // Reverse lookup: prefix -> groups
     Set<String> groupsForEQ = schema.getGroupsForPrefix("kEQ");
     assertTrue(groupsForEQ.contains("kInputEQ"), "Prefix kEQ should map back to group kInputEQ");
 
@@ -65,7 +65,7 @@ public class ControlSchemaTest {
     Set<String> faderPrefixes = schema.getPrefixesForGroup("kInputFader");
     assertTrue(faderPrefixes.contains("kFader"), "kInputFader should contain prefix kFader");
 
-    // Reverse lookup: prefix → groups
+    // Reverse lookup: prefix -> groups
     Set<String> groupsForAUX = schema.getGroupsForPrefix("kAUX");
     assertTrue(
         groupsForAUX.contains("kInputAUX"), "Prefix kAUX should map back to group kInputAUX");

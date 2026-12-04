@@ -97,7 +97,7 @@ public class NrpnMappingLoader {
         logger.warning(
             "Invalid NRPN mapping in "
                 + source
-                + ": missing required fields (msb, lsb, canonicalId) → "
+                + ": missing required fields (msb, lsb, canonicalId) -> "
                 + m);
       }
     }

@@ -45,7 +45,7 @@ static inline uint16_t raw14_from_two7(const uint8_t* b) {
 }
 
 //
-// Correct 14‑bit → 7‑bit normalisation for 01V96
+// Correct 14‑bit -> 7‑bit normalisation for 01V96
 // Range: 0..4368 = usable
 // 0x1FFF = clip
 //

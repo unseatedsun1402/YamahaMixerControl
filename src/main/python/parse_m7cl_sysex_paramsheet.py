@@ -201,7 +201,7 @@ def parse_bytes(cells):
         except Exception:
             pass
 
-        # Try float → int (handles "13.0", 13.0, etc.)
+        # Try float -> int (handles "13.0", 13.0, etc.)
         try:
             result.append(int(float(c_str)))
             continue

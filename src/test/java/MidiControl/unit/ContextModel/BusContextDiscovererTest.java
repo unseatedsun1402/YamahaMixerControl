@@ -127,6 +127,6 @@ public class BusContextDiscovererTest {
 
     discoverer.discover(out, registry);
 
-    assertTrue(out.isEmpty(), "No bus families → no contexts");
+    assertTrue(out.isEmpty(), "No bus families -> no contexts");
   }
 }

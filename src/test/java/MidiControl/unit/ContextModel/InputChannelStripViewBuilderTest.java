@@ -73,7 +73,7 @@ public class InputChannelStripViewBuilderTest {
     registry.getGroups().put("kInputToMix", send1);
     registry.getGroups().put("kInputToMix", send2);
 
-    // Map context → instances
+    // Map context -> instances
     registry.mapContext("channel.0", on, pan, fader, send1, send2);
 
     Context ctx =
