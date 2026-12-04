@@ -11,7 +11,7 @@
 
 #view-ribbon:hover {
     scrollbar-width: thin;
-    scrollbar-color: rgba(255,255,255,0.25) transparent;
+    scrollbar-color: var(--mix-alpha-white-25) transparent;
 }
 
 #view-ribbon::-webkit-scrollbar {
@@ -29,7 +29,7 @@
 }
 
 #view-ribbon:hover::-webkit-scrollbar-thumb {
-    background: rgba(255,255,255,0.25);
+    background: var(--mix-alpha-white-25);
 }
 
 #sof-panel {
@@ -60,7 +60,7 @@
     background: linear-gradient(160deg, var(--mix-send-color), var(--mix-send-color) 58%, var(--mix-send-color-dark));
     border-color: var(--mix-send-color);
     border-bottom-color: var(--mix-send-color-dark);
-    color: white;
+    color: var(--mix-color-qr-background);
 }
 
 .sof-send-btn:hover {
@@ -180,7 +180,7 @@
     border-color: var(--mix-color-display-blue-bright);
     border-bottom-color: var(--mix-color-display-blue);
     background: linear-gradient(160deg, var(--mix-color-display-blue-bright), var(--mix-color-display-blue));
-    color: white;
+    color: var(--mix-color-qr-background);
     text-shadow: 0 1px 1px var(--mix-color-bank-shadow);
 }
 

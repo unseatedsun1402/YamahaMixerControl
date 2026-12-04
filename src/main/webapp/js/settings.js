@@ -255,8 +255,8 @@ function showStatus(text) {
     el.style.position = "fixed";
     el.style.bottom = "20px";
     el.style.right = "20px";
-    el.style.background = "#4da3ff";
-    el.style.color = "#000";
+    el.style.background = getComputedStyle(document.documentElement).getPropertyValue("--mix-color-patch-selected").trim();
+    el.style.color = getComputedStyle(document.documentElement).getPropertyValue("--mix-color-neutral-black").trim();
     el.style.padding = "10px 16px";
     el.style.borderRadius = "6px";
     el.style.fontWeight = "bold";

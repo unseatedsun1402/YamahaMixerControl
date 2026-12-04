@@ -2,9 +2,9 @@
     display: grid;
     gap: 3px;
     padding: 6px;
-    border: 1px solid rgb(255 255 255 / 12%);
+    border: 1px solid var(--mix-alpha-white-12);
     border-radius: 6px;
-    background: rgb(0 0 0 / 12%);
+    background: var(--mix-alpha-black-12);
 }
 
 .dynamics-widget + .dynamics-widget {
@@ -20,7 +20,7 @@
 
 .dynamics-widget-title {
     margin: 0;
-    color: #fca5a5;
+    color: var(--mix-color-dynamics-text);
     font-size: 0.85rem;
     letter-spacing: 0.04em;
     text-transform: uppercase;
@@ -63,17 +63,17 @@
 
 .dynamics-advanced-toggle {
     min-height: 28px;
-    border: 1px solid rgb(255 255 255 / 16%);
+    border: 1px solid var(--mix-alpha-white-16);
     border-radius: 4px;
-    background: rgb(255 255 255 / 5%);
+    background: var(--mix-color-knob-hover);
     color: inherit;
     cursor: pointer;
 }
 
 .dynamics-advanced-toggle:hover,
 .dynamics-advanced-toggle.active {
-    background: rgb(239 68 68 / 20%);
-    border-color: rgb(239 68 68 / 55%);
+    background: var(--mix-alpha-red-20);
+    border-color: var(--mix-alpha-red-55);
 }
 
 .dynamics-advanced-controls {
@@ -81,7 +81,7 @@
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 7px 10px;
     padding-top: 6px;
-    border-top: 1px solid rgb(255 255 255 / 10%);
+    border-top: 1px solid var(--mix-alpha-white-10);
 }
 
 .dynamics-advanced-controls[hidden] {
@@ -105,11 +105,11 @@
 
 .dynamics-widget input[type="range"],
 .dynamics-widget input[type="checkbox"] {
-    accent-color: #ef4444;
+    accent-color: var(--mix-color-dynamics-red);
 }
 
 .dynamics-widget .slider-fill {
-    background: #ef4444;
+    background: var(--mix-color-dynamics-red);
 }
 
 .dynamics-widget .slider-thumb {
