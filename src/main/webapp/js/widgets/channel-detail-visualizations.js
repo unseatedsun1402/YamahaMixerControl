@@ -17,10 +17,10 @@ export function attachChannelDetailVisualizations(panel) {
     )?.closest(".detail-section");
     if (eqSection) addEqResponseGraph(eqSection);
 
-    const dynamicsSection = panel.querySelector(
-        '[data-role="DYNAMICS2_ON"]'
-    )?.closest(".detail-section");
-    if (dynamicsSection) addDynamicsGraphs(dynamicsSection);
+    panel.querySelectorAll(".dynamics-widget").forEach(widget => {
+        const dynamicsSection = widget.closest(".detail-section");
+        if (dynamicsSection) addDynamicsBlockGraph(dynamicsSection, widget);
+    });
 }
 
 function addEqResponseGraph(section) {
@@ -123,67 +123,87 @@ function addEqResponseGraph(section) {
     update();
 }
 
-function addDynamicsGraphs(section) {
-    const widget = section.querySelector(".dynamics-widget");
-    if (!widget) return;
-
-    const gateGraph = createGraph("gate-response-graph", "Gate response, input and output in decibels");
-    const compressorGraph = createGraph(
-        "compressor-response-graph",
-        "Compressor response, input and output in decibels"
+function addDynamicsBlockGraph(section, widget) {
+    const block = widget.dataset.block;
+    const graph = createGraph(
+        "dynamics-response-graph",
+        "Dynamics response, input and output in decibels"
     );
-    for (const graph of [gateGraph, compressorGraph]) {
-        graph.setAttribute("viewBox", "44 12 544 148");
-        graph.setAttribute("preserveAspectRatio", "none");
-    }
-    const titles = Array.from(widget.querySelectorAll("h4"));
-    titles[0]?.after(gateGraph);
-    titles[1]?.after(compressorGraph);
+    graph.setAttribute("viewBox", "44 12 544 148");
+    graph.setAttribute("preserveAspectRatio", "none");
+    widget.querySelector(".dynamics-graph-slot")?.appendChild(graph);
 
     const update = () => {
-        const gateThreshold = findControl(section, "DYNAMICS1_THRESHOLD");
-        const compThreshold = findControl(section, "DYNAMICS2_THRESHOLD");
-        const ratioControl = findControl(section, "DYNAMICS2_RATIO");
-        const gateEnabled = widget.querySelector(
-            ".dynamics-toggle-row .toggle-button"
-        )?.classList.contains("active") ?? false;
-        const compressorEnabled = widget.querySelectorAll(
-            ".dynamics-toggle-row .toggle-button"
-        )[1]?.classList.contains("active") ?? false;
+        const enabled = controlEnabled(section, block);
+        const type = selectedType(section, block);
+        const threshold = findControl(section, `DYNAMICS${block}_THRESHOLD`);
+        const thresholdDb = threshold ? thresholdToDb(threshold) : -18;
+        const range = findControl(section, `DYNAMICS${block}_RANGE`);
+        const gateLike = type
+            ? /gate|duck/i.test(type)
+            : block === "1";
 
-        drawGateResponse(
-            gateGraph,
-            gateThreshold ? thresholdToDb(gateThreshold) : -40,
-            gateEnabled
+        graph.classList.toggle("gate-response-graph", gateLike);
+        graph.classList.toggle("compressor-response-graph", !gateLike);
+        graph.setAttribute(
+            "aria-label",
+            `${type || (gateLike ? "Gate" : "Compressor")} response, input and output in decibels`
         );
+
+        if (gateLike) {
+            drawGateResponse(
+                graph,
+                thresholdDb,
+                range ? Number(controlValue(range)) : -60,
+                enabled,
+                /duck/i.test(type)
+            );
+            return;
+        }
+
+        const ratio = findControl(section, `DYNAMICS${block}_RATIO`);
+        const gain = findControl(section, `DYNAMICS${block}_GAIN`);
+        const knee = findControl(section, `DYNAMICS${block}_KNEE`);
         drawCompressorResponse(
-            compressorGraph,
-            compThreshold
-                ? thresholdToDb(compThreshold)
-                : -18,
-            ratioControl ? ratioToValue(ratioControl) : 4,
-            widget.querySelector(".dynamics-row .slider-container"),
-            compressorEnabled
+            graph,
+            thresholdDb,
+            ratio ? ratioToValue(ratio) : 4,
+            gain ? Number(controlValue(gain)) / 10 : 0,
+            knee ? Number(controlValue(knee)) / 10 : 0,
+            enabled,
+            /expand/i.test(type)
         );
     };
 
-    const ratioControl = findControl(section, "DYNAMICS2_RATIO");
-    const ratioRow = widget.querySelectorAll(".dynamics-toggle-row")[2];
-    ratioRow?.addEventListener("click", () => {
-        const ratioToggle = ratioRow.querySelector(".toggle-button");
-        const input = ratioControl?.querySelector('input[type="range"]');
-        if (input) input.value = ratioToggle?.classList.contains("active") ? "11" : "6";
-        update();
-    });
-    section.querySelectorAll('[data-role^="DYNAMICS"]').forEach(control => {
+    section.querySelectorAll(
+        `[data-role^="DYNAMICS${block}_"]`
+    ).forEach(control => {
         control.addEventListener("control-update", update);
+        control.addEventListener("input", update);
+        control.addEventListener("change", update);
     });
-    section.addEventListener("pointermove", update);
-    section.addEventListener("input", update);
-    widget.addEventListener("input", update);
     widget.addEventListener("click", update);
+    widget.addEventListener("input", update);
     widget.addEventListener("pointermove", update);
     update();
+}
+
+function controlEnabled(section, block) {
+    const control = findControl(section, `DYNAMICS${block}_ON`);
+    const button = control?.querySelector(".toggle-button");
+    return button
+        ? button.classList.contains("active")
+        : Number(control?.controlMeta?.value ?? 0) > 0;
+}
+
+function selectedType(section, block) {
+    const control = findControl(section, `DYNAMICS${block}_TYPE`);
+    const select = control?.querySelector("select");
+    return select?.selectedOptions[0]?.textContent
+        ?? control?.controlMeta?.options?.find(
+            option => option.source === Number(controlValue(control))
+        )?.name
+        ?? "";
 }
 
 function createGraph(className, label) {
@@ -268,7 +288,7 @@ function drawEqResponse(svg, bands, filters = {}) {
     group.appendChild(path(points, "eq-response-line"));
 }
 
-function drawGateResponse(svg, thresholdDb, enabled) {
+function drawGateResponse(svg, thresholdDb, rangeDb, enabled, ducking) {
     const group = preparePlot(
         svg,
         [
@@ -282,17 +302,21 @@ function drawGateResponse(svg, thresholdDb, enabled) {
         "Output (dB)"
     );
     const threshold = Math.max(-60, Math.min(0, thresholdDb));
+    const range = Math.max(-60, Math.min(0, rangeDb));
     const points = [];
 
     for (let index = 0; index <= 120; index++) {
         const input = -60 + index / 2;
         let output = input;
-        if (enabled && input < threshold) {
-            output = Math.max(-60, threshold - 30 + (input - threshold) * 0.25);
+        if (enabled) {
+            const attenuate = ducking ? input >= threshold : input < threshold;
+            if (attenuate) {
+                output = Math.max(-60, input + range);
+            }
         }
         points.push([
             PLOT.left + (GRAPH_WIDTH - PLOT.left - PLOT.right) * index / 120,
-            plotY(output, -60, 0)
+            plotY(Math.max(-60, Math.min(0, output)), -60, 0)
         ]);
     }
     group.appendChild(path(points, enabled ? "gate-response-line" : "graph-bypass-line"));
@@ -303,7 +327,15 @@ function drawGateResponse(svg, thresholdDb, enabled) {
     ));
 }
 
-function drawCompressorResponse(svg, thresholdDb, ratio, slider, enabled) {
+function drawCompressorResponse(
+    svg,
+    thresholdDb,
+    ratio,
+    gainDb,
+    kneeDb,
+    enabled,
+    expanding
+) {
     const group = preparePlot(
         svg,
         [
@@ -316,21 +348,31 @@ function drawCompressorResponse(svg, thresholdDb, ratio, slider, enabled) {
         "Input level (dB)",
         "Output (dB)"
     );
-    const backingValue = slider?.querySelector('input[type="range"]');
-    const thresholdValue = Number(backingValue?.value);
-    const threshold = Number.isFinite(thresholdValue)
-        ? thresholdValue / 10
-        : thresholdDb;
+    const threshold = Math.max(-60, Math.min(0, thresholdDb));
+    const knee = Math.max(0, Math.min(12, kneeDb));
     const points = [];
 
     for (let index = 0; index <= 120; index++) {
         const input = -60 + index / 2;
-        const output = !enabled || input <= threshold
-            ? input
-            : threshold + (input - threshold) / ratio;
+        let output = input;
+        if (enabled) {
+            const over = input - threshold;
+            if (expanding && over < 0) {
+                output = threshold + over * ratio;
+            } else if (!expanding) {
+                const lower = -knee / 2;
+                if (over >= knee / 2) {
+                    output = threshold + over / ratio;
+                } else if (over > lower && knee > 0) {
+                    output = input
+                        + (1 / ratio - 1) * (over - lower) ** 2 / (2 * knee);
+                }
+            }
+            output += gainDb;
+        }
         points.push([
             PLOT.left + (GRAPH_WIDTH - PLOT.left - PLOT.right) * index / 120,
-            plotY(output, -60, 0)
+            plotY(Math.max(-60, Math.min(0, output)), -60, 0)
         ]);
     }
 
@@ -340,7 +382,7 @@ function drawCompressorResponse(svg, thresholdDb, ratio, slider, enabled) {
     ));
     group.appendChild(circle(
         PLOT.left + (GRAPH_WIDTH - PLOT.left - PLOT.right) * (threshold + 60) / 60,
-        plotY(threshold, -60, 0),
+        plotY(Math.max(-60, Math.min(0, threshold + gainDb)), -60, 0),
         "graph-threshold-marker"
     ));
 }

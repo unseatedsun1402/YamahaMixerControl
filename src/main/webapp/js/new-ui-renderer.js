@@ -69,7 +69,7 @@ function enhanceCompositeWidgets(stripEl) {
 
             const hasDynamics =
                 section.querySelector(
-                    '[data-role="DYNAMICS1_ON"]'
+                    '[data-role^="DYNAMICS"]'
                 );
 
             const hasEQ =

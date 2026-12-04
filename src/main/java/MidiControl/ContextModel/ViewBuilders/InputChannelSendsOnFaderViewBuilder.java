@@ -1,7 +1,6 @@
 package MidiControl.ContextModel.ViewBuilders;
 
 import MidiControl.ContextModel.Context;
-import MidiControl.ContextModel.ControlType;
 import MidiControl.ContextModel.ViewBuilder;
 import MidiControl.ContextModel.ViewControl;
 import MidiControl.Controls.CanonicalRegistry;
@@ -69,87 +68,11 @@ public class InputChannelSendsOnFaderViewBuilder implements ViewBuilder {
 
     addEqControls(result, registry, channelIndex, viewType, viewSuffix);
 
-    // GATE/DYN1
-
-    ControlInstance dyn1On = registry.find(channelIndex, "kInputDynamics1", "kDynaOn");
-
-    if (dyn1On == null) {
-      dyn1On = registry.find(channelIndex, "kInputGate", "kGateOn");
-    }
-
-    if (dyn1On != null) {
-      result.add(
-          MidiControl.Controls.Widgets.Generic.createGenericControl(
-              dyn1On,
-              "DYN1_ON",
-              "input.dynamics",
-              "DYN1 On",
-              ControlType.TOGGLE,
-              viewType,
-              viewSuffix,
-              "DYNAMICS1_ON",
-              null));
-    }
-
-    // COMP/DYN2
-
-    ControlInstance dyn2On = registry.find(channelIndex, "kInputDynamics2", "kDynaOn");
-
-    ControlInstance dyn2Ratio = registry.find(channelIndex, "kInputDynamics2", "kDynaRatio");
-
-    ControlInstance dyn2Thresh = registry.find(channelIndex, "kInputDynamics2", "kDynaThreshold");
-
-    if (dyn2On == null) {
-      dyn2On = registry.find(channelIndex, "kInputComp", "kCompOn");
-
-      dyn2Ratio = registry.find(channelIndex, "kInputComp", "kCompRatio");
-
-      dyn2Thresh = registry.find(channelIndex, "kInputComp", "kCompThreshold");
-    }
-
-    if (dyn2On != null) {
-      result.add(
-          MidiControl.Controls.Widgets.Generic.createGenericControl(
-              dyn2On,
-              "DYN2_ON",
-              "input.dynamics",
-              "DYN2 On",
-              ControlType.TOGGLE,
-              viewType,
-              viewSuffix,
-              "DYNAMICS2_ON",
-              null));
-    }
-
-    if (dyn2Ratio != null) {
-      result.add(
-          MidiControl.Controls.Widgets.Generic.createGenericControl(
-              dyn2Ratio,
-              "DYN2_RATIO",
-              "input.dynamics",
-              "DYN2 Ratio",
-              ControlType.SLIDER_HORIZONTAL,
-              viewType,
-              viewSuffix,
-              "DYNAMICS2_RATIO",
-              null));
-    }
-
-    if (dyn2Thresh != null) {
-      result.add(
-          MidiControl.Controls.Widgets.Generic.createGenericControl(
-              dyn2Thresh,
-              "THRESHOLD",
-              "input.dynamics",
-              "Threshold",
-              ControlType.SLIDER_HORIZONTAL,
-              viewType,
-              viewSuffix,
-              "DYNAMICS2_THRESHOLD",
-              null));
-    }
-
     List<ControlInstance> all = registry.getAllInstancesForContext(context.getId());
+    MidiControl.Controls.Widgets.Dynamics.addBlock(
+        result, all, "kInputDynamics1", "kInputGate", 1, viewType, viewSuffix);
+    MidiControl.Controls.Widgets.Dynamics.addBlock(
+        result, all, "kInputDynamics2", "kInputComp", 2, viewType, viewSuffix);
 
     hasMixBuses = all.stream().anyMatch(ci -> ci.getSubcontrol().startsWith("kMix"));
     hasAuxBuses = all.stream().anyMatch(ci -> ci.getSubcontrol().startsWith("kAUX"));

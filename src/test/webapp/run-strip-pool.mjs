@@ -48,7 +48,9 @@ try {
         server.once("error", reject);
         server.listen(0, "127.0.0.1", resolveListen);
     });
-    for (const test of ["strip-pool.html", "detail-layout.html"]) {
+    const tests = process.env.WEB_TESTS?.split(",").filter(Boolean)
+        ?? ["strip-pool.html", "detail-layout.html"];
+    for (const test of tests) {
         const url = `http://127.0.0.1:${server.address().port}/src/test/webapp/${test}`;
         const { stdout } = await promisify(execFile)(browser, [
             "--headless", "--disable-gpu", "--no-first-run", "--disable-extensions",

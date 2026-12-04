@@ -1,349 +1,161 @@
-import {
-    renderHorizontalSlider,
-    updateHorizontalSlider
-} from "./sliderHorizontal.js";
+const BASIC_PARAMETERS = ["ON", "THRESHOLD"];
+const BASIC_ONLY_PARAMETERS = new Set(["RATIO"]);
 
 export function createDynamicsWidget(section) {
-
-    const dyn1 = section.querySelector(
-        '[data-role="DYNAMICS1_ON"]'
+    const blocks = new Set(
+        Array.from(section.querySelectorAll('[data-role^="DYNAMICS"]'))
+            .map(control => control.dataset.role.match(/^DYNAMICS(\d+)_/)?.[1])
+            .filter(Boolean)
     );
 
-    const dyn2 = section.querySelector(
-        '[data-role="DYNAMICS2_ON"]'
-    );
+    for (const block of blocks) {
+        createBlockWidget(section, block);
+    }
+}
 
-    const ratio = section.querySelector(
-        '[data-role="DYNAMICS2_RATIO"]'
-    );
-
-    const threshold = section.querySelector(
-        '[data-role="DYNAMICS2_THRESHOLD"]'
-    );
-
-    if (!dyn2) {
+function createBlockWidget(section, block) {
+    if (section.querySelector(`.dynamics-widget[data-block="${block}"]`)) {
         return;
     }
 
-    if (section.querySelector(".dynamics-widget")) {
-        return;
-    }
-
-    [dyn1, dyn2, ratio, threshold]
-        .filter(Boolean)
-        .forEach(control => {
-            control.style.display = "none";
-        });
+    const controls = new Map(
+        Array.from(section.querySelectorAll(`[data-role^="DYNAMICS${block}_"]`))
+            .map(control => [
+                control.dataset.role.replace(`DYNAMICS${block}_`, ""),
+                control
+            ])
+    );
+    if (controls.size === 0) return;
 
     const widget = document.createElement("div");
-    widget.className = "dynamics-widget";
+    widget.className = "dynamics-widget dynamics-block-widget";
+    widget.dataset.block = block;
 
-    // GATE
+    const header = document.createElement("div");
+    header.className = "dynamics-widget-header";
 
-    const gateTitle = document.createElement("h4");
-    gateTitle.className = "dynamics-gate-title";
-    gateTitle.textContent = "Gate";
+    const title = document.createElement("h4");
+    title.className = "dynamics-widget-title";
+    header.appendChild(title);
 
-    const gateEnable = document.createElement("button");
-    gateEnable.className = "toggle-button dynamics";
-    gateEnable.textContent = "Gate On";
+    const blockLabel = document.createElement("span");
+    blockLabel.className = "dynamics-block-label";
+    blockLabel.textContent = `Dynamics ${block}`;
+    header.appendChild(blockLabel);
 
-    gateEnable.addEventListener("click", () => {
-
-        const enabled =
-            !gateEnable.classList.contains("active");
-
-        gateEnable.classList.toggle(
-            "active",
-            enabled
-        );
-
-        if (dyn1) {
-            window.wsClient?.sendControlChange(
-                dyn1.dataset.canonicalId,
-                enabled ? 127 : 0
-            );
+    const basic = document.createElement("div");
+    basic.className = "dynamics-basic-controls";
+    for (const parameter of BASIC_PARAMETERS) {
+        const control = controls.get(parameter);
+        if (control) {
+            control.classList.add("dynamics-source-control");
+            basic.appendChild(control);
         }
-    });
-
-    // COMPRESSOR
-
-    const compressorTitle =
-        document.createElement("h4");
-
-    compressorTitle.className = "dynamics-compressor-title";
-    compressorTitle.textContent =
-        "Compressor";
-
-    const compEnable =
-        document.createElement("button");
-
-    compEnable.className =
-        "toggle-button dynamics";
-
-    compEnable.textContent =
-        "Comp On";
-
-    compEnable.addEventListener("click", () => {
-
-        const enabled =
-            !compEnable.classList.contains("active");
-
-        compEnable.classList.toggle(
-            "active",
-            enabled
-        );
-
-        window.wsClient?.sendControlChange(
-            dyn2.dataset.canonicalId,
-            enabled ? 127 : 0
-        );
-    });
-
-    // SOFT / HARD RATIO
-
-    const ratioInput =
-        ratio?.querySelector(
-            'input[type="range"]'
-        );
-
-    const currentRatio =
-        ratioInput
-            ? Number(ratioInput.value)
-            : 6;
-
-    const ratioToggle =
-        document.createElement("button");
-
-    ratioToggle.className =
-        "toggle-button dynamics";
-
-    const hard =
-        currentRatio >= 11;
-
-    ratioToggle.textContent =
-        hard ? "Hard Ratio" : "Soft Ratio";
-
-    ratioToggle.classList.toggle(
-        "active",
-        hard
-    );
-
-    ratioToggle.addEventListener("click", () => {
-
-        const hardSelected =
-            !ratioToggle.classList.contains(
-                "active"
-            );
-
-        ratioToggle.classList.toggle(
-            "active",
-            hardSelected
-        );
-
-        ratioToggle.textContent =
-            hardSelected
-                ? "Hard Ratio"
-                : "Soft Ratio";
-
-        if (!ratio) {
-            return;
-        }
-
-        window.wsClient?.sendControlChange(
-            ratio.dataset.canonicalId,
-            hardSelected ? 11 : 6
-        );
-    });
-
-    //
-    // THRESHOLD
-    //
-
-    const thresholdLabel =
-        document.createElement("label");
-
-    thresholdLabel.textContent =
-        "Thresh";
-
-    const backingThreshold =
-        threshold?.querySelector(
-            'input[type="range"]'
-        );
-
-    const thresholdSlider =
-        renderHorizontalSlider({
-
-            min:
-                backingThreshold
-                    ? Number(backingThreshold.min)
-                    : 0,
-
-            max:
-                backingThreshold
-                    ? Number(backingThreshold.max)
-                    : 127,
-
-            value:
-                backingThreshold
-                    ? Number(backingThreshold.value)
-                    : 64,
-
-            readOnly: false,
-
-            get canonicalId() {
-                return threshold?.dataset.canonicalId;
-            }
-        });
-
-    // INITIAL STATE FROM BACKING CONTROLS
-
-    const backingGate =
-        dyn1?.querySelector(
-            ".toggle-button"
-        );
-
-    if (
-        backingGate?.classList.contains(
-            "active"
-        )
-    ) {
-        gateEnable.classList.add("active");
     }
 
-    const backingComp =
-        dyn2?.querySelector(
-            ".toggle-button"
-        );
-
-    if (
-        backingComp?.classList.contains(
-            "active"
-        )
-    ) {
-        compEnable.classList.add("active");
+    const ratio = controls.get("RATIO");
+    if (ratio) {
+        const ratioButton = createRatioShortcut(ratio);
+        basic.appendChild(ratioButton);
     }
 
-    // UPDATE EVENTS
+    const graphSlot = document.createElement("div");
+    graphSlot.className = "dynamics-graph-slot";
 
-    dyn1?.addEventListener(
-        "control-update",
-        e => {
+    const advancedToggle = document.createElement("button");
+    advancedToggle.type = "button";
+    advancedToggle.className = "dynamics-advanced-toggle";
+    advancedToggle.textContent = "Advanced";
+    advancedToggle.setAttribute("aria-expanded", "false");
 
-            gateEnable.classList.toggle(
-                "active",
-                e.detail.value > 0
-            );
-        }
-    );
+    const advanced = document.createElement("div");
+    advanced.className = "dynamics-advanced-controls";
+    advanced.hidden = true;
 
-    dyn2?.addEventListener(
-        "control-update",
-        e => {
+    for (const [parameter, control] of controls) {
+        if (
+            BASIC_PARAMETERS.includes(parameter)
+            || BASIC_ONLY_PARAMETERS.has(parameter)
+        ) continue;
+        control.classList.add("dynamics-source-control");
+        advanced.appendChild(control);
+    }
 
-            compEnable.classList.toggle(
-                "active",
-                e.detail.value > 0
-            );
-        }
-    );
+    advancedToggle.addEventListener("click", () => {
+        const expanded = advanced.hidden;
+        advanced.hidden = !expanded;
+        widget.classList.toggle("dynamics-expanded", expanded);
+        advancedToggle.classList.toggle("active", expanded);
+        advancedToggle.setAttribute("aria-expanded", String(expanded));
+        advancedToggle.textContent = expanded ? "Basic" : "Advanced";
+    });
 
-    ratio?.addEventListener(
-        "control-update",
-        e => {
+    const updateTitle = () => {
+        const type = selectedType(controls.get("TYPE"));
+        title.textContent = type
+            ? `${type} Dynamics`
+            : `Dynamics ${block}`;
+        widget.dataset.kind = type?.toLowerCase().replace(/\s+/g, "-") || "";
+    };
+    controls.get("TYPE")?.addEventListener("control-update", updateTitle);
+    controls.get("TYPE")?.querySelector("select")?.addEventListener("change", updateTitle);
+    updateTitle();
 
-            const hardMode =
-                Number(e.detail.value) >= 11;
-
-            ratioToggle.classList.toggle(
-                "active",
-                hardMode
-            );
-
-            ratioToggle.textContent =
-                hardMode
-                    ? "Hard Ratio"
-                    : "Soft Ratio";
-        }
-    );
-
-    threshold?.addEventListener(
-        "control-update",
-        e => {
-
-            updateHorizontalSlider(
-                thresholdSlider,
-                e.detail.value
-            );
-        }
-    );
-
-    // LAYOUT
-
-    const gateRow =
-        document.createElement("div");
-
-    gateRow.className =
-        "dynamics-toggle-row dynamics-gate-row";
-
-    gateRow.appendChild(
-        gateEnable
-    );
-
-    const compRow =
-        document.createElement("div");
-
-    compRow.className =
-        "dynamics-toggle-row dynamics-compressor-row";
-
-    compRow.appendChild(
-        compEnable
-    );
-
-    const ratioRow =
-        document.createElement("div");
-
-    ratioRow.className =
-        "dynamics-toggle-row dynamics-ratio-row";
-
-    ratioRow.appendChild(
-        ratioToggle
-    );
-
-    const thresholdRow =
-        document.createElement("div");
-
-    thresholdRow.className =
-        "dynamics-row dynamics-threshold-row";
-
-    thresholdRow.append(
-        thresholdLabel,
-        thresholdSlider
-    );
-
-    widget.appendChild(
-        gateTitle
-    );
-
-    widget.appendChild(
-        gateRow
-    );
-
-    widget.appendChild(
-        compressorTitle
-    );
-
-    widget.appendChild(
-        compRow
-    );
-
-    widget.appendChild(
-        ratioRow
-    );
-
-    widget.appendChild(
-        thresholdRow
-    );
-
+    widget.append(header, basic, graphSlot, advancedToggle, advanced);
     section.appendChild(widget);
+}
+
+function createRatioShortcut(control) {
+    const button = document.createElement("button");
+    button.type = "button";
+    button.className = "toggle-button dynamics dynamics-ratio-shortcut";
+
+    const update = () => {
+        const value = controlValue(control);
+        const hard = value >= 11;
+        button.classList.toggle("active", hard);
+        button.textContent = hard ? "Hard Ratio" : "Soft Ratio";
+    };
+
+    button.addEventListener("click", () => {
+        const hard = !button.classList.contains("active");
+        setControlValue(control, hard ? 11 : 6);
+        update();
+    });
+    control.addEventListener("control-update", update);
+    update();
+    return button;
+}
+
+function selectedType(control) {
+    if (!control) return null;
+    const select = control.querySelector("select");
+    return select?.selectedOptions[0]?.textContent
+        ?? control.controlMeta?.options?.find(
+            option => option.source === controlValue(control)
+        )?.name
+        ?? null;
+}
+
+function controlValue(control) {
+    const range = control.querySelector('input[type="range"]');
+    if (range) return Number(range.value);
+    const select = control.querySelector("select");
+    if (select) return Number(select.value);
+    return Number(control.controlMeta?.value);
+}
+
+function setControlValue(control, value) {
+    const input = control.querySelector('input[type="range"]');
+    if (input) {
+        input.value = value;
+        input.dispatchEvent(new Event("input", { bubbles: true }));
+        return;
+    }
+
+    const select = control.querySelector("select");
+    if (select) {
+        select.value = value;
+        select.dispatchEvent(new Event("change", { bubbles: true }));
+    }
 }
