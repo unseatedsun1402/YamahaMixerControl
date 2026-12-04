@@ -88,6 +88,25 @@
     min-height: 1em;
 }
 
+.control-fader > .fader-with-readout {
+    flex: 1 1 auto;
+    min-height: 0;
+}
+
+.control-slider_horizontal:is([data-role="INPUT_PAN"], [data-role="BUS_PAN"]) > .slider-with-readout,
+.control-slider_horizontal:is([data-role="INPUT_PAN"], [data-role="BUS_PAN"]) > .slider-container {
+    align-self: stretch;
+}
+
+.control-slider_horizontal:is([data-role="INPUT_PAN"], [data-role="BUS_PAN"]) > .slider-with-readout {
+    width: 100%;
+}
+
+.control-slider_horizontal:is([data-role="INPUT_PAN"], [data-role="BUS_PAN"]) .slider-container {
+    width: auto;
+    align-self: stretch;
+}
+
 .rotary-knob {
     position: relative;
 
