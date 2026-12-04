@@ -9,15 +9,24 @@ export function renderSelect(control) {
     const select = document.createElement("select");
     select.disabled = control.readOnly;
 
-    const names = new Map((control.options ?? []).map(option => [option.source, option.name]));
-    for (let i = control.min; i <= control.max; i++) {
+    const options = (control.options ?? [])
+        .filter(option => option.name?.toUpperCase() !== "NA");
+    const values = options.length || control.parameterTable
+        ? options
+        : Array.from(
+            { length: control.max - control.min + 1 },
+            (_, index) => ({ source: control.min + index, name: `Value ${control.min + index}` })
+        );
+    for (const option of values) {
         const o = document.createElement("option");
-        o.value = i;
-        o.textContent = names.get(i) ?? `Source ${i}`;
+        o.value = option.source;
+        o.textContent = option.name;
         select.appendChild(o);
     }
 
-    select.value = control.value;
+    select.value = values.some(option => option.source === control.value)
+        ? String(control.value)
+        : String(values[0]?.source ?? control.value);
 
     select.addEventListener("change", () => {
         control.value = Number(select.value);

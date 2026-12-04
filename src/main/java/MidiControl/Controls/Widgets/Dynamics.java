@@ -36,7 +36,8 @@ public class Dynamics {
     new Parameter("KEY_AUX", "Key AUX", ControlType.SELECT, "KeyAUX"),
     new Parameter("FILTER_ON", "Key Filter", ControlType.TOGGLE, "FilterOn"),
     new Parameter("FILTER_TYPE", "Filter Type", ControlType.SELECT, "FilterType"),
-    new Parameter("FILTER_FREQUENCY", "Filter Frequency", ControlType.SLIDER_HORIZONTAL, "FilterFreq"),
+    new Parameter(
+        "FILTER_FREQUENCY", "Filter Frequency", ControlType.SLIDER_HORIZONTAL, "FilterFreq"),
     new Parameter("FILTER_Q", "Filter Q", ControlType.SLIDER_HORIZONTAL, "FilterQ"),
     new Parameter("ATTACK", "Attack", ControlType.SLIDER_HORIZONTAL, "Attack"),
     new Parameter("RANGE", "Range", ControlType.SLIDER_HORIZONTAL, "Range"),
@@ -57,12 +58,7 @@ public class Dynamics {
       String viewType,
       String viewSuffix) {
     for (Parameter parameter : PARAMETERS) {
-      ControlInstance instance =
-          findInstance(
-              instances,
-              parameter,
-              dynamicsGroup,
-              legacyGroup);
+      ControlInstance instance = findInstance(instances, parameter, dynamicsGroup, legacyGroup);
       if (instance == null) {
         continue;
       }
@@ -110,9 +106,7 @@ public class Dynamics {
   }
 
   private static ControlInstance find(
-      List<ControlInstance> instances,
-      String group,
-      String subcontrol) {
+      List<ControlInstance> instances, String group, String subcontrol) {
     return instances.stream()
         .filter(instance -> group.equals(instance.getGroup()))
         .filter(instance -> subcontrol.equals(instance.getSubcontrol()))
@@ -120,19 +114,25 @@ public class Dynamics {
         .orElse(null);
   }
 
-  private static List<ChannelSource> optionsFor(
-      ControlInstance instance,
-      Parameter parameter) {
-    return switch (parameter.roleSuffix) {
-      case "TYPE" -> options(instance.getMin(), typeLabels(instance));
-      case "POSITION" -> options(instance.getMin(), "Pre EQ", "Post EQ", "Post Fader");
-      case "KEY_IN" -> keyInputOptions(instance);
-      case "KEY_CHANNEL" -> numberedOptions(instance, "Channel");
-      case "KEY_AUX" -> numberedOptions(instance, "AUX");
-      case "FILTER_TYPE" -> options(instance.getMin(), "HPF", "LPF", "BPF");
-      case "RATIO" -> options(instance.getMin(), RATIO_OPTIONS);
-      default -> null;
-    };
+  private static List<ChannelSource> optionsFor(ControlInstance instance, Parameter parameter) {
+    switch (parameter.roleSuffix) {
+      case "TYPE":
+        return options(instance.getMin(), typeLabels(instance));
+      case "POSITION":
+        return options(instance.getMin(), "Pre EQ", "Post EQ", "Post Fader");
+      case "KEY_IN":
+        return keyInputOptions(instance);
+      case "KEY_CHANNEL":
+        return numberedOptions(instance, "Channel");
+      case "KEY_AUX":
+        return numberedOptions(instance, "AUX");
+      case "FILTER_TYPE":
+        return options(instance.getMin(), "HPF", "LPF", "BPF");
+      case "RATIO":
+        return options(instance.getMin(), RATIO_OPTIONS);
+      default:
+        return null;
+    }
   }
 
   private static List<ChannelSource> keyInputOptions(ControlInstance instance) {

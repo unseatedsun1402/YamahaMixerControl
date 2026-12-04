@@ -29,20 +29,36 @@ let currentSettings = {
 
 function requestMonitorControls() {
     pendingMonitorModel = null;
+    pendingMonitorBankRequest = ws.requestBank("bank.monitor");
     monitorControls.textContent = "Loading mixer controls...";
-    ws.requestBank("bank.monitor");
 }
 
 document.querySelector('[data-tab="monitor"]').addEventListener("click", requestMonitorControls);
 
 window.patchBanks = [
     { id: "bank.inputs", label: "INPUT" },
-    { id: "bank.outputs", label: "OUTPUT" },
     { id: "bank.slot", label: "SLOT" },
     { id: "bank.omni", label: "OMNI" },
-    { id: "bank.direct", label: "DIRECT" },
     { id: "bank.digital2tr", label: "2TR" },
 ];
+
+function configurePatchBanks(consoleType) {
+    window.patchBanks = [
+        { id: "bank.inputs", label: "INPUT" },
+        { id: "bank.slot", label: "SLOT" },
+        { id: "bank.omni", label: "OMNI" },
+        { id: "bank.digital2tr", label: "2TR" },
+    ];
+    if (!window.patchBanks.some(bank => bank.id === window.currentBankId)) {
+        window.currentBankId = "bank.inputs";
+        if (window.ribbonInitialised) {
+            pendingPatchBankRequest = ws.requestBank("bank.inputs");
+        }
+    }
+    if (window.ribbonInitialised) {
+        buildPatchRibbon(selectPatchBank);
+    }
+}
 
 
 document.querySelector('[data-tab="patching"]').addEventListener("click", () => {
@@ -52,12 +68,12 @@ document.querySelector('[data-tab="patching"]').addEventListener("click", () => 
     window.currentView = "patch-view";
     window.currentBank = 0;
     window.ribbonInitialised = false;
-    window.currentBankId = "bank.outputs";
+    window.currentBankId = "bank.inputs";
 
     buildPatchRibbon(selectPatchBank);
     window.ribbonInitialised = true;
 
-    ws.requestBank("bank.outputs");
+    pendingPatchBankRequest = ws.requestBank("bank.inputs");
 });
 
 function dump(obj) {
@@ -117,12 +133,18 @@ function selectPatchBank(bankId) {
     window.ribbonInitialised = false;
 
     window.currentBankId = bankId;
-    ws.requestBank(bankId);
+    pendingPatchBankRequest = ws.requestBank(bankId);
 }
 
 let expectedChannels = 0;
+let pendingPatchModels = new Set();
+let pendingPatchBankRequest = null;
+let pendingMonitorBankRequest = null;
 ws.on("ui-bank", (bank) => {
     if (bank.contextId === "bank.monitor") {
+        if (bank.__meta?.requestId &&
+            bank.__meta.requestId !== pendingMonitorBankRequest) return;
+        pendingMonitorBankRequest = null;
         monitorControls.replaceChildren();
         if (bank.contexts.length === 0) {
             monitorControls.textContent = "No monitor controls available for this mixer.";
@@ -133,28 +155,40 @@ ws.on("ui-bank", (bank) => {
         }
         return;
     }
+    if (bank.__meta?.requestId &&
+        bank.__meta.requestId !== pendingPatchBankRequest) return;
+    if (bank.contextId !== window.currentBankId) return;
+    pendingPatchBankRequest = null;
     const container = document.getElementById("patch-matrix");
 
     container.innerHTML = "";
     container._hiddenControls = new Map();
 
     expectedChannels = bank.contexts.length;
+    pendingPatchModels = new Set();
 
     console.info("Received ui bank - requesting uiModels: "+dump(bank));
 
     for (const ctxId of bank.contexts) {
         ws.subscribe(ctxId);
-        ws.requestUiModel(ctxId, "basic-patch-view");
+        pendingPatchModels.add(ws.requestUiModel(ctxId, "basic-patch-view"));
     }
 });
 
-ws.on("ui-model", async model => {
+ws.on("ui-model", model => {
     if (model.contextId === "monitor.0") {
         if (model.__meta?.requestId !== pendingMonitorModel) return;
         pendingMonitorModel = null;
         monitorControls.replaceChildren(...model.controls.map(renderControl));
         return;
     }
+    if (model.__meta?.requestId &&
+        !pendingPatchModels.has(model.__meta.requestId)) {
+        console.debug("[Settings] Ignoring stale patch model:", model.contextId);
+        return;
+    }
+    pendingPatchModels.delete(model.__meta?.requestId);
+
     if (model.viewType !== "basic-patch-view") {
         console.warn(`${model.viewType} is an unknown type and not handled`);
         return;
@@ -165,25 +199,6 @@ ws.on("ui-model", async model => {
     renderHiddenPatchControls(model, container);
 
     if (container._hiddenControls.size === expectedChannels) {
-
-        if (!container._channelMapType ||
-            container._channelMapType !== getMapEndpoint(window.currentBankId)) {
-
-            const mapType = getMapEndpoint(window.currentBankId);
-
-            const map = await fetch(
-                `http://${location.host}/${mapType}`
-            ).then(r => r.json());
-
-            if (!Array.isArray(map)) {
-                console.warn(`${mapType} not ready yet:`, map);
-                return;
-            }
-
-            container._channelMap = map;
-            container._channelMapType = mapType;
-        }
-
         renderPatchMatrixOverlay(container);
     }
 });
@@ -297,6 +312,7 @@ function loadCurrentSettings(payload) {
   currentSettings.outputDeviceId = payload.outputDeviceId !== undefined ? payload.outputDeviceId : -1;
   currentSettings.consoleType = payload.consoleType || "empty";
   currentSettings.throughputProfile = payload.throughputProfile || "SAFE_DIN";
+  configurePatchBanks(currentSettings.consoleType);
 
   const inputSelect = document.getElementById("midi-input-device");
   const outputSelect = document.getElementById("midi-output-device");
@@ -654,10 +670,22 @@ function saveLogsToLocalStorage() {
 
 function handleRegistryChanged(payload) {
     console.info("[Settings] Registry changed:", payload);
+    configurePatchBanks(currentSettings.consoleType);
     resetTelemetryDisplay();
     pendingMonitorModel = null;
+    pendingMonitorBankRequest = null;
+    pendingPatchBankRequest = null;
+    pendingPatchModels.clear();
+    expectedChannels = 0;
     monitorControls.replaceChildren();
+    patchMatrix.replaceChildren();
+    patchMatrix._hiddenControls = new Map();
+    patchMatrix._canvasState = null;
+    patchMatrix._canvas = null;
     if (!document.getElementById("tab-monitor").hidden) requestMonitorControls();
+    if (!document.getElementById("tab-patching").hidden && window.currentBankId) {
+        pendingPatchBankRequest = ws.requestBank(window.currentBankId);
+    }
 
     const telemetryLog = document.getElementById("telemetry-log");
     if (telemetryLog) telemetryLog.innerHTML = "";
@@ -755,21 +783,6 @@ document.getElementById("show-canonical")
                 : "Canonical event logging disabled"
         );
     });
-
-function getMapEndpoint(bankId) {
-    switch (bankId) {
-        case "bank.outputs":
-        case "bank.direct":
-        case "bank.digital2tr":
-        case "bank.slot":
-        case "bank.omni":
-            return "source-map";
-
-        case "bank.inputs":
-        default:
-            return "source-map";
-    }
-}
 
 window.addEventListener("load", () => {
     const savedLogs = localStorage.getItem("serverLogs");

@@ -443,13 +443,16 @@ export class WebSocketClient {
   }
 
   requestBank(bankId) {
+    const requestId = `req-${++this.requestCounter}`;
     const message = {
       type: "get-ui-bank",
+      requestId,
       payload: { bankId }
     };
 
     console.debug("[WebSocketClient] Requesting UI bank:", message);
     this._send(message);
+    return requestId;
   }
 
   subscribe(contextId) {

@@ -39,6 +39,8 @@ public class ViewControl {
   public Double unitMin = null;
   public Double unitMax = null;
 
+  public String parameterTable = null;
+  public String parameterTableName = null;
   public List<ControlInstance> multi = null;
   public List<ChannelSource> options = null;
 

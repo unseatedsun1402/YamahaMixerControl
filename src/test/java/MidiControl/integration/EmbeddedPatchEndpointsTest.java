@@ -9,7 +9,6 @@ import java.net.http.HttpClient;
 import java.net.http.HttpRequest;
 import java.net.http.HttpResponse;
 import java.net.http.WebSocket;
-import java.time.Duration;
 import java.util.concurrent.BlockingQueue;
 import java.util.concurrent.LinkedBlockingQueue;
 import java.util.concurrent.TimeUnit;
@@ -44,15 +43,31 @@ class EmbeddedPatchEndpointsTest {
                 """.formatted(contextId);
     }
 
-    private void assertMap(HttpClient client, String path) throws Exception {
-        HttpResponse<String> response = client.send(
-                HttpRequest.newBuilder(uri(path)).GET().build(),
-                HttpResponse.BodyHandlers.ofString());
-        assertEquals(200, response.statusCode());
-        assertTrue(JsonParser.parseString(response.body()).isJsonArray(),
-                path + " should return a JSON array");
-        assertFalse(JsonParser.parseString(response.body()).getAsJsonArray().isEmpty(),
-                path + " should return map entries");
+    private void assertPatchBank(
+            SocketMessages socket,
+            String bankId,
+            int expectedContexts,
+            String expectedTable) throws Exception {
+        JsonObject bank = socket.requestAndAwait(
+                "{\"type\":\"get-ui-bank\",\"payload\":{\"bankId\":\"" + bankId + "\"}}",
+                "ui-bank");
+        JsonArray contexts = bank.getAsJsonArray("contexts");
+        assertEquals(expectedContexts, contexts.size(), bankId + " context count");
+
+        JsonObject model = socket.requestAndAwait(
+                uiModelRequest(contexts.get(0).getAsString()),
+                "ui-model");
+        JsonArray controls = model.getAsJsonArray("controls");
+        assertFalse(controls.isEmpty(), bankId + " should contain a patch selector");
+        JsonObject control = controls.asList().stream()
+                .map(element -> element.getAsJsonObject())
+                .filter(candidate -> "PATCH_SELECTOR".equals(candidate.get("logicId").getAsString()))
+                .findFirst()
+                .orElse(controls.get(0).getAsJsonObject());
+        assertEquals(expectedTable, control.get("parameterTable").getAsString(),
+                bankId + " should use PRM TABLE #" + expectedTable);
+        assertFalse(control.getAsJsonArray("options").isEmpty(),
+                bankId + " should expose valid table options");
     }
 
     private URI uri(String path) {
@@ -214,12 +229,8 @@ class EmbeddedPatchEndpointsTest {
     }
 
     @Test
-    void patchBanksBuildUiModelsAndExposeBothMaps() throws Exception {
-        HttpClient httpClient = HttpClient.newBuilder()
-                .connectTimeout(Duration.ofSeconds(5))
-                .build();
-
-        HttpResponse<String> settings = httpClient.send(
+    void patchBanksBuildUiModelsWithAuthoritativeParameterTables() throws Exception {
+        HttpResponse<String> settings = HttpClient.newHttpClient().send(
                 HttpRequest.newBuilder(uri("/MidiControl/settings.html")).GET().build(),
                 HttpResponse.BodyHandlers.ofString());
         assertEquals(200, settings.statusCode());
@@ -232,19 +243,23 @@ class EmbeddedPatchEndpointsTest {
             String inputContext = firstContext(inputBank);
 
             JsonObject inputModel = socket.requestAndAwait(uiModelRequest(inputContext), "ui-model");
-            assertFalse(inputModel.getAsJsonArray("controls").isEmpty(),
+            JsonArray inputControls = inputModel.getAsJsonArray("controls");
+            assertFalse(inputControls.isEmpty(),
                     "Input patch view should contain a selector control");
-            assertMap(httpClient, "/MidiControl/source-map");
+            JsonObject inputPatch = inputControls.asList().stream()
+                    .map(element -> element.getAsJsonObject())
+                    .filter(control -> "INPUT_PATCH".equals(control.get("controlRole").getAsString()))
+                    .findFirst()
+                    .orElseThrow();
+            assertEquals("19", inputPatch.get("parameterTable").getAsString());
+            assertTrue(inputPatch.getAsJsonArray("options").asList().stream()
+                    .map(element -> element.getAsJsonObject())
+                    .anyMatch(option -> option.get("source").getAsInt() == 1
+                            && "AD1".equals(option.get("name").getAsString())));
 
-            JsonObject outputBank = socket.requestAndAwait("""
-                    {"type":"get-ui-bank","payload":{"bankId":"bank.outputs"}}
-                    """, "ui-bank");
-            String outputContext = firstContext(outputBank);
-
-            JsonObject outputModel = socket.requestAndAwait(uiModelRequest(outputContext), "ui-model");
-            assertFalse(outputModel.getAsJsonArray("controls").isEmpty(),
-                    "Output patch view should contain a selector control");
-            assertMap(httpClient, "/MidiControl/dest-map");
+            assertPatchBank(socket, "bank.slot", 16, "22");
+            assertPatchBank(socket, "bank.omni", 4, "23");
+            assertPatchBank(socket, "bank.digital2tr", 2, "25");
         }
     }
 

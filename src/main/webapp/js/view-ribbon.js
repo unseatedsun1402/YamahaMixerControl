@@ -160,7 +160,7 @@ export function buildPatchRibbon(selectBank) {
         btn.className = "sof-btn off";
         btn.textContent = bank.label;
         btn.dataset.bankId = bank.id;
-        const initial = bank.id === (window.currentBankId || "bank.outputs");
+        const initial = bank.id === (window.currentBankId || "bank.inputs");
         btn.classList.toggle("active", initial);
         btn.setAttribute("aria-pressed", String(initial));
 

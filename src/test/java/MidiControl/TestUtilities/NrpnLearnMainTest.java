@@ -17,9 +17,16 @@ import org.junit.jupiter.api.io.TempDir;
 
 class NrpnLearnMainTest {
     @Test
-    void loadsTableAndKeepsRepeatedLabelsDistinct() throws Exception {
-        List<NrpnLearnMain.Reference> table = NrpnLearnMain.loadTable(Path.of("m7cl_nrpn.csv"));
-        assertEquals(361, table.size());
+    void loadsTableAndKeepsRepeatedLabelsDistinct(@TempDir Path tempDir) throws Exception {
+        Path tablePath = tempDir.resolve("m7cl_nrpn.csv");
+        Files.writeString(
+                tablePath,
+                "\"Parameter Name\",\"From HEX\",\"To HEX\"\n"
+                        + "\"MIX9 SEND\",\"007E\",\"007E\"\n"
+                        + "\"MIX9 SEND\",\"0080\",\"0081\"\n"
+                        + "\"FADER\",\"0100\",\"0101\"\n");
+        List<NrpnLearnMain.Reference> table = NrpnLearnMain.loadTable(tablePath);
+        assertEquals(3, table.size());
         List<NrpnLearnMain.Reference> mix9 = table.stream()
                 .filter(row -> row.label.equals("MIX9 SEND")).toList();
         assertTrue(mix9.size() > 1);

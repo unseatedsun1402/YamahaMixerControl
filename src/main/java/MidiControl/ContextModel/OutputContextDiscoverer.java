@@ -39,7 +39,6 @@ public class OutputContextDiscoverer implements ContextDiscoverer {
     OMNI("kPatchOutOmniOutSrc", "kOmniOut", "omniout", "Omni Out"),
     SLOT("kPatchOutSlotOutSrc", "kSlotOut", "slotout", "Slot Out"),
     DIGITAL2TR("kPatchOutD2trSrc", "kD2trOut", "digital2tr", "2TR Digital"),
-    DIRECT("kDirectOut", "kDirectOutIndex", "directout", "Direct Out"),
     GEQ("kGEQInsertion", "kGEQInsert", "geqinsert", "GEQ Insert"),
     BUSINSERT("kBusInsertInput", "kBusInsertIn", "businsert", "Bus Insert Tap"),
     AUXINSERT("kAUXInsertInput", "kAUXInsertIn", "auxinsert", "Aux Insert Tap"),
@@ -82,7 +81,6 @@ public class OutputContextDiscoverer implements ContextDiscoverer {
     OMNI("kOmniOutput", "kOmniOut", "omniout", "Omni Out"),
     SLOT("kSlotOutput", "kSlotOut", "slotout", "Slot Out"),
     DIGITAL2TR("kDigital2trOut", "kDigital2trOutIndex", "digital2tr", "2TR Digital"),
-    DIRECT("kDirectOut", "kDirectOutIndex", "directout", "Direct Out"),
     GEQ("kGEQInsertion", "kGEQInsert", "geqinsert", "GEQ Insert"),
     BUSINSERT("kBusInsertInput", "kBusInsertIn", "businsert", "Bus Insert Tap"),
     AUXINSERT("kAUXInsertInput", "kAUXInsertIn", "auxinsert", "Aux Insert Tap"),
@@ -168,6 +166,11 @@ public class OutputContextDiscoverer implements ContextDiscoverer {
       return;
     }
 
+    if ("SLOT".equals(family.name()) && "YAMAHA_M7CL".equals(registry.getDeskType())) {
+      discoverM7clSlots(out, registry, family, subs);
+      return;
+    }
+
     Map<Integer, List<SubControl>> grouped = groupByMiddleNumber(subs, family.getSubPrefix());
 
     int globalIdx = 0;
@@ -190,10 +193,35 @@ public class OutputContextDiscoverer implements ContextDiscoverer {
         addContextsForSubControl(sc, out, registry, family, globalIdx);
 
         if (isFixedOutputFamily(family)) {
-          globalIdx += 1;
+          globalIdx += getContextCount(registry, family, sc);
         } else {
           globalIdx += sc.getInstances().size();
         }
+      }
+    }
+  }
+
+  private void discoverM7clSlots(
+      List<Context> out, CanonicalRegistry registry, OutputFamily family, List<SubControl> subs) {
+    subs.sort(
+        Comparator.comparing(
+            sc ->
+                extractMiddleNumber(sc.getName()) == null ? 0 : extractMiddleNumber(sc.getName())));
+
+    int contextIndex = 0;
+    for (int slotIndex = 0; slotIndex < 3; slotIndex++) {
+      for (SubControl sc : subs) {
+        Integer outputNumber = extractMiddleNumber(sc.getName());
+        int outputIndex = outputNumber == null ? 0 : outputNumber - 1;
+
+        String contextId = family.getContextPrefix() + "." + contextIndex;
+        String label = "Slot " + (slotIndex + 1) + " Out " + (outputIndex + 1);
+        List<ContextFilter> filters =
+            List.of(new ContextFilter(family.getGroupName(), sc.getName(), slotIndex));
+
+        out.add(
+            new Context(contextId, label, ContextType.OUTPUT, List.of("FOH", "Monitor"), filters));
+        contextIndex++;
       }
     }
   }
@@ -239,24 +267,31 @@ public class OutputContextDiscoverer implements ContextDiscoverer {
   }
 
   private boolean isFixedOutputFamily(OutputFamily family) {
-    return switch (family.name()) {
-      case "OMNI", "SLOT", "DIRECT", "DIGITAL2TR" -> true;
-      default -> false;
-    };
+    switch (family.name()) {
+      case "OMNI":
+      case "SLOT":
+      case "DIRECT":
+      case "DIGITAL2TR":
+        return true;
+      default:
+        return false;
+    }
   }
 
-  private int getContextCount(
-      CanonicalRegistry registry, OutputFamily family, SubControl sc) {
+  private int getContextCount(CanonicalRegistry registry, OutputFamily family, SubControl sc) {
 
-    return switch (family.name()) {
-      case "SLOT" -> 1;
-      case "OMNI" ->
-          "YAMAHA_01V96I".equals(registry.getDeskType()) ? 4 : 16;
-      case "DIRECT" ->
-          "YAMAHA_01V96I".equals(registry.getDeskType()) ? 32 : 0;
-      case "DIGITAL2TR" -> 2;
-      default -> sc.getInstances().size();
-    };
+    switch (family.name()) {
+      case "SLOT":
+        return 1;
+      case "OMNI":
+        return "YAMAHA_01V96I".equals(registry.getDeskType()) ? 4 : 16;
+      case "DIRECT":
+        return "YAMAHA_01V96I".equals(registry.getDeskType()) ? 32 : 0;
+      case "DIGITAL2TR":
+        return 2;
+      default:
+        return sc.getInstances().size();
+    }
   }
 
   private List<SubControl> partialMatch(ControlGroup group, String match) {
