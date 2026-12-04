@@ -74,6 +74,20 @@
     white-space: nowrap;
 }
 
+.fader-with-readout,
+.slider-with-readout {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    min-width: 0;
+}
+
+.fader-with-readout .fader-readout,
+.slider-with-readout .slider-readout {
+    min-height: 1em;
+}
+
 .rotary-knob {
     position: relative;
 

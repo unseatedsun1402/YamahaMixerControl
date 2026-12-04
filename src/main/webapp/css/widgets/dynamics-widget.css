@@ -103,6 +103,11 @@
     gap: 3px;
 }
 
+.dynamics-advanced-controls .control-knob {
+    justify-items: center;
+    text-align: center;
+}
+
 .dynamics-widget input[type="range"],
 .dynamics-widget input[type="checkbox"] {
     accent-color: var(--mix-color-dynamics-red);

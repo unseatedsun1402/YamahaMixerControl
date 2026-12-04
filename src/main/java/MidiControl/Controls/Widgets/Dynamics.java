@@ -76,6 +76,9 @@ public class Dynamics {
               role,
               null);
       control.options = optionsFor(instance, parameter);
+      if (parameter.type == ControlType.SLIDER_HORIZONTAL) {
+        control.type = ControlType.KNOB;
+      }
       if (control.options == null && control.type == ControlType.SELECT) {
         control.type = ControlType.SLIDER_HORIZONTAL;
       }

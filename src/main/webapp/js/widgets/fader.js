@@ -1,13 +1,24 @@
 import { canonicalIdFor } from "../utils/canonical.js";
 import { classifyControl } from "../utils/classify.js";
+import { getControlValueLabel } from "../utils/value-label.js";
 
 const PHONE_LANDSCAPE_QUERY =
     "(orientation: landscape) and (max-width: 960px) and (max-height: 520px)";
 
 export function renderFader(control) {
 
-    const wrapper = document.createElement("div");
-    wrapper.className = "fader-container";
+    const fader = document.createElement("div");
+    fader.className = "fader-container";
+    let result = fader;
+    let readout = null;
+    if (control.options?.length || control.unit) {
+        result = document.createElement("div");
+        result.className = "fader-with-readout";
+        readout = document.createElement("output");
+        readout.className = "knob-readout fader-readout";
+        readout.setAttribute("aria-label", control.label || "Control value");
+    }
+    const wrapper = fader;
 
     const roleClass = classifyControl(control);
     if (roleClass) {
@@ -36,6 +47,10 @@ export function renderFader(control) {
             Number(input.min),
             Number(input.max)
         );
+        if (readout) {
+            readout.textContent = getControlValueLabel(control, Number(input.value))
+                ?? String(input.value);
+        }
     }
 
     function setValueFromPointer(event) {
@@ -124,8 +139,10 @@ export function renderFader(control) {
     wrapper.appendChild(track);
     wrapper.appendChild(thumb);
     wrapper.appendChild(input);
+    if (readout) result.append(wrapper, readout);
+    else result = wrapper;
 
-    return wrapper;
+    return result;
 }
 
 function isPhoneLandscape() {
@@ -169,6 +186,14 @@ export function updateFader(el, value) {
     if (thumb) {
 
         setThumbPosition(thumb, value, min, max);
+    }
+
+    const readout = el.querySelector(".fader-readout");
+    if (readout) {
+        const controlMeta = el.controlMeta;
+        readout.textContent = controlMeta
+            ? getControlValueLabel(controlMeta, value) ?? String(value)
+            : String(value);
     }
 
     

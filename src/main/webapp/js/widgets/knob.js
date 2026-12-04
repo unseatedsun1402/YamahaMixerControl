@@ -2,6 +2,7 @@ import { canonicalIdFor } from "../utils/canonical.js";
 import { clamp } from "../utils/math.js";
 import { valueToAngle } from "../utils/math.js";
 import { classifyControl } from "../utils/classify.js";
+import { getControlValueLabel } from "../utils/value-label.js";
 
 export function renderKnob(control) {
     const wrapper = document.createElement("div");
@@ -29,16 +30,15 @@ export function renderKnob(control) {
 
     let result = wrapper;
     let readout = null;
-    if (control.controlRole === "INPUT_ATTENUATION" ||
-        control.controlRole === "INPUT_HA_GAIN") {
+    if (control.controlRole === "INPUT_ATTENUATION"
+        || control.controlRole === "INPUT_HA_GAIN"
+        || control.options?.length
+        || control.unit) {
         result = document.createElement("div");
         result.className = "knob-with-readout";
         readout = document.createElement("output");
         readout.className = "knob-readout";
-        readout.setAttribute(
-            "aria-label",
-            control.controlRole === "INPUT_HA_GAIN" ? "Head amp gain" : "Attenuation"
-        );
+        readout.setAttribute("aria-label", control.label || "Control value");
         result.append(wrapper, readout);
     }
 
@@ -48,6 +48,11 @@ export function renderKnob(control) {
 
     function updateReadout(raw) {
         if (!readout) return;
+        const labeledValue = getControlValueLabel(control, raw);
+        if (labeledValue) {
+            readout.textContent = labeledValue;
+            return;
+        }
         if (control.unit === "dB"
             && Number.isFinite(control.unitMin)
             && Number.isFinite(control.unitMax)

@@ -100,6 +100,7 @@ public class ChannelDetailViewBuilderTest {
     List<ViewControl> dynamics = input(registry, 0);
     assertEquals(Set.of("kInputGate.kGateType.0"), ids(dynamics, "DYNAMICS1_TYPE"));
     assertEquals(Set.of("kInputGate.kGateAttack.0"), ids(dynamics, "DYNAMICS1_ATTACK"));
+    assertEquals(ControlType.KNOB, control(dynamics, "DYNAMICS1_ATTACK").type);
     assertEquals(Set.of("kInputGate.kGateRange.0"), ids(dynamics, "DYNAMICS1_RANGE"));
     assertEquals(Set.of("kInputGate.kGateDecay.0"), ids(dynamics, "DYNAMICS1_RELEASE"));
     assertEquals(
