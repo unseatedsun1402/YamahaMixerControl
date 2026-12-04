@@ -179,6 +179,11 @@ body.long-faders .strip-fader-area .fader-container {
     min-height: calc(100% - 12px);
 }
 
+body.long-faders .strip-fader-area .fader-with-readout .fader-container {
+    height: auto;
+    min-height: var(--mix-fader-min-height);
+}
+
 .context-header {
     display: flex;
     align-items: center;
