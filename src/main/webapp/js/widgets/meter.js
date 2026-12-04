@@ -1,5 +1,9 @@
 console.log(">>> Meter.js LOADED <<<");
 
+function getCssColor(name) {
+    return getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+}
+
 function normaliseRawValue(raw, is14Bit) {
     const is14 = (is14Bit === true || is14Bit === "true");
     // The 7-bit dB scale tops out at 111, not the MIDI value limit of 127.
@@ -60,9 +64,9 @@ export function createSevenSegmentMeter() {
         dbLabel.textContent = `${dB} dB`;
 
         const numericDb = parseFloat(dB);
-        if (numericDb > -20) display.style.color = "red";
-        else if (numericDb > -40) display.style.color = "yellow";
-        else display.style.color = "#0f0";
+        if (numericDb > -20) display.style.color = getCssColor("--mix-color-meter-red");
+        else if (numericDb > -40) display.style.color = getCssColor("--mix-color-meter-yellow");
+        else display.style.color = getCssColor("--mix-color-meter-green");
     }, 100);
 
     return wrapper;
@@ -104,13 +108,13 @@ export function createFifteenSegmentMeter() {
 
         wrapper.title = `Level: ${dB} dB`;
 
-        const OFF = "#222";
+        const OFF = getCssColor("--mix-color-neutral-dark");
 
         for (let i = 0; i < level; i++) {
             let colour;
-            if (i < 10) colour = "#0f0";
-            else if (i < 13) colour = "yellow";
-            else colour = "red";
+            if (i < 10) colour = getCssColor("--mix-color-meter-green");
+            else if (i < 13) colour = getCssColor("--mix-color-meter-yellow");
+            else colour = getCssColor("--mix-color-meter-red");
 
             if (segments[i].style.backgroundColor !== colour) {
                 segments[i].style.backgroundColor = colour;
@@ -137,19 +141,19 @@ export function createLedMeter() {
 
         const db = parseFloat(dB);
 
-        let colour = "#222";
+        let colour = getCssColor("--mix-color-neutral-dark");
 
         if (db >= 0) {
-            colour = "#ff0000";
+            colour = getCssColor("--mix-color-meter-red");
         }
         else if (db > -10) {
-            colour = "#ffb000";
+            colour = getCssColor("--mix-color-meter-yellow");
         }
         else if (db > -30) {
-            colour = "#00ff00";
+            colour = getCssColor("--mix-color-meter-green");
         }
         else if (db > -56) {
-            colour = "#0044ff";
+            colour = getCssColor("--mix-color-meter-blue");
         }
 
         led.style.backgroundColor = colour;

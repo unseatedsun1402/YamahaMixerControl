@@ -13,7 +13,7 @@ body {
 
 .seven-segment-meter {
     padding: 6px;
-    background: #000;
+    background: var(--mix-color-neutral-black);
     border-radius: 6px;
     text-align: center;
     min-width: 60px;
@@ -22,7 +22,7 @@ body {
 .seven-segment-display {
     font-family: 'Digital-7 Mono', monospace;
     font-size: 28px;
-    color: #0f0;
+    color: var(--mix-color-meter-green);
 }
 
 .fifteen-segment-meter {
@@ -38,7 +38,7 @@ body {
 .fifteen-segment-meter .segment {
     width: min(100%, 24px);
     height: 8px;
-    background-color: #222; /* default off */
+    background-color: var(--mix-color-neutral-dark);
     border-radius: 2px;
     flex: 0 0 auto;
 }
@@ -47,7 +47,7 @@ body {
 .meter-panel {
     flex: 1;
     min-height: 0;
-    border: 1px solid #888;
+    border: 1px solid var(--mix-color-neutral-mid);
     background: var(--mix-color-canvas);
     padding: 60px 10px 10px;
     font-family: sans-serif;
@@ -97,7 +97,7 @@ body {
 
 #meter-placeholder {
     grid-column: 1 / -1;
-    color: #ccc;
+    color: var(--mix-color-neutral-light);
     opacity: 0.7;
     padding: 20px;
     text-align: center;
@@ -107,13 +107,13 @@ body {
 .meter-channel-label {
     font-size: 10px;
     text-align: center;
-    color: #aaa;
+    color: var(--mix-color-text-muted);
 }
 
 .meter-db-label {
     font-size: 11px;
     text-align: center;
-    color: #ccc;
+    color: var(--mix-color-neutral-light);
     margin-top: 2px;
 }
 
@@ -140,7 +140,7 @@ body {
         min-width: 0;
         margin: 0 auto;
         padding: 2px 0;
-        border-bottom: 1px solid #333;
+        border-bottom: 1px solid var(--mix-color-strip-inset);
         box-sizing: border-box;
     }
 

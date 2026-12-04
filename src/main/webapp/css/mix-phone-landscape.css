@@ -134,10 +134,10 @@
         background-image:
             repeating-linear-gradient(
                 to right,
-                rgba(255, 255, 255, 0.55) 0 1px,
+                var(--mix-alpha-white-55) 0 1px,
                 transparent 1px 20px
             ),
-            linear-gradient(#222, #222);
+            linear-gradient(var(--mix-color-neutral-dark), var(--mix-color-neutral-dark));
         background-size: 100% 100%;
         background-repeat: no-repeat;
     }

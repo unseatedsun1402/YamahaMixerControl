@@ -7,8 +7,8 @@
 
 .patch-matrix-canvas {
     display: block;
-    background: #242427;
-    border: 1px solid #3a3a3d;
+    background: var(--mix-color-patch-header);
+    border: 1px solid var(--mix-color-patch-border);
 }
 
 .patch-matrix-scroll {

@@ -35,10 +35,10 @@
 
     width: 15px;
 
-    background: #222;
-    border: 1px solid #444;
+    background: var(--mix-color-neutral-dark);
+    border: 1px solid var(--mix-color-strip-border);
     border-radius: 4px;
-    box-shadow: inset 0 0 4px rgba(0,0,0,0.4);
+    box-shadow: inset 0 0 4px var(--mix-color-strip-shadow);
 
     background-image: url("assets/fader-ticks.svg");
     background-repeat: no-repeat;
@@ -59,15 +59,15 @@
 
 
 .marker-red .fader-track {
-    background: linear-gradient(to bottom, #400, #a00);
+    background: linear-gradient(to bottom, var(--mix-color-off), var(--mix-color-led-off));
 }
 
 .marker-blue .fader-track {
-    background: linear-gradient(to bottom, #004, #00a);
+    background: linear-gradient(to bottom, var(--mix-color-display-blue), var(--mix-color-display-blue-bright));
 }
 
 .marker-green .fader-track {
-    background: linear-gradient(to bottom, #040, #0a0);
+    background: linear-gradient(to bottom, var(--mix-color-fader-output-bg), var(--mix-color-eq-active));
 }
 
 
@@ -121,7 +121,7 @@
 }
 
 .fader-value.updated {
-    background-color: #ffd700;
+    background-color: var(--mix-color-log-warning);
     transition: background-color 0.15s ease;
 }
 
@@ -130,7 +130,7 @@
     font-size: 0.85rem;
     text-align: center;
     word-wrap: break-word;
-    color: #fff;
+    color: var(--mix-color-qr-background);
     margin-bottom: 4px;
 }
 
@@ -146,9 +146,9 @@
     flex: 1 1 100px;
     min-width: 80px;
     border-radius: 6px;
-    background-color: #555;
-    border: 1px solid #444;
-    box-shadow: 0 2px 4px rgba(0,0,0,0.3);
+    background-color: var(--mix-color-button-hover);
+    border: 1px solid var(--mix-color-strip-border);
+    box-shadow: 0 2px 4px var(--mix-color-strip-shadow);
 }
 
 .fader-bank {
