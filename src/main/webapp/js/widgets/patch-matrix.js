@@ -111,6 +111,13 @@ export function renderPatchMatrixOverlay(container) {
     const ctx = canvas.getContext("2d");
 
     const rows = [...container._hiddenControls.entries()];
+    if (rows.length === 0) {
+        canvas.remove();
+        scroll.remove();
+        console.warn("Patch matrix has no visible controls");
+        return;
+    }
+
     const anyHidden = rows[0][1];
     const select = anyHidden.querySelector("select");
 
@@ -122,8 +129,11 @@ export function renderPatchMatrixOverlay(container) {
     for (let src = minSrc; src <= maxSrc; src++) {
 
         const entry = container._channelMap.find(
-            entry => entry.source === src ||
-                    entry.destination === src
+            entry =>
+                (Object.prototype.hasOwnProperty.call(entry, "source") &&
+                    entry.source === src) ||
+                (Object.prototype.hasOwnProperty.call(entry, "destination") &&
+                    entry.destination === src)
         );
 
         const name = entry?.name ?? `S${src}`;

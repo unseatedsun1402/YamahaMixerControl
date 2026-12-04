@@ -136,6 +136,68 @@ public class ContextDiscoveryTest {
     assertTrue(buses > 0, "Expected buses");
   }
 
+  @Test
+  public void testOutputBankContextIdsAndCounts() {
+    testOutputFamily(
+        "MidiControl/01v96i_sysex_mappings.json",
+        "YAMAHA_01V96I",
+        "omniout",
+        4,
+        "slotout",
+        16,
+        "directout",
+        32,
+        "digital2tr",
+        2);
+
+    testOutputFamily(
+        "MidiControl/m7cl_sysex_mappings.json",
+        "YAMAHA_M7CL",
+        "omniout",
+        16,
+        "slotout",
+        16,
+        "directout",
+        0,
+        "digital2tr",
+        2);
+  }
+
+  private void testOutputFamily(
+      String resource,
+      String deskType,
+      String omniPrefix,
+      int omniCount,
+      String slotPrefix,
+      int slotCount,
+      String directPrefix,
+      int directCount,
+      String digital2trPrefix,
+      int digital2trCount) {
+
+    List<SysexMapping> mappings =
+        SysexMappingLoader.loadMappingsFromResource(resource);
+    CanonicalRegistry registry =
+        new CanonicalRegistry(mappings, new SysexParser(mappings));
+    registry.setDeskType(deskType);
+
+    List<Context> contexts =
+        new ContextDiscoveryEngine(registry).discoverContexts();
+
+    assertEquals(
+        omniCount,
+        contexts.stream().filter(c -> c.getId().startsWith(omniPrefix + ".")).count());
+    assertEquals(
+        slotCount,
+        contexts.stream().filter(c -> c.getId().startsWith(slotPrefix + ".")).count());
+    assertEquals(
+        directCount,
+        contexts.stream().filter(c -> c.getId().startsWith(directPrefix + ".")).count());
+    assertEquals(
+        digital2trCount,
+        contexts.stream().filter(c -> c.getId().startsWith(digital2trPrefix + ".")).count());
+  }
+
   // Helper to build a minimal Context
   private Context ctx(String id, ContextType type) {
     return new Context(id, id, type, List.of(), List.of());
