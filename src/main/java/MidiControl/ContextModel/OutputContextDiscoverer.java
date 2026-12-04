@@ -187,20 +187,27 @@ public class OutputContextDiscoverer implements ContextDiscoverer {
                       : extractMiddleNumber(sc.getName())));
 
       for (SubControl sc : slotSubs) {
+        addContextsForSubControl(sc, out, registry, family, globalIdx);
 
-        addContextsForSubControl(sc, out, family, globalIdx);
-
-        globalIdx += sc.getInstances().size();
+        if (isFixedOutputFamily(family)) {
+          globalIdx += 1;
+        } else {
+          globalIdx += sc.getInstances().size();
+        }
       }
     }
   }
 
   private void addContextsForSubControl(
-      SubControl sc, List<Context> out, OutputFamily family, int startIndex) {
+      SubControl sc,
+      List<Context> out,
+      CanonicalRegistry registry,
+      OutputFamily family,
+      int startIndex) {
 
     String subname = sc.getName();
 
-    int count = sc.getInstances().size();
+    int count = getContextCount(registry, family, sc);
     if (count == 0) {
       logger.info("No instances for " + family.getGroupName() + "." + subname);
       return;
@@ -212,10 +219,16 @@ public class OutputContextDiscoverer implements ContextDiscoverer {
 
       int contextIndex = startIndex + idx;
 
-      String contextId = subname + "." + contextIndex;
+      String contextId = family.getContextPrefix() + "." + contextIndex;
       String label = buildLabel(family, contextIndex);
 
-      List<ContextFilter> filters = List.of(new ContextFilter(family.getGroupName(), subname, idx));
+      int instanceIndex = idx;
+      if ("SLOT".equals(family.name())) {
+        instanceIndex = 0;
+      }
+
+      List<ContextFilter> filters =
+          List.of(new ContextFilter(family.getGroupName(), subname, instanceIndex));
 
       Context ctx =
           new Context(contextId, label, ContextType.OUTPUT, List.of("FOH", "Monitor"), filters);
@@ -223,6 +236,27 @@ public class OutputContextDiscoverer implements ContextDiscoverer {
       out.add(ctx);
       logger.fine("Added " + contextId + " for " + family.getGroupName());
     }
+  }
+
+  private boolean isFixedOutputFamily(OutputFamily family) {
+    return switch (family.name()) {
+      case "OMNI", "SLOT", "DIRECT", "DIGITAL2TR" -> true;
+      default -> false;
+    };
+  }
+
+  private int getContextCount(
+      CanonicalRegistry registry, OutputFamily family, SubControl sc) {
+
+    return switch (family.name()) {
+      case "SLOT" -> 1;
+      case "OMNI" ->
+          "YAMAHA_01V96I".equals(registry.getDeskType()) ? 4 : 16;
+      case "DIRECT" ->
+          "YAMAHA_01V96I".equals(registry.getDeskType()) ? 32 : 0;
+      case "DIGITAL2TR" -> 2;
+      default -> sc.getInstances().size();
+    };
   }
 
   private List<SubControl> partialMatch(ControlGroup group, String match) {

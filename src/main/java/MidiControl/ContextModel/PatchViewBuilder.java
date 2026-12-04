@@ -34,9 +34,12 @@ public class PatchViewBuilder implements ViewBuilder {
     private static final Set<String> OUTPUT_GROUPS = Set.of(
         "kOmniOutput",
         "kSlotOutput",
+        "kPatchOutOmniOutSrc",
+        "kPatchOutSlotOutSrc",
         "kAdatOutput",
         "kUsbOutput",
         "kDigital2trOut",
+        "kPatchOutD2trSrc",
         "kDirectOut",
         "kStereoOut",
         "kGEQInsertion",
@@ -49,6 +52,7 @@ public class PatchViewBuilder implements ViewBuilder {
     private static final List<String> OUTPUT_SUBCONTROL_PREFIXES = List.of(
         "kSlotOut",
         "kOmniOut",
+        "kD2trOut",
         "kBusInsertIn",
         "kAUXInsertIn",
         "kMatrixInsertIn",

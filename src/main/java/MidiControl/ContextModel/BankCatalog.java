@@ -70,6 +70,16 @@ public class BankCatalog {
     BankContext omnioutputs = new BankContext();
     omnioutputs.addFilter(new BankFilter("omniout", null, ContextType.OUTPUT));
     banks.put("bank.omni", omnioutputs);
+
+    // Direct Patch Bank
+    BankContext directoutputs = new BankContext();
+    directoutputs.addFilter(new BankFilter("directout", null, ContextType.OUTPUT));
+    banks.put("bank.direct", directoutputs);
+
+    // 2TR Patch Bank
+    BankContext digital2troutputs = new BankContext();
+    digital2troutputs.addFilter(new BankFilter("digital2tr", null, ContextType.OUTPUT));
+    banks.put("bank.digital2tr", digital2troutputs);
   }
 
   public BankContext getBank(String bankId) {

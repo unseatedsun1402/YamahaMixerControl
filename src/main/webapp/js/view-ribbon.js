@@ -159,8 +159,17 @@ export function buildPatchRibbon(selectBank) {
         const btn = document.createElement("button");
         btn.className = "sof-btn off";
         btn.textContent = bank.label;
+        btn.dataset.bankId = bank.id;
+        const initial = bank.id === (window.currentBankId || "bank.outputs");
+        btn.classList.toggle("active", initial);
+        btn.setAttribute("aria-pressed", String(initial));
 
         btn.addEventListener("click", () => {
+            panel.querySelectorAll("[data-bank-id]").forEach(ribbonButton => {
+                const active = ribbonButton === btn;
+                ribbonButton.classList.toggle("active", active);
+                ribbonButton.setAttribute("aria-pressed", String(active));
+            });
             selectBank(bank.id);
         });
 
