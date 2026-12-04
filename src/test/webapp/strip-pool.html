@@ -437,6 +437,16 @@
         const emit = (type, payload, requestId) =>
             page.wsClient._routeMessage({ type, payload, requestId });
         emit("auth-status", { authenticated: true });
+        const themeSelect = doc.getElementById("ui-theme");
+        check(themeSelect, "appearance theme selector is missing");
+        themeSelect.value = "02r";
+        themeSelect.dispatchEvent(new Event("change", { bubbles: true }));
+        check(page.document.documentElement.dataset.theme === "02r",
+            "settings theme selector did not apply 02R");
+        check(page.localStorage.getItem("MidiControl.themePreference") === "02r",
+            "settings theme selector did not persist 02R");
+        themeSelect.value = "modern";
+        themeSelect.dispatchEvent(new Event("change", { bubbles: true }));
         doc.querySelector('[data-tab="monitor"]').click();
         check(page.sentMessages.some(message => message.type === "get-ui-bank" &&
             message.payload.bankId === "bank.monitor"), "monitor bank was not requested");
