@@ -123,6 +123,17 @@
         align-self: stretch;
     }
 
+    .fader-with-readout {
+        width: 100%;
+        min-width: 0;
+    }
+
+    body.long-faders .strip-fader-area .fader-container,
+    body.long-faders .strip-fader-area .fader-with-readout .fader-container {
+        height: 48px;
+        min-height: 48px;
+    }
+
     .fader-track {
         top: 50%;
         right: 0;

@@ -25,7 +25,7 @@
         add("TOGGLE", "channel.mute", "Mute", "INPUT_MUTE");
         add("TOGGLE", "channel.solo", "Solo / Cue", "INPUT_SOLO", { min: 0, max: 1, value: 0 });
         add("TOGGLE", "channel.pair", "Pair", "INPUT_PAIR");
-        add("SLIDER_HORIZONTAL", "input.pan", "Pan", "INPUT_PAN");
+        add("SLIDER_HORIZONTAL", "input.pan", "Pan", "INPUT_PAN", { unit: "pan" });
         add("KNOB", "channel.attenuation", "Attenuation", "INPUT_ATTENUATION");
         add("SELECT", "input.patch", "Input source", "INPUT_PATCH", { max: 10 });
         add("KNOB", "input.patch", "HA Gain", "INPUT_HA_GAIN", { unit: "dB", unitMin: -10, unitMax: 62, min: 0, max: 72 });
@@ -96,7 +96,7 @@
         for (let bus = 1; bus <= 8; bus++) {
             add("TOGGLE", "input.bus-routing", `Bus ${bus}`, "INPUT_BUS_ROUTE", { sendIndex: bus });
         }
-        add("FADER", "input.fader", "Fader", "INPUT_FADER");
+        add("FADER", "input.fader", "Fader", "INPUT_FADER", { unit: "dB" });
         return { contextId: "channel.0", viewType: "channel-detail-view", controls };
     }
 
@@ -288,7 +288,10 @@
             firstSend.querySelector('[data-role="INPUT_SEND_PRE"] button').disabled,
             "fixed mix did not disable send controls");
 
-        for (const [width, height] of [[2560, 1440], [1440, 900], [1366, 768], [1024, 768]]) {
+        for (const [width, height] of [
+            [3840, 2160], [2560, 1440], [1920, 1080],
+            [1440, 900], [1366, 768], [1051, 768], [1050, 768], [1024, 768]
+        ]) {
             frame.style.width = `${width}px`;
             frame.style.height = `${height}px`;
             check(panel.scrollWidth <= panel.clientWidth + 1,
@@ -298,6 +301,62 @@
             check(buses.querySelectorAll("button").length === 8 &&
                 sends.querySelectorAll(".detail-send").length === 16,
                 `${width}x${height} routing controls are missing`);
+            const panSection = doc.querySelector('[data-group="input.pan"]');
+            const panControl = panSection.querySelector(".control-slider_horizontal");
+            const panTrack = panSection.querySelector(".slider-track");
+            const panStyle = page.getComputedStyle(panSection);
+            const panAvailable = panSection.clientWidth -
+                parseFloat(panStyle.paddingLeft) - parseFloat(panStyle.paddingRight);
+            check(Math.abs(panTrack.getBoundingClientRect().width -
+                panAvailable) <= 2,
+                `${width}x${height} pan track does not fill the available width`);
+            if (width > 1050) {
+                const right = doc.querySelector(".detail-column-right").getBoundingClientRect();
+                const center = doc.querySelector(".detail-column-center").getBoundingClientRect();
+                check(right.bottom >= center.bottom - 1,
+                    `${width}x${height} fader column does not fill the detail surface`);
+                const faderControl = faderSection.querySelector(".control-fader");
+                const faderTrack = faderSection.querySelector(".fader-track");
+                const readout = faderSection.querySelector(".fader-readout");
+                const available = faderControl.getBoundingClientRect().height -
+                    readout.getBoundingClientRect().height - 4;
+                check(Math.abs(faderTrack.getBoundingClientRect().height - available) <= 2,
+                    `${width}x${height} fader track does not fill the available height: ` +
+                    `${faderTrack.getBoundingClientRect().height} vs ${available}`);
+                check(Math.abs(faderTrack.getBoundingClientRect().top -
+                    faderControl.getBoundingClientRect().top) <= 2 &&
+                    readout.getBoundingClientRect().bottom <= faderControl.getBoundingClientRect().bottom + 1,
+                    `${width}x${height} fader track or readout is outside its control`);
+                if (width === 2560) {
+                    panSection.dataset.group = "bus.pan";
+                    faderSection.dataset.group = "bus.fader";
+                    panControl.dataset.role = "BUS_PAN";
+                    faderControl.dataset.role = "BUS_FADER";
+                    check(Math.abs(panTrack.getBoundingClientRect().width - panAvailable) <= 2 &&
+                        Math.abs(faderTrack.getBoundingClientRect().height - available) <= 2,
+                        "bus pan or fader does not fill the available space");
+                    panSection.dataset.group = "input.pan";
+                    faderSection.dataset.group = "input.fader";
+                    panControl.dataset.role = "INPUT_PAN";
+                    faderControl.dataset.role = "INPUT_FADER";
+
+                    const faderWrapper = faderControl.querySelector(".fader-with-readout");
+                    const fader = faderWrapper.querySelector(".fader-container");
+                    faderWrapper.replaceWith(fader);
+                    check(Math.abs(faderTrack.getBoundingClientRect().height -
+                        faderControl.getBoundingClientRect().height) <= 2,
+                        "fader without readout does not fill its control");
+                    fader.replaceWith(faderWrapper);
+                    faderWrapper.prepend(fader);
+                    const panWrapper = panControl.querySelector(".slider-with-readout");
+                    const slider = panWrapper.querySelector(".slider-container");
+                    panWrapper.replaceWith(slider);
+                    check(Math.abs(panTrack.getBoundingClientRect().width - panAvailable) <= 2,
+                        "pan without readout does not fill its section");
+                    slider.replaceWith(panWrapper);
+                    panWrapper.prepend(slider);
+                }
+            }
             if (width >= 2000) {
                 check(doc.querySelector(".channel-detail").getBoundingClientRect().width >=
                     panel.clientWidth - 20,
@@ -341,6 +400,10 @@
             "landscape phone bus assignments are not below sends");
         check(buses.querySelector("button").getBoundingClientRect().height >= 44,
             "landscape phone routing buttons are too small to touch");
+        const landscapeFader = faderSection.querySelector(".fader-container").getBoundingClientRect();
+        const landscapeTrack = faderSection.querySelector(".fader-track").getBoundingClientRect();
+        check(landscapeFader.height <= 60 && landscapeTrack.width >= landscapeFader.width - 2,
+            `landscape phone fader is not horizontal: ${landscapeFader.width}x${landscapeFader.height}`);
         if (new URLSearchParams(location.search).has("preview")) {
             Object.assign(frame.style, { position: "fixed", left: "0", width: "100vw", height: "100vh" });
         } else {
