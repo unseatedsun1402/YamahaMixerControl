@@ -53,7 +53,7 @@ public class CanonicalRegistryTest {
 
     CanonicalRegistry registry = new CanonicalRegistry(mappings, new SysexParser(mappings));
 
-    // Wrong control group → should not match
+    // Wrong control group -> should not match
     byte[] msg = {
       (byte) 0xF0,
       0x43,
@@ -87,7 +87,7 @@ public class CanonicalRegistryTest {
 
     CanonicalRegistry registry = new CanonicalRegistry(mappings, new SysexParser(mappings));
 
-    // index_bytes = [10,11] → 0x7F7F = 16383 (way out of range)
+    // index_bytes = [10,11] -> 0x7F7F = 16383 (way out of range)
     byte[] msg = {
       (byte) 0xF0,
       (byte) 0x43,

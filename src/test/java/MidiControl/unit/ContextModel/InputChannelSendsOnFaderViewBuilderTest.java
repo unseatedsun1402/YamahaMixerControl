@@ -107,7 +107,7 @@ public class InputChannelSendsOnFaderViewBuilderTest {
     InputChannelSendsOnFaderViewBuilder builder = new InputChannelSendsOnFaderViewBuilder();
     List<ViewControl> controls = builder.build(channel0(), registry, "mix1");
 
-    assertTrue(contains(controls, "SEND_AUX1"), "Expected MIX→AUX fallback to produce SEND_AUX1");
+    assertTrue(contains(controls, "SEND_AUX1"), "Expected MIX->AUX fallback to produce SEND_AUX1");
     assertFalse(
         contains(controls, "SEND_MIX1"), "Should not produce SEND_MIX1 when only AUX exists");
   }
@@ -126,7 +126,7 @@ public class InputChannelSendsOnFaderViewBuilderTest {
     InputChannelSendsOnFaderViewBuilder builder = new InputChannelSendsOnFaderViewBuilder();
     List<ViewControl> controls = builder.build(channel0(), registry, "aux1");
 
-    assertTrue(contains(controls, "SEND_MIX1"), "Expected AUX→MIX fallback to produce SEND_MIX1");
+    assertTrue(contains(controls, "SEND_MIX1"), "Expected AUX->MIX fallback to produce SEND_MIX1");
     assertFalse(
         contains(controls, "SEND_AUX1"), "Should not produce SEND_AUX1 when only MIX exists");
   }

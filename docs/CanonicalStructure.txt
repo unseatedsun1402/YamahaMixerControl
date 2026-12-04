@@ -14,10 +14,9 @@ ControlInstance
     - notify listeners / server / UI
 
 Desk protocol
-→ CanonicalRegistry (ControlGroup/SubControl/Instance)
-→ ViewBuilder:
+-> CanonicalRegistry (ControlGroup/SubControl/Instance)
+-> ViewBuilder:
      - picks which controls to show
-     - maps (group, sub, idx) → UI id/group/type/label
-→ CanonicalUiModel (ViewControls with both identities)
-→ uiRenderer.js
-
+     - maps (group, sub, idx) -> UI id/group/type/label
+-> CanonicalUiModel (ViewControls with both identities)
+-> uiRenderer.js

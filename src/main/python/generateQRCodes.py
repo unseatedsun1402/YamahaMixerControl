@@ -40,4 +40,4 @@ for html_path in html_files:
     qr = qrcode.make(url)
     output_file = output_dir / f"{view.replace('.html', '')}_qr.png"
     qr.save(output_file)
-    print(f"Generated QR for {url} → {output_file}")
+    print(f"Generated QR for {url} -> {output_file}")

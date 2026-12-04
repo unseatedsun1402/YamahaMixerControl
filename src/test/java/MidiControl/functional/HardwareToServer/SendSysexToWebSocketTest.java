@@ -278,7 +278,7 @@ public class SendSysexToWebSocketTest {
     SubscriptionManager subs = new SubscriptionManager();
     subs.subscribe(fakeSession, "test.context");
 
-    // Real broadcaster → uses WebSocketEndpoint.send()
+    // Real broadcaster -> uses WebSocketEndpoint.send()
     GuiBroadcaster broadcaster =
         (json, ctx) -> {
           for (Session s : subs.getSubscribers(ctx)) {

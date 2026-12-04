@@ -29,7 +29,7 @@ public class NrpnMocker {
     // Data Entry MSB
     inputHandler.handle(new ShortMessage(ShortMessage.CONTROL_CHANGE, 0, 6, valueMsb));
 
-    // Data Entry LSB → this produces the CanonicalInputEvent
+    // Data Entry LSB -> this produces the CanonicalInputEvent
     return inputHandler.handle(new ShortMessage(ShortMessage.CONTROL_CHANGE, 0, 38, valueLsb));
   }
 }

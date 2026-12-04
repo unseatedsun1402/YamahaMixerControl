@@ -90,7 +90,7 @@ public class NrpnParserTest {
   void testValidNrpnWithFull14BitValue() throws Exception {
     NrpnParser parser = new NrpnParser();
 
-    // 12345 = 0x3039 → MSB=96, LSB=57
+    // 12345 = 0x3039 -> MSB=96, LSB=57
     parser.parse(MidiTestUtils.createControlChange(0, 99, 1));
     parser.parse(MidiTestUtils.createControlChange(0, 98, 0));
     parser.parse(MidiTestUtils.createControlChange(0, 6, 96));
