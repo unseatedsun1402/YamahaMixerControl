@@ -202,6 +202,16 @@
             "detailed EQ does not expose four bands");
         check(detailedEQ.querySelectorAll(".eq-detail-knob").length === 12,
             "detailed EQ does not expose gain, frequency, and Q knobs for all bands");
+        const eqGain = detailedEQ.querySelector('[data-control-role="INPUT_EQ1_GAIN"]');
+        const eqGainControl = doc.querySelector('.control[data-role="INPUT_EQ1_GAIN"]');
+        eqGain.updateValue(40);
+        eqGainControl.querySelector("input").value = "40";
+        eqGain.querySelector(".knob-dial").dispatchEvent(new MouseEvent("dblclick", { bubbles: true }));
+        check(eqGainControl.controlMeta.value === 64 &&
+            eqGainControl.querySelector("input").value === "64" &&
+            page.sentMessages.filter(message => message.type === "set-control-value").at(-1)
+                .payload.canonicalId === eqGainControl.dataset.canonicalId,
+            "detailed EQ knob did not synchronize its reset");
         check(detailedEQ.querySelector('[data-role="INPUT_LPF"]'),
             "detailed EQ does not include the low-pass control");
         check(detailedEQ.querySelector('[data-role="INPUT_HPFON"]') &&
