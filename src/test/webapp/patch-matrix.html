@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Patch matrix macro test</title>
+</head>
+<body>
+<pre id="result">Running</pre>
+<script type="module">
+    import { getPatchDefaultValue } from "../../main/webapp/js/widgets/patch-matrix.js";
+
+    function check(condition, message) {
+        if (!condition) throw new Error(message);
+    }
+
+    function select(values) {
+        return {
+            options: values.map(value => ({
+                value: String(value),
+                text: `Source ${value}`
+            }))
+        };
+    }
+
+    const columns = [
+        { value: 0, name: "NONE" },
+        { value: 1, name: "AD1" },
+        { value: 2, name: "AD2" }
+    ];
+
+    check(getPatchDefaultValue(select([0, 1, 2]), columns, 0) === 1, "row 1 should use column 1");
+    check(getPatchDefaultValue(select([0, 1, 2]), columns, 1) === 2, "row 2 should use column 2");
+    check(getPatchDefaultValue(select([0, 2]), columns, 1) === 2,
+        "excluded column should fall back to the row's valid nth option");
+
+    document.getElementById("result").textContent = "PASS";
+</script>
+</body>
+</html>

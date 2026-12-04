@@ -18,24 +18,22 @@ public final class DebugController {
     public static void set(String flag, boolean enabled) {
 
         switch(flag) {
-
-            case "resolution" -> {
+            case "resolution":
                 resolution = enabled;
 
                 if(enabled)
                     ControlInstance.enableDebug();
                 else
                     ControlInstance.disableDebug();
-            }
-
-            case "canonical" -> {
+                break;
+            case "canonical":
                 canonical = enabled;
 
                 if(enabled)
                     HardwareInputHandler.enableDebug();
                 else
                     HardwareInputHandler.disableDebug();
-            }
+                break;
         }
 
         applyLoggingLevel();
@@ -56,30 +54,30 @@ public final class DebugController {
 
         if (loggingLevel != null) {
             switch (loggingLevel) {
-                case "error" -> {
+                case "error":
                     julRoot.setLevel(java.util.logging.Level.SEVERE);
                     if (logbackRoot != null) logbackRoot.setLevel(Level.ERROR);
-                }
-                case "warning" -> {
+                    break;
+                case "warning":
                     julRoot.setLevel(java.util.logging.Level.WARNING);
                     if (logbackRoot != null) logbackRoot.setLevel(Level.WARN);
-                }
-                case "info" -> {
+                    break;
+                case "info":
                     julRoot.setLevel(java.util.logging.Level.INFO);
                     if (logbackRoot != null) logbackRoot.setLevel(Level.INFO);
-                }
-                case "debug" -> {
+                    break;
+                case "debug":
                     julRoot.setLevel(java.util.logging.Level.FINE);
                     if (logbackRoot != null) logbackRoot.setLevel(Level.DEBUG);
-                }
-                case "trace" -> {
+                    break;
+                case "trace":
                     julRoot.setLevel(java.util.logging.Level.FINEST);
                     if (logbackRoot != null) logbackRoot.setLevel(Level.TRACE);
-                }
-                default -> {
+                    break;
+                default:
                     julRoot.setLevel(java.util.logging.Level.INFO);
                     if (logbackRoot != null) logbackRoot.setLevel(Level.INFO);
-                }
+                    break;
             }
         } else {
             boolean debugEnabled = resolution || canonical;

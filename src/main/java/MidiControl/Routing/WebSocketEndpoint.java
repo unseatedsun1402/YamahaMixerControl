@@ -32,6 +32,7 @@ import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
+import java.util.logging.Level;
 import java.util.logging.Logger;
 
 @ServerEndpoint(value = "/endpoint")
@@ -138,9 +139,10 @@ public class WebSocketEndpoint {
     debug = true;
   }
 
-  private static String encode(String type, Object payload) {
+  private static String encode(String type, Object payload, String requestId) {
     Map<String, Object> envelope = new HashMap<>();
     envelope.put("type", type);
+    if (requestId != null) envelope.put("requestId", requestId);
     envelope.put("payload", payload);
     return gson.toJson(envelope);
   }
@@ -264,10 +266,11 @@ public class WebSocketEndpoint {
         case "get-ui-bank":
           { // mixing responsabilities, must move
             String bankId = json.getAsJsonObject("payload").get("bankId").getAsString();
+            String requestId = json.has("requestId") ? json.get("requestId").getAsString() : null;
             UiBankFactory bankFactory = server.getUiBankFactory();
             BankContext bankCtx = server.getBankCatalog().getBank(bankId);
             UiBankDTO bankDto = bankFactory.buildBank(bankId, bankCtx);
-            send(session, encode("ui-bank", bankDto));
+            send(session, encode("ui-bank", bankDto, requestId));
             break;
           }
 
@@ -280,7 +283,7 @@ public class WebSocketEndpoint {
                     message); // inefficent to get the serverrouter each message, swap to a dynamic
             // reference
           } catch (Exception e) {
-            warningDebounced("process-message", "Failed to process message");
+            logger.log(Level.SEVERE, "Failed to process routed WebSocket message", e);
           }
 
           break;

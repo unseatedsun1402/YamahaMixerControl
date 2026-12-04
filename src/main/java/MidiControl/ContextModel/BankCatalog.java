@@ -56,11 +56,6 @@ public class BankCatalog {
     stereo.addFilter(new BankFilter("stereo", null, ContextType.STEREO_OUTPUT));
     banks.put("bank.stereo", stereo);
 
-    // Output Patch Bank
-    BankContext outputs = new BankContext();
-    outputs.addFilter(new BankFilter(null, null, ContextType.OUTPUT));
-    banks.put("bank.outputs", outputs);
-
     // Slot Patch Bank
     BankContext slotoutputs = new BankContext();
     slotoutputs.addFilter(new BankFilter("slotout", null, ContextType.OUTPUT));
@@ -70,11 +65,6 @@ public class BankCatalog {
     BankContext omnioutputs = new BankContext();
     omnioutputs.addFilter(new BankFilter("omniout", null, ContextType.OUTPUT));
     banks.put("bank.omni", omnioutputs);
-
-    // Direct Patch Bank
-    BankContext directoutputs = new BankContext();
-    directoutputs.addFilter(new BankFilter("directout", null, ContextType.OUTPUT));
-    banks.put("bank.direct", directoutputs);
 
     // 2TR Patch Bank
     BankContext digital2troutputs = new BankContext();

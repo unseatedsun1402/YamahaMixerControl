@@ -145,8 +145,6 @@ public class ContextDiscoveryTest {
         4,
         "slotout",
         16,
-        "directout",
-        32,
         "digital2tr",
         2);
 
@@ -156,9 +154,7 @@ public class ContextDiscoveryTest {
         "omniout",
         16,
         "slotout",
-        16,
-        "directout",
-        0,
+        48,
         "digital2tr",
         2);
   }
@@ -170,8 +166,6 @@ public class ContextDiscoveryTest {
       int omniCount,
       String slotPrefix,
       int slotCount,
-      String directPrefix,
-      int directCount,
       String digital2trPrefix,
       int digital2trCount) {
 
@@ -185,9 +179,6 @@ public class ContextDiscoveryTest {
         omniCount, contexts.stream().filter(c -> c.getId().startsWith(omniPrefix + ".")).count());
     assertEquals(
         slotCount, contexts.stream().filter(c -> c.getId().startsWith(slotPrefix + ".")).count());
-    assertEquals(
-        directCount,
-        contexts.stream().filter(c -> c.getId().startsWith(directPrefix + ".")).count());
     assertEquals(
         digital2trCount,
         contexts.stream().filter(c -> c.getId().startsWith(digital2trPrefix + ".")).count());
