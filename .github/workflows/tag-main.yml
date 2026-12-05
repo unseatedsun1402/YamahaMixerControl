@@ -1,7 +1,9 @@
 name: Tag Main
 
 on:
-  push:
+  pull_request:
+    types:
+      - closed
     branches:
       - main
 
@@ -10,6 +12,7 @@ permissions:
 
 jobs:
   create-tag:
+    if: github.event.pull_request.merged == true
     runs-on: ubuntu-latest
 
     steps:
@@ -17,6 +20,7 @@ jobs:
         uses: actions/checkout@v4
         with:
           fetch-depth: 0
+          ref: ${{ github.event.pull_request.base.ref }}
 
       - name: Configure git
         run: |
@@ -27,6 +31,9 @@ jobs:
         id: version
         shell: bash
         run: |
+          source_branch="${{ github.event.pull_request.head.ref }}"
+          echo "Merged source branch: $source_branch"
+
           latest_tag=$(git tag -l "v*" --sort=-version:refname | head -n1)
       
           if [ -z "$latest_tag" ]; then
@@ -37,13 +44,10 @@ jobs:
             version=${latest_tag#v}
             IFS='.' read -r major minor patch <<< "$version"
           fi
-      
-          merge_msg=$(git log -1 --pretty=%B)
-          merge_msg_lower=$(echo "$merge_msg" | tr '[:upper:]' '[:lower:]')
-      
-          echo "Merge message: $merge_msg"
-      
-          if [[ $merge_msg_lower =~ from[[:space:]].*/(major)/ ]]; then
+
+          source_branch_lower=$(echo "$source_branch" | tr '[:upper:]' '[:lower:]')
+
+          if [[ $source_branch_lower == "major/release_candidate" ]]; then
             major=$((major + 1))
             next_tag="v${major}.0.0"
       
@@ -58,6 +62,7 @@ jobs:
           echo "Creating $next_tag"
 
       - name: Create tag
+        if: steps.version.outputs.should_tag == 'true'
         run: |
           git tag "${{ steps.version.outputs.next_tag }}"
           git push origin "${{ steps.version.outputs.next_tag }}"

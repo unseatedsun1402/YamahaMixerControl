@@ -15,7 +15,7 @@ jobs:
     steps:
       - name: Ensure PR originates from release_candidate
         run: |
-          if [ "${{ github.head_ref }}" != "release_candidate" || "${{ github.head_ref }}" != "major/release_candidate" ]; then
+          if [ "${{ github.head_ref }}" != "release_candidate" ] && [ "${{ github.head_ref }}" != "major/release_candidate" ]; then
             echo "Only release_candidate may be merged into main"
             exit 1
           fi
