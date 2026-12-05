@@ -102,6 +102,9 @@ export function renderKnob(control) {
     updateValue(control.value);
 
     knob.addEventListener("wheel", (e) => {
+        if (control.readOnly) {
+            return;
+        }
         e.preventDefault();
         const delta = e.deltaY < 0 ? 1 : -1;
         uiValue = clampRaw(uiValue + delta);

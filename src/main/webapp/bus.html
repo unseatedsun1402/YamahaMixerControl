@@ -11,6 +11,7 @@
     <link rel="stylesheet" href="css/widgets/dynamics-widget.css"/>
     <link rel="stylesheet" href="css/widgets/eq-widget.css"/>
     <link rel="stylesheet" href="css/mix-phone-landscape.css"/>
+    <link rel="stylesheet" href="css/authentication.css"/>
     <link rel="stylesheet" href="css/theme.css"/>
     <script src="js/theme.js"></script>
 
@@ -18,6 +19,7 @@
         import { WebSocketClient } from './js/websocketClient.js';
         import { renderUiModel } from './js/new-ui-renderer.js';
         import { applyControlUpdate } from './js/partial-update.js';
+        import { installAuthentication } from './js/authentication.js';
 
         console.log(">>> MidiControl UI bootstrap running <<<");
 
@@ -26,6 +28,7 @@
 
         // Create WebSocket client
         const ws = new WebSocketClient(wsUrl);
+        installAuthentication(ws);
 
 
         ws.on("connected", () => {

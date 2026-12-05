@@ -101,7 +101,7 @@ export function updateStrip(stripEl, model) {
 
         const section = document.createElement("div");
         section.className = "section";
-        if (controls.some(control => control.type === "KNOB")) {
+        if (controls.some(control => !control.readOnly && control.type === "KNOB")) {
             section.classList.add("section-knob-grid");
         }
 
@@ -111,19 +111,26 @@ export function updateStrip(stripEl, model) {
 
         section.appendChild(title);
 
+        let visibleControls = 0;
         for (const control of controls) {
             const wrapper = renderControl(control);
             controlElements.set(control, wrapper);
+            if (control.readOnly) {
+                continue;
+            }
             section.appendChild(wrapper);
+            visibleControls++;
         }
 
         const containsFader =
-            controls.some(c => c.type === "FADER");
+            controls.some(c => !c.readOnly && c.type === "FADER");
 
-        if (containsFader) {
-            faderArea.appendChild(section);
-        } else {
-            scrollArea.appendChild(section);
+        if (visibleControls > 0) {
+            if (containsFader) {
+                faderArea.appendChild(section);
+            } else {
+                scrollArea.appendChild(section);
+            }
         }
 
     }

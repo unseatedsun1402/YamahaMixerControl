@@ -1,5 +1,6 @@
 package MidiControl.Server;
 
+import MidiControl.Access.AccessPolicy;
 import MidiControl.ControlServer.GuiInputHandler;
 import MidiControl.Controls.CanonicalRegistry;
 import MidiControl.Controls.ControlInstance;
@@ -27,8 +28,11 @@ import MidiControl.UserInterface.Meter.MeterSource;
 import MidiControl.UserInterface.UiModelService;
 import com.google.gson.Gson;
 import com.google.gson.JsonArray;
+import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import jakarta.websocket.Session;
+import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
@@ -119,6 +123,12 @@ public class ServerRouter {
       case "save-midi-settings":
         handleSaveMidiSettings(session, requestId, payload);
         break;
+      case "get-access-policy":
+        handleGetAccessPolicy(session, requestId);
+        break;
+      case "save-access-policy":
+        handleSaveAccessPolicy(session, requestId, payload);
+        break;
       case "trigger-rehydration":
         handleTriggerRehydration(session, requestId);
         break;
@@ -143,7 +153,23 @@ public class ServerRouter {
     }
   }
 
+  private boolean requirePowerUser(
+      Session session, String requestId, String operation) {
+    if (AccessPolicy.POWER_ROLE.equals(WebSocketEndpoint.getAccessRole(session))) {
+      return true;
+    }
+    ServerResponses.error(
+        session,
+        requestId,
+        "ACCESS_DENIED",
+        "Only power users may " + operation);
+    return false;
+  }
+
   private void handleSetDebugFlag(Session session, String requestId, JsonObject payload) {
+    if (!requirePowerUser(session, requestId, "change server diagnostics")) {
+      return;
+    }
     String flag = payload.has("flag") ? payload.get("flag").getAsString() : null;
 
     if ("logging-level".equals(flag)) {
@@ -254,6 +280,22 @@ public class ServerRouter {
 
     String contextId = payload.get("contextId").getAsString();
     model = uiModels.buildUiModel(contextId, uiType);
+    if (model == null) {
+      ServerResponses.error(
+          session, requestId, "UNKNOWN_UI_MODEL", "Unable to build UI model for " + contextId);
+      return;
+    }
+    String accessRole = WebSocketEndpoint.getAccessRole(session);
+    if (!AccessPolicy.POWER_ROLE.equals(accessRole)) {
+      model.controls.forEach(
+          control -> {
+            ControlInstance instance = registry.resolveCanonicalId(control.canonicalId);
+            control.readOnly =
+                control.readOnly
+                    || instance == null
+                    || !AccessPolicy.canChange(accessRole, instance);
+          });
+    }
     out.addProperty("contextId", model.contextId);
 
     JsonObject response = new JsonObject();
@@ -275,6 +317,14 @@ public class ServerRouter {
 
     ControlInstance ci = registry.resolveCanonicalId(canonicalId);
     if (ci != null) {
+      if (!AccessPolicy.canChange(WebSocketEndpoint.getAccessRole(session), ci)) {
+        ServerResponses.error(
+            session,
+            requestId,
+            "ACCESS_DENIED",
+            "This control is not enabled for the selected mix role");
+        return;
+      }
       int previousValue = ci.getValue();
       ci.updateValue(value);
       guiInputHandler.handleGuiChange(canonicalId, value);
@@ -352,10 +402,25 @@ public class ServerRouter {
     } catch (IllegalStateException | NullPointerException e) {
       response.addProperty("throughputProfile", "SAFE_DIN");
     }
+    try {
+      List<AccessPolicy.AccessRole> roles = AccessPolicy.availableRoles(registry);
+      response.add("accessRoles", gson.toJsonTree(roles));
+      if (AccessPolicy.POWER_ROLE.equals(WebSocketEndpoint.getAccessRole(session))) {
+        Set<String> roleIds =
+            roles.stream().map(role -> role.id()).collect(java.util.stream.Collectors.toSet());
+        response.add("accessPins", gson.toJsonTree(AccessPolicy.pinsFor(roleIds)));
+      }
+    } catch (java.io.IOException exception) {
+      logger.severe("Unable to include access policy in settings: " + exception.getMessage());
+      response.addProperty("accessPolicyError", exception.getMessage());
+    }
     ServerResponses.ack(session, requestId, response);
   }
 
   private void handleSetMidiDevice(Session session, String requestId, JsonObject payload) {
+    if (!requirePowerUser(session, requestId, "select MIDI devices")) {
+      return;
+    }
     int index = payload.get("deviceId").getAsInt();
     boolean ok = ioManager.trySetOutputDevice(index);
 
@@ -376,6 +441,9 @@ public class ServerRouter {
   }
 
   private boolean handleApplyMidiSettings(Session session, String requestId, JsonObject payload) {
+    if (!requirePowerUser(session, requestId, "apply MIDI settings")) {
+      return false;
+    }
     logger.info("Applying new settings " + payload.toString());
     int newInput = payload.get("inputDeviceId").getAsInt();
     int newOutput = payload.get("outputDeviceId").getAsInt();
@@ -425,6 +493,9 @@ public class ServerRouter {
   }
 
   private void handleTriggerRehydration(Session session, String requestId) {
+    if (!requirePowerUser(session, requestId, "sync desk state")) {
+      return;
+    }
     if (rehydrationService == null) {
       ServerResponses.error(
           session, requestId, "REHYDRATION_UNAVAILABLE", "Rehydration service is unavailable");
@@ -442,6 +513,9 @@ public class ServerRouter {
   }
 
   private void handleSaveMidiSettings(Session session, String requestId, JsonObject payload) {
+    if (!requirePowerUser(session, requestId, "save MIDI settings")) {
+      return;
+    }
     logger.info("Saving settings " + payload.toString());
     int newInput = payload.get("inputDeviceId").getAsInt();
     int newOutput = payload.get("outputDeviceId").getAsInt();
@@ -485,6 +559,71 @@ public class ServerRouter {
     String sessionType = payload.get("sessionType").getAsString();
     subscriptions.registerSessionType(session, sessionType);
     ServerResponses.ackOk(session, requestId);
+  }
+
+  private void handleGetAccessPolicy(Session session, String requestId) {
+    if (!AccessPolicy.POWER_ROLE.equals(WebSocketEndpoint.getAccessRole(session))) {
+      ServerResponses.error(
+          session,
+          requestId,
+          "ACCESS_DENIED",
+          "Only a power user or localhost session may view mix PINs");
+      return;
+    }
+    try {
+      List<AccessPolicy.AccessRole> roles = AccessPolicy.availableRoles(registry);
+      Set<String> roleIds =
+          roles.stream().map(role -> role.id()).collect(java.util.stream.Collectors.toSet());
+      Map<String, String> pins = AccessPolicy.pinsFor(roleIds);
+      JsonObject response = new JsonObject();
+      response.add("accessRoles", gson.toJsonTree(roles));
+      response.add("accessPins", gson.toJsonTree(pins));
+      ServerResponses.ack(session, requestId, response);
+    } catch (java.io.IOException exception) {
+      logger.severe("Unable to load access policy: " + exception.getMessage());
+      ServerResponses.error(
+          session, requestId, "ACCESS_POLICY_UNAVAILABLE", exception.getMessage());
+    }
+  }
+
+  private void handleSaveAccessPolicy(Session session, String requestId, JsonObject payload) {
+    if (!AccessPolicy.POWER_ROLE.equals(WebSocketEndpoint.getAccessRole(session))) {
+      ServerResponses.error(
+          session,
+          requestId,
+          "ACCESS_DENIED",
+          "Only a power user or localhost session may change mix PINs");
+      return;
+    }
+    try {
+      List<AccessPolicy.AccessRole> roles = AccessPolicy.availableRoles(registry);
+      Set<String> allowedRoles =
+          roles.stream()
+              .map(role -> role.id())
+              .collect(java.util.stream.Collectors.toCollection(LinkedHashSet::new));
+      if (!payload.has("pins") || !payload.get("pins").isJsonObject()) {
+        ServerResponses.error(
+            session, requestId, "INVALID_ACCESS_POLICY", "An access PIN object is required");
+        return;
+      }
+      Map<String, String> pins = new LinkedHashMap<>();
+      JsonObject pinValues = payload.getAsJsonObject("pins");
+      for (Map.Entry<String, JsonElement> entry : pinValues.entrySet()) {
+        if (!entry.getValue().isJsonPrimitive()
+            || !entry.getValue().getAsJsonPrimitive().isString()) {
+          ServerResponses.error(
+              session, requestId, "INVALID_ACCESS_POLICY", "PIN values must be strings");
+          return;
+        }
+        pins.put(entry.getKey(), entry.getValue().getAsString());
+      }
+      AccessPolicy.savePins(pins, allowedRoles);
+      ServerResponses.ackOk(session, requestId);
+    } catch (java.io.IOException exception) {
+      logger.severe("Unable to save access policy: " + exception.getMessage());
+      ServerResponses.error(
+          session, requestId, "ACCESS_POLICY_SAVE_FAILED", exception.getMessage());
+    }
   }
 
   public HardwareOutputRouter getOutputRouter() {

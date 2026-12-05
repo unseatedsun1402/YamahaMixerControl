@@ -1,6 +1,11 @@
 .authentication-dialog {
+    box-sizing: border-box;
     width: min(420px, calc(100vw - 48px));
+    max-width: calc(100vw - 24px);
+    max-height: calc(100dvh - 24px);
+    margin: auto;
     padding: 24px;
+    overflow: auto;
     border: 1px solid var(--mix-color-strip-border);
     border-radius: 3px;
     color: var(--mix-color-text);
@@ -36,4 +41,158 @@
     display: flex;
     justify-content: flex-end;
     gap: 10px;
+}
+
+.authentication-role-list {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(130px, 1fr));
+    gap: 8px;
+}
+
+.authentication-role-button {
+    min-height: 44px;
+}
+
+.authentication-role-button.power-user-role {
+    border-color: var(--mix-color-patch-selected);
+}
+
+.authentication-credential input[type="password"] {
+    min-height: 44px;
+    font-size: 16px;
+}
+
+.authentication-role-switch {
+    box-sizing: border-box;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 36px;
+    max-width: 100%;
+    margin: 0;
+    padding: 7px 12px;
+    border: 1px solid var(--mix-color-strip-border);
+    border-radius: 3px;
+    color: var(--mix-color-text);
+    background: linear-gradient(
+        160deg,
+        var(--mix-color-button-hover),
+        var(--mix-color-button) 58%,
+        var(--mix-color-strip-inset)
+    );
+    font: inherit;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.authentication-role-switch-inline {
+    position: static;
+    flex: 0 0 auto;
+}
+
+.authentication-role-switch-inline.sof-btn,
+#view-ribbon .authentication-role-switch {
+    min-height: var(--sof-key-min-height, 36px);
+    border-bottom: 3px solid var(--mix-color-strip-inset);
+    font-family: var(--mix-font-readout);
+    font-size: var(--soft-key-font-size, 14px);
+}
+
+.authentication-role-switch:hover,
+.authentication-role-switch:focus-visible {
+    background: linear-gradient(
+        160deg,
+        var(--mix-color-focus),
+        var(--mix-color-button-hover)
+    );
+    outline: 2px solid var(--mix-color-focus);
+    outline-offset: 1px;
+}
+
+.authentication-role-toolbar {
+    box-sizing: border-box;
+    display: flex;
+    justify-content: flex-end;
+    padding: 6px 8px;
+    min-height: 0;
+}
+
+.authentication-role-toolbar .authentication-role-switch {
+    border-radius: var(--radius-sm, 3px);
+}
+
+.authentication-dialog {
+    font-family: var(--font-main, system-ui, sans-serif);
+    font-size: 16px;
+}
+
+.authentication-dialog button {
+    box-sizing: border-box;
+    border: 1px solid var(--mix-color-strip-border);
+    border-radius: 3px;
+    color: var(--mix-color-text);
+    background: linear-gradient(
+        160deg,
+        var(--mix-color-button-hover),
+        var(--mix-color-button) 58%,
+        var(--mix-color-strip-inset)
+    );
+    font: inherit;
+    cursor: pointer;
+}
+
+.authentication-dialog button:hover,
+.authentication-dialog button:focus-visible {
+    background: linear-gradient(
+        160deg,
+        var(--mix-color-focus),
+        var(--mix-color-button-hover)
+    );
+    outline: 2px solid var(--mix-color-focus);
+    outline-offset: 1px;
+}
+
+.authentication-dialog .power-user-role {
+    color: var(--mix-color-text);
+}
+
+@media (max-width: 600px), (max-height: 520px) {
+    .authentication-dialog {
+        width: calc(100vw - 16px);
+        max-width: calc(100vw - 16px);
+        max-height: calc(100dvh - 16px);
+        padding: 16px;
+    }
+
+    .authentication-dialog h2 {
+        margin-bottom: 8px;
+        font-size: 1.1rem;
+    }
+
+    .authentication-dialog p {
+        margin: 8px 0;
+    }
+
+    .authentication-dialog label {
+        margin: 8px 0;
+    }
+
+    .authentication-role-list {
+        grid-template-columns: 1fr;
+        gap: 6px;
+    }
+
+    .authentication-actions {
+        position: sticky;
+        bottom: 0;
+        flex-wrap: wrap;
+        padding-top: 8px;
+        background: var(--mix-color-strip);
+    }
+
+    .authentication-actions button {
+        flex: 1 1 120px;
+        min-height: 44px;
+    }
 }

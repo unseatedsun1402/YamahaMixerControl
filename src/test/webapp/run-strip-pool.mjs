@@ -49,12 +49,14 @@ try {
         server.listen(0, "127.0.0.1", resolveListen);
     });
     const tests = process.env.WEB_TESTS?.split(",").filter(Boolean)
-        ?? ["strip-pool.html", "detail-layout.html"];
+        ?? ["strip-pool.html", "detail-layout.html", "authentication-layout.html"];
     for (const test of tests) {
         const url = `http://127.0.0.1:${server.address().port}/src/test/webapp/${test}`;
+        const windowSize = test === "authentication-layout.html" ? "390,844" : "1280,720";
         const { stdout } = await promisify(execFile)(browser, [
             "--headless", "--disable-gpu", "--no-first-run", "--disable-extensions",
-            `--user-data-dir=${profile}`, "--virtual-time-budget=10000", "--dump-dom", url
+            `--user-data-dir=${profile}`, `--window-size=${windowSize}`,
+            "--virtual-time-budget=10000", "--dump-dom", url
         ], { timeout: 30000, maxBuffer: 4 * 1024 * 1024 });
         const result = stdout.match(/<pre id="result">([\s\S]*?)<\/pre>/)?.[1];
         if (result !== "PASS") throw new Error(`${test} failed: ${result || "no result"}`);
