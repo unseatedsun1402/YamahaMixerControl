@@ -272,40 +272,42 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
       result.add(patch);
     }
 
-    Integer headAmpIndex =
-        InputPatchResolver.resolveHeadAmpIndex(
-            registry.getDeskType(), inputPatch);
-    if (headAmpIndex != null) {
-      ControlInstance haGain =
-          registry.resolve("kInputHA.kHAGain." + headAmpIndex);
-      if (haGain != null) {
-        result.add(
-            MidiControl.Controls.Widgets.Generic.createGenericControl(
-                haGain,
-                "HA_GAIN",
-                "input.patch",
-                "HA Gain",
-                ControlType.KNOB,
-                VIEW_TYPE,
-                viewSuffix,
-                "INPUT_HA_GAIN",
-                null));
-      }
+    if (registry.getGroup("kInputHA") != null) {
+      Integer headAmpIndex =
+          InputPatchResolver.resolveHeadAmpIndex(
+              registry.getDeskType(), inputPatch);
+      if (headAmpIndex != null) {
+        ControlInstance haGain =
+            registry.resolve("kInputHA.kHAGain." + headAmpIndex);
+        if (haGain != null) {
+          result.add(
+              MidiControl.Controls.Widgets.Generic.createGenericControl(
+                  haGain,
+                  "HA_GAIN",
+                  "input.patch",
+                  "HA Gain",
+                  ControlType.KNOB,
+                  VIEW_TYPE,
+                  viewSuffix,
+                  "INPUT_HA_GAIN",
+                  null));
+        }
 
-      ControlInstance phantom =
-          registry.resolve("kInputHA.kHAPhantom." + headAmpIndex);
-      if (phantom != null) {
-        result.add(
-            MidiControl.Controls.Widgets.Generic.createGenericControl(
-                phantom,
-                "HA_PHANTOM",
-                "input.patch",
-                "48V",
-                ControlType.TOGGLE,
-                VIEW_TYPE,
-                viewSuffix,
-                "INPUT_HA_PHANTOM",
-                null));
+        ControlInstance phantom =
+            registry.resolve("kInputHA.kHAPhantom." + headAmpIndex);
+        if (phantom != null) {
+          result.add(
+              MidiControl.Controls.Widgets.Generic.createGenericControl(
+                  phantom,
+                  "HA_PHANTOM",
+                  "input.patch",
+                  "48V",
+                  ControlType.TOGGLE,
+                  VIEW_TYPE,
+                  viewSuffix,
+                  "INPUT_HA_PHANTOM",
+                  null));
+        }
       }
     }
 
