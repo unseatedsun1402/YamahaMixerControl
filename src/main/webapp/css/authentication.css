@@ -96,7 +96,15 @@
     min-height: var(--sof-key-min-height, 36px);
     border-bottom: 3px solid var(--mix-color-strip-inset);
     font-family: var(--mix-font-readout);
-    font-size: var(--soft-key-font-size, 14px);
+    font-size: 0.72rem;
+}
+
+.meter-page-navigation .authentication-role-switch {
+    min-height: 48px;
+    padding: 5px 8px;
+    font-family: var(--mix-font-readout);
+    font-size: 0.72rem;
+    letter-spacing: 0.015em;
 }
 
 .authentication-role-label-short {

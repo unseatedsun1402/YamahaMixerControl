@@ -47,7 +47,7 @@ body {
 .meter-panel {
     flex: 1;
     min-height: 0;
-    border: 1px solid var(--mix-color-neutral-mid);
+    border: 0;
     background: var(--mix-color-canvas);
     padding: 60px 10px 10px;
     font-family: sans-serif;
