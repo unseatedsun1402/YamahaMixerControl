@@ -18,11 +18,13 @@ import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
 import jakarta.websocket.OnClose;
+import jakarta.websocket.OnError;
 import jakarta.websocket.OnMessage;
 import jakarta.websocket.OnOpen;
 import jakarta.websocket.Session;
 import jakarta.websocket.server.ServerEndpoint;
 import java.net.InetAddress;
+import java.net.SocketException;
 import java.net.UnknownHostException;
 import java.util.ArrayDeque;
 import java.util.HashMap;
@@ -539,8 +541,44 @@ public class WebSocketEndpoint {
 
   @OnClose
   public void onClose(Session session) {
-    subscriptions.removeSession(session);
-    sessions.remove(session);
+    if (cleanupSession(session)) {
+      publishClosedSession(session);
+    }
+  }
+
+  @OnError
+  public void onError(Session session, Throwable throwable) {
+    if (cleanupSession(session)) {
+      publishClosedSession(session);
+    }
+
+    String sessionId = session != null ? session.getId() : "unknown";
+    if (isConnectionReset(throwable)) {
+      warningDebounced(
+          "websocket-reset-" + sessionId,
+          "WebSocket connection reset by peer: " + sessionId);
+      return;
+    }
+
+    logger.log(
+        Level.WARNING,
+        "WebSocket error for session "
+            + sessionId
+            + ": "
+            + (throwable != null ? throwable.getMessage() : "unknown error"),
+        throwable);
+  }
+
+  private boolean cleanupSession(Session session) {
+    if (session == null) {
+      return false;
+    }
+    SubscriptionManager activeSubscriptions =
+        subscriptions != null ? subscriptions : sharedSubscriptions;
+    if (activeSubscriptions != null) {
+      activeSubscriptions.removeSession(session);
+    }
+    boolean removed = sessions.remove(session);
     connectionStates.remove(session);
     outboundDeliveryStates.remove(session);
     String resumeId = sessionResumeIds.remove(session);
@@ -550,11 +588,27 @@ public class WebSocketEndpoint {
         logical.activeSession = null;
       }
     }
+    return removed;
+  }
+
+  private void publishClosedSession(Session session) {
     NotifyClients.publish(
         ServerEvent.info(
             "ACCESS",
             String.format("Session %s  was closed", session.getId()),
             jsonDetails("Connection closed")));
+  }
+
+  private static boolean isConnectionReset(Throwable throwable) {
+    Throwable current = throwable;
+    while (current != null) {
+      if (current instanceof SocketException
+          && "Connection reset".equalsIgnoreCase(current.getMessage())) {
+        return true;
+      }
+      current = current.getCause();
+    }
+    return false;
   }
 
   public static void send(Session session, String message) {
