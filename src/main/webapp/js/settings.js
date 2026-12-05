@@ -408,12 +408,15 @@ function loadCurrentSettings(payload) {
   if (currentSettings.consoleType !== "empty" && consoleSelect) {
     consoleSelect.value = currentSettings.consoleType;
   }
+<<<<<<< HEAD
   document.getElementById("input-channel").value =
       currentSettings.inputMidiChannel < 0
           ? "omni"
           : String(currentSettings.inputMidiChannel);
   document.getElementById("output-channel").value =
       String(currentSettings.outputMidiChannel);
+=======
+>>>>>>> 84f19cd (Fix Ui Sizes on buttons on phones)
   document.getElementById("safe-profile").checked =
       currentSettings.throughputProfile === "SAFE_DIN";
   document.getElementById("main-profile").checked =
