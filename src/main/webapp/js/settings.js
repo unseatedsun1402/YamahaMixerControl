@@ -35,13 +35,6 @@ if (uiThemeSelect && window.MixerThemes) {
   });
 }
 
-const consoleTypeSelect = document.getElementById("console-type");
-if (consoleTypeSelect && window.MixerThemes) {
-  consoleTypeSelect.addEventListener("change", () => {
-    window.MixerThemes.setDeskType(consoleTypeSelect.value);
-  });
-}
-
 function requestMonitorControls() {
     pendingMonitorModel = null;
     pendingMonitorBankRequest = ws.requestBank("bank.monitor");
@@ -401,10 +394,6 @@ function loadCurrentSettings(payload) {
   if (currentSettings.consoleType !== "empty" && consoleSelect) {
     consoleSelect.value = currentSettings.consoleType;
   }
-  if (window.MixerThemes) {
-    window.MixerThemes.setDeskType(currentSettings.consoleType);
-  }
-
   document.getElementById("safe-profile").checked =
       currentSettings.throughputProfile === "SAFE_DIN";
   document.getElementById("main-profile").checked =

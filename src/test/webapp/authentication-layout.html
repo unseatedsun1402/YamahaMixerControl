@@ -59,6 +59,10 @@
             "change-role button is not inside the page ribbon");
         check(switchButton.classList.contains("sof-btn"),
             "change-role button does not use mixer ribbon styling");
+        check(switchButton.querySelector(".authentication-role-label-short").textContent === "Role",
+            "phone role label is not abbreviated to Role");
+        check(getComputedStyle(switchButton).width === "48px",
+            "phone role button is not fixed to 48px");
         check(getComputedStyle(switchButton).position !== "fixed",
             "change-role button still overlays page navigation");
         switchButton.click();

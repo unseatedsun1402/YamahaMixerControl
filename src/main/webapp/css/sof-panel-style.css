@@ -8,6 +8,37 @@
     gap: var(--mix-nav-gap, 8px);
 }
 
+@media (max-width: 768px) {
+    #view-ribbon {
+        box-sizing: border-box;
+        min-width: 0;
+        width: 100%;
+        overflow-x: auto;
+    }
+
+    .channel-edit-btn {
+        flex: 0 0 52px;
+        width: 52px;
+        min-width: 52px;
+        max-width: 52px;
+        padding-inline: 6px;
+    }
+
+    #view-ribbon > .sof-btn,
+    #view-ribbon > .edit-btn,
+    #view-ribbon > .page-nav-link {
+        flex: 0 0 84px;
+        min-width: 84px;
+        padding-inline: 6px;
+        text-align: center;
+    }
+
+    #view-ribbon > .sof-send-btn {
+        flex-basis: 58px;
+        min-width: 58px;
+    }
+}
+
 
 #view-ribbon:hover {
     scrollbar-width: thin;
