@@ -8,7 +8,9 @@ const QUEUE_BEFORE_AUTHENTICATION = new Set([
   "subscribe-context",
   "list-midi-devices",
   "get-settings",
+  "get-access-policy",
   "save-midi-settings",
+  "save-access-policy",
   "apply-midi-settings",
   "meter-keep-alive",
   "request-channel-names",
@@ -49,6 +51,7 @@ export class WebSocketClient {
     this.sessionType = null;
     this._lastSequence = undefined;
     this.authenticated = false;
+    this.isPowerUser = false;
     this._pendingMessages = [];
     this.resumeId = this._getOrCreateResumeId();
     this._heartbeatTimer = null;
@@ -77,6 +80,7 @@ export class WebSocketClient {
     this.ws.onopen = () => {
       console.info("[WebSocketClient] Connection opened");
       this.authenticated = false;
+      this.isPowerUser = false;
       this._pendingMessages = [];
       this._emit("connected");
 
@@ -86,6 +90,7 @@ export class WebSocketClient {
 
     this.ws.onclose = () => {
       this.authenticated = false;
+      this.isPowerUser = false;
       this._pendingMessages = [];
       this._emit("disconnected");
       console.warn("[WebSocketClient] Connection closed");
@@ -195,12 +200,20 @@ export class WebSocketClient {
   }
 
   sendAuthenticationToken(token) {
+    this.sendAccessAuthentication("power", { token });
+  }
+
+  sendAccessAuthentication(role, credentials = {}) {
     if (this.ws?.readyState !== WebSocket.OPEN) {
       throw new Error("WebSocket is not connected");
     }
     this.ws.send(JSON.stringify({
       type: "authenticate",
-      payload: { token }
+      payload: {
+        role,
+        ...(credentials.token ? { token: credentials.token } : {}),
+        ...(credentials.pin ? { pin: credentials.pin } : {})
+      }
     }));
   }
 
@@ -332,12 +345,18 @@ export class WebSocketClient {
         break;
 
       case "auth-result":
-        if (msg.payload?.authenticated) this._setAuthenticated(true);
+        if (msg.payload?.authenticated) {
+          this._setAuthenticated(true);
+          this.isPowerUser = msg.payload.role === "power";
+        }
         this._emit("auth-result", msg.payload || {});
         break;
 
       case "auth-status":
-        if (msg.payload?.authenticated) this._setAuthenticated(true);
+        if (msg.payload?.authenticated) {
+          this._setAuthenticated(true);
+          this.isPowerUser = true;
+        }
         this._emit("auth-status", msg.payload || {});
         break;
 
@@ -533,6 +552,15 @@ export class WebSocketClient {
     this._send(message);
   }
 
+  requestAccessPolicy() {
+    const message = {
+      type: "get-access-policy",
+      requestId: `req-${++this.requestCounter}`,
+      payload: {}
+    };
+    this._send(message);
+  }
+
   saveMidiSettings(settings) {
     const message = {
       type: "save-midi-settings",
@@ -541,6 +569,15 @@ export class WebSocketClient {
     };
 
     console.info("[WebSocketClient] Saving MIDI settings:", message);
+    this._send(message);
+  }
+
+  saveAccessPolicy(pins) {
+    const message = {
+      type: "save-access-policy",
+      requestId: `req-${++this.requestCounter}`,
+      payload: { pins }
+    };
     this._send(message);
   }
 

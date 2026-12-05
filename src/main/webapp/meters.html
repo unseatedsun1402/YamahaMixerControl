@@ -7,11 +7,13 @@
     <link rel="stylesheet" href="css/meter-style.css"/>
     <link rel="stylesheet" href="css/page-navigation.css"/>
     <link rel="stylesheet" href="css/soft-key-style.css"/>
+    <link rel="stylesheet" href="css/authentication.css"/>
     <link rel="stylesheet" href="css/theme.css"/>
     <script src="js/theme.js"></script>
     <script type="module">
         import { WebSocketClient } from './js/websocketClient.js';
         import { createFifteenSegmentMeter } from './js/widgets/meter.js';
+        import { installAuthentication } from './js/authentication.js';
 
         console.log(">>> Meter Panel bootstrap running <<<");
 
@@ -21,6 +23,7 @@
 
         const wsUrl = `ws://${location.host}/endpoint`;
         const ws = new WebSocketClient(wsUrl);
+        installAuthentication(ws);
 
         ws.on("connected", () => {
             console.info("[Meter Panel] Connected to server");

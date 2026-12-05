@@ -1,5 +1,6 @@
 package MidiControl.Routing;
 
+import MidiControl.Access.AccessPolicy;
 import MidiControl.Access.Authenticate;
 import MidiControl.Access.PasswordManager;
 import MidiControl.ContextModel.BankContext;
@@ -57,6 +58,18 @@ public class WebSocketEndpoint {
   private static final int MAX_AUTHENTICATION_ATTEMPTS = 5;
   private static final long SESSION_TIMEOUT_MS = 5 * 60 * 1000L;
   private static final long SESSION_SCAN_MS = 30 * 1000L;
+  private static final Set<String> READ_ONLY_REQUEST_TYPES =
+      Set.of(
+          "get-ui-bank",
+          "get-ui-model",
+          "subscribe-context",
+          "unsubscribe-context",
+          "list-midi-devices",
+          "get-settings",
+          "request-meters",
+          "meter-keep-alive",
+          "request-channel-names",
+          "register-session");
 
   private static final class LogicalSession {
     private volatile Session activeSession;
@@ -87,6 +100,7 @@ public class WebSocketEndpoint {
     private final String salt;
     private final String passwordHash;
     private volatile boolean authenticated;
+    private volatile String accessRole;
     private int failedAttempts;
 
     private ConnectionState(
@@ -95,6 +109,7 @@ public class WebSocketEndpoint {
       this.salt = salt;
       this.passwordHash = passwordHash;
       this.authenticated = authenticated;
+      this.accessRole = authenticated ? AccessPolicy.POWER_ROLE : null;
     }
   }
 
@@ -197,6 +212,8 @@ public class WebSocketEndpoint {
       JsonObject challenge = new JsonObject();
       challenge.addProperty("salt", salt);
       challenge.addProperty("sessionId", session.getId());
+      challenge.add(
+          "roles", gson.toJsonTree(AccessPolicy.availableRoles(server.getCanonicalRegistry())));
       sendAuthenticationMessage(session, "auth-challenge", challenge);
       NotifyClients.publish(
           ServerEvent.info(
@@ -262,6 +279,13 @@ public class WebSocketEndpoint {
         return;
       }
 
+      if (!AccessPolicy.POWER_ROLE.equals(state.accessRole)
+          && !"set-control-value".equals(type)
+          && !READ_ONLY_REQUEST_TYPES.contains(type)) {
+        sendAuthorizationError(session, json, "This access role cannot change server settings");
+        return;
+      }
+
       switch (type) {
         case "get-ui-bank":
           { // mixing responsabilities, must move
@@ -296,7 +320,7 @@ public class WebSocketEndpoint {
 
   private void handleAuthentication(Session session, JsonObject payload) {
     ConnectionState state = connectionStates.get(session);
-    if (state == null || !state.remote || state.authenticated || state.salt == null) {
+    if (state == null || !state.remote || state.salt == null) {
       sendAuthenticationMessage(session, "auth-result", false, false);
       return;
     }
@@ -305,16 +329,40 @@ public class WebSocketEndpoint {
         payload != null && payload.has("token") && payload.get("token").isJsonPrimitive()
             ? payload.get("token").getAsString()
             : null;
-    boolean accepted =
-        Authenticate.verifyChallengeToken(state.salt, state.passwordHash, session.getId(), token);
+    String role =
+        payload != null && payload.has("role") && payload.get("role").isJsonPrimitive()
+            ? payload.get("role").getAsString()
+            : AccessPolicy.POWER_ROLE;
+    String pin =
+        payload != null && payload.has("pin") && payload.get("pin").isJsonPrimitive()
+            ? payload.get("pin").getAsString()
+            : null;
+
+    boolean accepted;
+    try {
+      accepted =
+          AccessPolicy.POWER_ROLE.equals(role)
+              ? Authenticate.verifyChallengeToken(
+                  state.salt, state.passwordHash, session.getId(), token)
+              : AccessPolicy.verifyPin(role, pin);
+    } catch (java.io.IOException exception) {
+      logger.severe("Unable to validate access role: " + exception.getMessage());
+      sendAuthenticationMessage(session, "auth-result", false, true);
+      return;
+    }
     if (accepted) {
       state.authenticated = true;
-      sendAuthenticationMessage(session, "auth-result", true, false);
+      state.accessRole = role;
+      JsonObject result = new JsonObject();
+      result.addProperty("authenticated", true);
+      result.addProperty("passwordRequired", false);
+      result.addProperty("role", role);
+      sendAuthenticationMessage(session, "auth-result", result);
       NotifyClients.publish(
           ServerEvent.info(
               "AUTH",
               String.format("Session %s authenticated", session.getId()),
-              jsonDetails("Password authentication succeeded")));
+              jsonDetails("Access role authenticated: " + role)));
       return;
     }
 
@@ -370,6 +418,18 @@ public class WebSocketEndpoint {
         EventObject.envelope(EventObject.Classification.RESPONSE, type, Optional.empty(), payload)
             .toString();
     queueMessage(session, message);
+  }
+
+  private static void sendAuthorizationError(Session session, JsonObject request, String message) {
+    JsonObject payload = new JsonObject();
+    payload.addProperty("code", "ACCESS_DENIED");
+    payload.addProperty("message", message);
+    String requestId = request.has("requestId") ? request.get("requestId").getAsString() : null;
+    queueMessage(
+        session,
+        EventObject.envelope(
+                EventObject.Classification.ERROR, "error", Optional.ofNullable(requestId), payload)
+            .toString());
   }
 
   private void handleResumeSession(Session session, JsonObject payload) {
@@ -633,6 +693,14 @@ public class WebSocketEndpoint {
   public static void addTestSession(Session testSession) {
     sessions.add(testSession);
     connectionStates.put(testSession, new ConnectionState(false, null, null, true));
+  }
+
+  public static String getAccessRole(Session session) {
+    ConnectionState state = connectionStates.get(session);
+    if (state == null) {
+      return AccessPolicy.POWER_ROLE;
+    }
+    return state.accessRole == null ? "" : state.accessRole;
   }
 
   private static JsonObject jsonDetails(String message) {

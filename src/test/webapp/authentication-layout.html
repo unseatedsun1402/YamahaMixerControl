@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Authentication layout test</title>
+    <link rel="stylesheet" href="../../main/webapp/css/mix-vars.css">
+    <link rel="stylesheet" href="../../main/webapp/css/authentication.css">
+</head>
+<body>
+<div id="view-ribbon"></div>
+<pre id="result">Running</pre>
+<script type="module">
+    import { installAuthentication } from "../../main/webapp/js/authentication.js";
+
+    const handlers = new Map();
+    const sent = [];
+    const ws = {
+        on(type, handler) {
+            handlers.set(type, handler);
+        },
+        sendAccessAuthentication(role, credentials = {}) {
+            sent.push({ role, credentials });
+        }
+    };
+    const emit = (type, payload) => handlers.get(type)?.(payload);
+    const check = (condition, message) => {
+        if (!condition) throw new Error(message);
+    };
+
+    try {
+        installAuthentication(ws);
+        emit("auth-challenge", {
+            salt: "salt",
+            sessionId: "session",
+            roles: Array.from({ length: 8 }, (_, index) => ({
+                id: `aux.${index}`,
+                label: `Aux ${index + 1}`,
+                pinRequired: index % 2 === 0
+            }))
+        });
+
+        const dialog = document.querySelector(".authentication-dialog");
+        const switchButton = document.querySelector(".authentication-role-switch");
+        const roleButtons = Array.from(document.querySelectorAll(".authentication-role-button"));
+        const rect = dialog.getBoundingClientRect();
+        check(dialog.open, "authentication dialog did not open");
+        check(rect.left >= 0 && rect.right <= innerWidth, "dialog escapes the viewport horizontally");
+        check(rect.top >= 0 && rect.bottom <= innerHeight, "dialog escapes the viewport vertically");
+        check(rect.width <= innerWidth - 16, "dialog does not preserve phone gutters");
+        check(roleButtons.length === 9, "role choices are incomplete");
+        check(roleButtons.every(button => button.getBoundingClientRect().height >= 44),
+            "role buttons are too small for touch");
+        check(getComputedStyle(dialog).overflowY === "auto", "tall role lists cannot scroll");
+
+        emit("auth-result", { authenticated: true, role: "aux.0" });
+        check(switchButton.hidden === false, "change-role button is hidden after authentication");
+        check(switchButton.parentElement === document.getElementById("view-ribbon"),
+            "change-role button is not inside the page ribbon");
+        check(switchButton.classList.contains("sof-btn"),
+            "change-role button does not use mixer ribbon styling");
+        check(getComputedStyle(switchButton).position !== "fixed",
+            "change-role button still overlays page navigation");
+        switchButton.click();
+        check(dialog.open, "change-role button did not reopen the chooser");
+        check(document.querySelector(".authentication-role-list").hidden === false,
+            "chooser is not reset to role selection");
+        document.getElementById("result").textContent = "PASS";
+    } catch (error) {
+        document.getElementById("result").textContent = `FAIL: ${error.stack}`;
+        console.error(error);
+    }
+</script>
+</body>
+</html>

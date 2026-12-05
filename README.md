@@ -139,7 +139,9 @@ Try moving some faders and see if it works
 
 I built this around serving multiple clients at once which is something that isn't possible with any of the first party older Yamaha Desks like the M7Cl or the LS9. There is no app from Yamaha for the 01V, or 01V96 V1/V2/V2i
 
-A password can be set in the settings area only from the machine running the server using the localhost which will then challenge anyone going to the page to enter the password to gain access to the rest of the features.
+A password can be set in the settings area only from the machine running the server using localhost. Remote clients then choose either a specific Aux/Mix role or the power-user role. Power users retain full control; an Aux/Mix role is limited to that bus fader and the matching input sends.
+
+The local settings page can assign a plain-text PIN to each discovered Aux/Mix role. A role with no PIN is open when selected. PIN authentication is remembered in the browser tab for the current session and can be changed again by clearing the role PIN in settings.
 The localhost interface / 127.0.0.1 will not be password challenged, if a user has access to the server they have full access to the desk, but I imagine given the length of midi cables they have access to the physical desk anyway.
 
 ## ====== SCREENSHOTS ======

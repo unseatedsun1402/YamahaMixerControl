@@ -14,6 +14,7 @@ import MidiControl.Mocks.MockMidiIOManager;
 import MidiControl.Mocks.MockMidiOut;
 import MidiControl.Mocks.MockMidiServer;
 import MidiControl.Mocks.MockSubscriptionManager;
+import MidiControl.Routing.WebSocketEndpoint;
 import MidiControl.Server.ServerRouter;
 import MidiControl.Server.StateRehydrationService;
 import MidiControl.Server.Rehydration.RehydrationListener;
@@ -26,6 +27,9 @@ import MidiControl.UserInterface.UiModelService;
 import MidiControl.UserInterface.DTO.UiModelDTO;
 
 import java.util.List;
+import java.lang.reflect.Constructor;
+import java.lang.reflect.Field;
+import java.util.Map;
 
 import com.google.gson.JsonObject;
 import com.google.gson.JsonParser;
@@ -134,6 +138,49 @@ public class ServerRouterTest {
         assertEquals("ok", payload.get("status").getAsString(), msg);
     }
 
+    @Test
+    void testSetControlValue_RejectsControlOutsideSelectedMixRole() throws Exception {
+        Env env = makeEnv();
+        setAccessRoleForTest(env.session, "aux.0");
+        String inputFader =
+            env.registry.getAllInstances().stream()
+                .filter(control -> "kInputFader".equals(control.getGroup()))
+                .findFirst()
+                .orElseThrow()
+                .getCanonicalId();
+
+        env.router.handleMessage(env.session, """
+            {"requestId": 1,"type":"set-control-value","payload":{"canonicalId":"%s","value":77}}
+        """.formatted(inputFader));
+
+        String msg = env.session.lastSent;
+        assertNotNull(msg);
+        assertEquals("error", typeOf(msg), msg);
+        assertEquals("ACCESS_DENIED", payloadOf(msg).get("code").getAsString(), msg);
+    }
+
+    @SuppressWarnings("unchecked")
+    private static void setAccessRoleForTest(FakeSession session, String role) throws Exception {
+        Class<?> stateType = null;
+        for (Class<?> nested : WebSocketEndpoint.class.getDeclaredClasses()) {
+            if (nested.getSimpleName().equals("ConnectionState")) {
+                stateType = nested;
+                break;
+            }
+        }
+        assertNotNull(stateType);
+        Constructor<?> constructor =
+            stateType.getDeclaredConstructor(boolean.class, String.class, String.class, boolean.class);
+        constructor.setAccessible(true);
+        Object state = constructor.newInstance(true, "salt", "hash", true);
+        Field roleField = stateType.getDeclaredField("accessRole");
+        roleField.setAccessible(true);
+        roleField.set(state, role);
+        Field statesField = WebSocketEndpoint.class.getDeclaredField("connectionStates");
+        statesField.setAccessible(true);
+        ((Map<Object, Object>) statesField.get(null)).put(session, state);
+    }
+
 
     @Test
     void testListMidiDevices() {
@@ -158,6 +205,52 @@ public class ServerRouterTest {
         assertTrue(msg.contains("DeviceA"), msg);
         assertTrue(msg.contains("DeviceB"), msg);
         assertTrue(msg.contains("\"type\":\"midi-device-list\""), msg);
+    }
+
+    @Test
+    void testGetSettingsIncludesDiscoveredAccessRoles() {
+        Env env = makeEnv();
+
+        env.router.handleMessage(env.session, """
+            {"requestId":"settings","type":"get-settings","payload":{}}
+        """);
+
+        JsonObject payload = payloadOf(env.session.lastSent);
+        assertTrue(payload.has("accessRoles"));
+        assertTrue(payload.getAsJsonArray("accessRoles").size() > 0);
+    }
+
+    @Test
+    void testNonPowerRoleCannotSaveAccessPins() throws Exception {
+        Env env = makeEnv();
+        setAccessRoleForTest(env.session, "aux.0");
+
+        env.router.handleMessage(env.session, """
+            {"requestId":"pins","type":"save-access-policy","payload":{"pins":{}}}
+        """);
+
+        assertEquals("error", typeOf(env.session.lastSent));
+        assertEquals("ACCESS_DENIED", payloadOf(env.session.lastSent).get("code").getAsString());
+    }
+
+    @Test
+    void testNonPowerRoleCannotApplyOrSaveMidiSettings() throws Exception {
+        Env env = makeEnv();
+        setAccessRoleForTest(env.session, "mix.0");
+
+        env.router.handleMessage(env.session, """
+            {"requestId":"apply","type":"apply-midi-settings","payload":{
+              "inputDeviceId":0,"outputDeviceId":0,"consoleType":"YAMAHA_M7CL",
+              "safeprofile":true,"mainprofile":false,"highprofile":false}}
+        """);
+        assertEquals("ACCESS_DENIED", payloadOf(env.session.lastSent).get("code").getAsString());
+
+        env.router.handleMessage(env.session, """
+            {"requestId":"save","type":"save-midi-settings","payload":{
+              "inputDeviceId":0,"outputDeviceId":0,"consoleType":"YAMAHA_M7CL",
+              "safeprofile":true,"mainprofile":false,"highprofile":false}}
+        """);
+        assertEquals("ACCESS_DENIED", payloadOf(env.session.lastSent).get("code").getAsString());
     }
 
     @Test

@@ -99,11 +99,51 @@ ws.connect();
 window.wsClient = ws;
 
 let initialSettingsRequested = false;
+let accessPolicyLoaded = false;
+
+function setPowerUserSettingsState(isPowerUser) {
+  const powerOnlySelectors = [
+    "#midi-input-device",
+    "#midi-output-device",
+    "#rescan-devices",
+    "#server-interface-select",
+    "#apply-network-choice",
+    "#console-type",
+    "#input-channel",
+    "#output-channel",
+    "#safe-profile",
+    "#main-profile",
+    "#high-profile",
+    "#apply-settings",
+    "#save-settings",
+    "#trigger-rehydration",
+    "#open-password-dialog",
+    "#debug-resolution",
+    "#show-canonical",
+    "#reset-midi",
+    "[data-tab=\"patching\"]"
+  ];
+  document.querySelectorAll(powerOnlySelectors.join(",")).forEach(control => {
+    control.disabled = !isPowerUser;
+  });
+  document.querySelectorAll("#tab-patching button, #tab-diagnostics button")
+      .forEach(control => {
+        control.disabled = !isPowerUser;
+      });
+  const powerHelp = document.getElementById("password-setting-help");
+  if (powerHelp && !isPowerUser) {
+    powerHelp.textContent =
+      "Unavailable until the power-user role is selected.";
+  }
+}
+
+setPowerUserSettingsState(false);
 
 function requestInitialSettings() {
   if (!ws.authenticated || initialSettingsRequested) return;
   initialSettingsRequested = true;
   ws.requestSettings();
+  ws.requestAccessPolicy();
 }
 
 ws.on("connected", () => {
@@ -117,10 +157,12 @@ ws.on("connected", () => {
 });
 
 ws.on("auth-status", payload => {
+  setPowerUserSettingsState(payload.authenticated && ws.isPowerUser);
   if (payload.authenticated) requestInitialSettings();
 });
 
 ws.on("auth-result", payload => {
+  setPowerUserSettingsState(payload.authenticated && ws.isPowerUser);
   if (payload.authenticated) requestInitialSettings();
 });
 
@@ -130,8 +172,23 @@ ws.on("diagnostics-history", restoreDiagnosticsHistory);
 ws.on("REGISTRY_CHANGED", handleRegistryChanged);
 
 ws.on("ack", (payload) => {
+  if (Array.isArray(payload?.accessRoles)) {
+    renderAccessPolicy(payload, ws.isPowerUser);
+  }
   if (payload?.inputDeviceId !== undefined || payload?.consoleType) {
     loadCurrentSettings(payload);
+  }
+  if (payload?.accessPolicyError) {
+    renderAccessPolicyError(payload.accessPolicyError);
+  }
+});
+
+ws.on("error", payload => {
+  if (payload?.code === "ACCESS_POLICY_UNAVAILABLE"
+      || payload?.code === "ACCESS_POLICY_SAVE_FAILED") {
+    renderAccessPolicyError(payload.message || "Unable to load mix access PINs.");
+  } else if (payload?.code === "ACCESS_DENIED") {
+    showStatus(payload.message || "Only power users can change mix PINs.");
   }
 });
 
@@ -380,6 +437,77 @@ function showStatus(text) {
   el.style.opacity = 1;
   setTimeout(() => el.style.opacity = 0, 2000);
 }
+
+function renderAccessPolicy(payload, canEditPins = false) {
+  const container = document.getElementById("mix-access-pins");
+  const saveButton = document.getElementById("save-access-policy");
+  const clearButton = document.getElementById("clear-access-policy");
+  if (!container || !saveButton || !clearButton) return;
+
+  container.replaceChildren();
+  const pins = payload.accessPins || {};
+  accessPolicyLoaded = true;
+  for (const role of payload.accessRoles) {
+    const label = document.createElement("label");
+    label.append(document.createTextNode(role.label));
+    const input = document.createElement("input");
+    input.type = "password";
+    input.autocomplete = "off";
+    input.maxLength = 1024;
+    input.value = pins[role.id] || "";
+    input.dataset.accessRole = role.id;
+    input.placeholder = role.pinRequired ? "PIN is set" : "No PIN";
+    label.append(input);
+    container.append(label);
+  }
+
+  if (payload.accessRoles.length === 0) {
+    container.textContent = "No Aux or Mix controls were discovered for this mixer.";
+  }
+  container.querySelectorAll("input").forEach(input => {
+    input.disabled = !canEditPins;
+  });
+  saveButton.disabled = !canEditPins || payload.accessRoles.length === 0;
+  clearButton.disabled = !canEditPins || payload.accessRoles.length === 0;
+}
+
+function renderAccessPolicyError(message) {
+  const container = document.getElementById("mix-access-pins");
+  if (!container || accessPolicyLoaded) return;
+  container.textContent = message;
+}
+
+document.getElementById("save-access-policy").addEventListener("click", () => {
+  const pins = {};
+  if (!ws.isPowerUser) {
+    showStatus("Only power users can change mix PINs.");
+    return;
+  }
+  document.querySelectorAll("[data-access-role]").forEach(input => {
+    pins[input.dataset.accessRole] = input.value;
+  });
+  ws.saveAccessPolicy(pins);
+  showStatus("Mix access PINs saved");
+});
+
+document.getElementById("clear-access-policy").addEventListener("click", () => {
+  if (!ws.isPowerUser) {
+    showStatus("Only power users can change mix PINs.");
+    return;
+  }
+  if (!window.confirm("Remove every Aux/Mix PIN? These roles will become open access.")) {
+    return;
+  }
+  document.querySelectorAll("[data-access-role]").forEach(input => {
+    input.value = "";
+  });
+  ws.saveAccessPolicy({});
+  showStatus("All mix access PINs cleared");
+});
+
+window.setTimeout(() => {
+  if (ws.authenticated && !accessPolicyLoaded) ws.requestAccessPolicy();
+}, 1500);
 
 async function loadServerInterfaceOptions() {
   const select = document.getElementById("server-interface-select");
@@ -688,6 +816,7 @@ function saveLogsToLocalStorage() {
 
 function handleRegistryChanged(payload) {
     console.info("[Settings] Registry changed:", payload);
+    accessPolicyLoaded = false;
     configurePatchBanks(currentSettings.consoleType);
     resetTelemetryDisplay();
     pendingMonitorModel = null;
@@ -701,6 +830,7 @@ function handleRegistryChanged(payload) {
     patchMatrix._canvasState = null;
     patchMatrix._canvas = null;
     if (!document.getElementById("tab-monitor").hidden) requestMonitorControls();
+    if (ws.authenticated) ws.requestAccessPolicy();
     if (!document.getElementById("tab-patching").hidden && window.currentBankId) {
         pendingPatchBankRequest = ws.requestBank(window.currentBankId);
     }

@@ -29,12 +29,19 @@ public class GetServerIP extends HttpServlet {
     }
 
     if ("select".equals(action) || preferredIp != null) {
+      if (!isLoopbackAddress(req.getRemoteAddr())) {
+        resp.setStatus(HttpServletResponse.SC_FORBIDDEN);
+        resp.setContentType("application/json");
+        resp.getWriter().print("{\"type\":\"network-selection\",\"payload\":{\"success\":false,\"message\":\"Only power users on localhost may change network settings\"}}");
+        return;
+      }
       String selected = preferredIp == null ? req.getParameter("preferredHost") : preferredIp;
       if (selected != null && !selected.trim().isEmpty()) {
         ServerSettings settings = new ServerSettings();
         settings.setPreferredHostAddress(selected.trim());
         settings.saveSettings();
       }
+
       resp.setContentType("application/json");
       resp.getWriter()
           .print(
@@ -53,6 +60,17 @@ public class GetServerIP extends HttpServlet {
 
     resp.setContentType("application/json");
     resp.getWriter().print(json);
+  }
+
+  private static boolean isLoopbackAddress(String remoteAddress) {
+    if (remoteAddress == null || remoteAddress.isBlank()) {
+      return false;
+    }
+    try {
+      return InetAddress.getByName(remoteAddress).isLoopbackAddress();
+    } catch (Exception exception) {
+      return false;
+    }
   }
 
   private String buildInterfaceListJson() {

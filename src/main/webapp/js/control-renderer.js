@@ -21,6 +21,13 @@ export function renderControl(control) {
     wrapper.dataset.canonicalId = control.canonicalId;
     wrapper.dataset.type = control.type;
     wrapper.controlMeta = control;
+    if (control.readOnly) {
+        wrapper.hidden = true;
+        wrapper.setAttribute("aria-hidden", "true");
+        wrapper.rebind = nextControl => Object.assign(control, nextControl);
+        wrapper.refresh = () => {};
+        return wrapper;
+    }
     wrapper.rebind = nextControl => {
         Object.assign(control, nextControl);
         wrapper.dataset.canonicalId = control.canonicalId;

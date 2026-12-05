@@ -11,6 +11,7 @@
     import { DeskStatusWidget } from "../../main/webapp/js/widgets/liveness.js";
     import { applyControlUpdate } from "../../main/webapp/js/partial-update.js";
     import { renderKnob } from "../../main/webapp/js/widgets/knob.js";
+    import { renderControl } from "../../main/webapp/js/control-renderer.js";
 
     const sent = [];
     window.channelMeters = new Map();
@@ -57,6 +58,12 @@
 
     try {
         const statusElement = document.getElementById("desk-status");
+        const hiddenControl = renderControl({
+            type: "KNOB", uiGroup: "send", index: 0, label: "Locked",
+            canonicalId: "locked", min: 0, max: 127, value: 0,
+            defaultValue: 0, readOnly: true
+        });
+        check(hiddenControl.hidden, "read-only controls remain visible");
         const status = new DeskStatusWidget(statusElement);
         status.update({ message: "Connected", details: { isConnected: true } });
         buildViewRibbonFromModel(model(0), () => {});
