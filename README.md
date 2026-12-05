@@ -178,6 +178,29 @@ The MIDI matrix prints attempted, accepted, rejected, sent, pending, and peak
 queue counts for SAFE_DIN and FAST_USB across short/SysEx-sized messages and
 synthetic output delays. It also reports the producer rate actually achieved
 by the test host; it does not connect to or certify a physical console.
+
+## Multi-client routine load check
+
+Run a simulated dozen-client mix/navigation load against the embedded server
+with:
+
+```powershell
+.\scripts\run-multi-client-load.ps1
+```
+
+The script defaults to 12 clients, 5 rounds, and profile-change operations.
+Override the size of the run:
+
+```powershell
+.\scripts\run-multi-client-load.ps1 -Users 24 -Rounds 10 -ProfileChanges $true
+```
+
+The stress test measures HTTP page latency, WebSocket bank/model/action latency,
+complete routine latency, process CPU percentage, heap usage, and thread count.
+It models short navigation routines and profile reloads; it is not a browser
+render benchmark and does not measure frames or GPU paint time. Profile runs
+exercise the real Sysex mapping loader and canonical-registry constructor directly;
+browser navigation uses the embedded server's real HTTP and WebSocket paths.
 Liveness probes remain active during rehydration and use a bounded priority
 send lane, ahead of queued normal readback requests. A probe cannot interrupt a
 MIDI message already being sent, and it still observes the configured transport
