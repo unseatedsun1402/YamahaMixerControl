@@ -297,7 +297,8 @@ label {
 
 select,
 input[type="text"],
-input[type="number"] {
+input[type="number"],
+input[type="password"] {
     box-sizing: border-box;
     width: 100%;
     padding: var(--space-sm) var(--space-md);
@@ -307,6 +308,30 @@ input[type="number"] {
     border-radius: var(--settings-control-radius);
     color: var(--color-text);
     font: var(--settings-input-font-size) var(--mix-font-readout);
+}
+
+#mix-access-pins {
+    display: grid;
+    gap: var(--space-sm);
+}
+
+#mix-access-pins .mix-access-pin-row {
+    display: flex;
+    align-items: center;
+    gap: var(--space-lg);
+    margin: 0;
+}
+
+#mix-access-pins .mix-access-pin-label {
+    flex: 1 1 auto;
+    min-width: 0;
+}
+
+#mix-access-pins .mix-access-pin-row input[type="password"] {
+    flex: 0 1 240px;
+    width: min(240px, 55%);
+    min-width: 120px;
+    margin-top: 0;
 }
 
 select:focus,
@@ -601,7 +626,8 @@ input[type="checkbox"] {
 
     select,
     input[type="text"],
-    input[type="number"] {
+    input[type="number"],
+    input[type="password"] {
         box-sizing: border-box;
         min-height: var(--settings-touch-target);
     }

@@ -469,14 +469,14 @@
     .detail-section[data-group="input.fader"],
     .detail-section[data-group="bus.fader"] {
         display: flex;
-        flex: 1 1 auto;
-        min-height: 220px;
+        flex: 0 0 clamp(260px, 38vh, 380px);
+        min-height: clamp(260px, 38vh, 380px);
     }
 
     .detail-section[data-group="input.fader"] .fader-container,
     .detail-section[data-group="bus.fader"] .fader-container {
-        height: auto;
-        min-height: var(--mix-fader-min-height);
+        height: clamp(220px, 34vh, 320px);
+        min-height: clamp(220px, 34vh, 320px);
         max-height: none;
     }
 

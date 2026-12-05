@@ -458,7 +458,11 @@ function renderAccessPolicy(payload, canEditPins = false) {
   accessPolicyLoaded = true;
   for (const role of payload.accessRoles) {
     const label = document.createElement("label");
-    label.append(document.createTextNode(role.label));
+    label.className = "mix-access-pin-row";
+    const labelText = document.createElement("span");
+    labelText.className = "mix-access-pin-label";
+    labelText.textContent = role.label;
+    label.append(labelText);
     const input = document.createElement("input");
     input.type = "password";
     input.autocomplete = "off";
