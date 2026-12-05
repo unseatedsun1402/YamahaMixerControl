@@ -8,4 +8,6 @@ public interface GuiBroadcaster {
   default void broadcast(String json, Collection<String> contextIds) {
     contextIds.forEach(contextId -> broadcast(json, contextId));
   }
+
+  default void broadcastBankRefresh(String bankId) {}
 }

@@ -12,7 +12,7 @@ import java.util.logging.Logger;
 public class MidiSendEngine implements MidiIngressListener {
 
   public enum ThroughputProfile {
-    SAFE_DIN(3125, 5L, 98, 4),
+    SAFE_DIN(3125, 6L, 98, 4),
     FAST_USB(40000, 2L, 512, 1),
     FAST_RTP(80000, 1L, 1024, 0);
 

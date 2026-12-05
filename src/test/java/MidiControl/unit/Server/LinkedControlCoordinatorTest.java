@@ -65,6 +65,23 @@ class LinkedControlCoordinatorTest {
   }
 
   @Test
+  void m7clStereoFadersDoNotRequestAdjacentStereoPeers() throws Exception {
+    CanonicalRegistry registry =
+        registry("MidiControl/m7cl_sysex_mappings.json", "YAMAHA_M7CL");
+    RecordingOutput output = new RecordingOutput();
+    LinkedControlCoordinator coordinator = new LinkedControlCoordinator(output, registry);
+
+    try {
+      find(registry, "kStereoPair.kPair.1").updateValue(1);
+      find(registry, "kStereoFader.kFader.1").updateValue(600);
+
+      assertNull(output.requests.poll(100, TimeUnit.MILLISECONDS));
+    } finally {
+      coordinator.close();
+    }
+  }
+
+  @Test
   void m7clEqLinksHonorNumberedAssignmentAndGlobalEnableMask() throws Exception {
     CanonicalRegistry registry = registry("MidiControl/m7cl_sysex_mappings.json", "YAMAHA_M7CL");
     RecordingOutput output = new RecordingOutput();

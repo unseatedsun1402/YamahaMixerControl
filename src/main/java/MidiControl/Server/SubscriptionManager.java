@@ -90,6 +90,24 @@ public class SubscriptionManager {
     return sessionTypes.getOrDefault(session, "unknown");
   }
 
+  public void broadcastBankRefresh(String bankId) {
+    com.google.gson.JsonObject payload = new com.google.gson.JsonObject();
+    payload.addProperty("bankId", bankId);
+    com.google.gson.JsonObject message =
+        EventObject.envelope(
+            EventObject.Classification.EVENT, "bank-refresh", Optional.empty(), payload);
+    String json = message.toString();
+
+    for (Session session : getAllSessions()) {
+      try {
+        WebSocketEndpoint.send(session, json);
+      } catch (Exception error) {
+        logger.warning(
+            "Exception thrown sending bank refresh to subscriber " + session.getId());
+      }
+    }
+  }
+
   public void broadcastControlUpdate(String canonicalId, int value, Session origin) {
 
     String contextId = canonicalId.split("\\.")[0];

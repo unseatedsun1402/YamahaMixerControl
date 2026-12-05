@@ -41,6 +41,10 @@ public class GuiBroadcastListener {
         return;
       }
 
+      if (isInputPatch(canonicalId)) {
+        broadcaster.broadcastBankRefresh("bank.inputs");
+      }
+
       // Context may legitimately be null during hydration
       Set<String> contextIds = contextResolver.getContextIdsForCanonical(canonicalId);
       if (debug) logger.info(String.format("RESOLVE %s -> %s", canonicalId, contextIds));
@@ -80,5 +84,10 @@ public class GuiBroadcastListener {
 
   public void reloadContextIndex(CanonicalContextResolver resolver) {
     this.contextResolver = resolver;
+  }
+
+  private boolean isInputPatch(String canonicalId) {
+    return canonicalId.startsWith("kPatchInInput.kPatchIn.")
+        || canonicalId.startsWith("kChannelInput.kChannelIn.");
   }
 }

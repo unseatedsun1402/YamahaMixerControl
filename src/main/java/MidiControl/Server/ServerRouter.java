@@ -310,6 +310,11 @@ public class ServerRouter {
     WebSocketEndpoint.send(session, response.toString());
   }
 
+  private boolean isInputPatch(String canonicalId) {
+    return canonicalId.startsWith("kPatchInInput.kPatchIn.")
+        || canonicalId.startsWith("kChannelInput.kChannelIn.");
+  }
+
   private void handleSetControlValue(Session session, String requestId, JsonObject payload) {
     String canonicalId = payload.get("canonicalId").getAsString();
     int value = payload.get("value").getAsInt();
@@ -330,6 +335,9 @@ public class ServerRouter {
       guiInputHandler.handleGuiChange(canonicalId, value);
       if (previousValue != value) {
         subscriptions.broadcastControlUpdate(canonicalId, value, session);
+        if (isInputPatch(canonicalId)) {
+          subscriptions.broadcastBankRefresh("bank.inputs");
+        }
       }
       ServerResponses.ackOk(session, requestId);
     } else {
