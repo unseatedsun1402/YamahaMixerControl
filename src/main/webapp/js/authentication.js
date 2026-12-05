@@ -76,23 +76,16 @@ export function installAuthentication(ws) {
   dialog.append(form);
   document.body.append(dialog);
 
-<<<<<<< HEAD
   const switchButton = createElement("button");
-=======
-  const switchButton = createElement("button", "Change access role");
->>>>>>> ff40bd6 (Lockout mix controls for none power users)
   switchButton.type = "button";
   switchButton.className = "authentication-role-switch";
   switchButton.hidden = true;
   switchButton.setAttribute("aria-label", "Choose a different access role");
-<<<<<<< HEAD
   const fullRoleLabel = createElement("span", "Change access role");
   fullRoleLabel.className = "authentication-role-label-full";
   const shortRoleLabel = createElement("span", "Role");
   shortRoleLabel.className = "authentication-role-label-short";
   switchButton.append(fullRoleLabel, shortRoleLabel);
-=======
->>>>>>> ff40bd6 (Lockout mix controls for none power users)
 
   function navigationHost() {
     return document.querySelector(
