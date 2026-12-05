@@ -32,6 +32,7 @@ public class MidiIOManager {
   public MidiIOManager(MidiServer server) {
     this.server = server;
     ServerSettings settings = new ServerSettings();
+    this.mode = TransportMode.valueOf(settings.getTransportMode());
     int inputDeviceIndex = settings.getInputDeviceIndex();
     int outputDeviceIndex = settings.getOutputDeviceIndex();
 

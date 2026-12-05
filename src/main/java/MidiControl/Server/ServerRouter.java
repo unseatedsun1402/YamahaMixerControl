@@ -8,6 +8,7 @@ import MidiControl.MidiDeviceManager.CoalesceEngine;
 import MidiControl.MidiDeviceManager.MidiDeviceDTO;
 import MidiControl.MidiDeviceManager.MidiIOManager;
 import MidiControl.MidiDeviceManager.ServerSettings;
+import MidiControl.MidiDeviceManager.TransportMode;
 import MidiControl.Routing.HardwareOutputRouter;
 import MidiControl.Routing.WebSocketEndpoint;
 import MidiControl.Server.EventStream.ServerEvents;
@@ -409,6 +410,10 @@ public class ServerRouter {
     response.addProperty("outputMidiChannel", serverSettings.getOutputMidiChannel());
     try {
       response.addProperty("throughputProfile", ioManager.getThroughputProfile().name());
+      response.addProperty(
+          "preferNrpn", ioManager.getTransportMode() == TransportMode.NRPN);
+      response.addProperty(
+          "preferNrpn", ioManager.getTransportMode() == TransportMode.NRPN);
     } catch (IllegalStateException | NullPointerException e) {
       response.addProperty("throughputProfile", "SAFE_DIN");
     }
@@ -481,6 +486,9 @@ public class ServerRouter {
     boolean safeprofile = payload.has("safeprofile") && payload.get("safeprofile").getAsBoolean();
     boolean mainprofile = payload.has("mainprofile") && payload.get("mainprofile").getAsBoolean();
     boolean highprofile = payload.has("highprofile") && payload.get("highprofile").getAsBoolean();
+    boolean preferNrpn =
+        payload.has("preferNrpn") && payload.get("preferNrpn").getAsBoolean();
+    ioManager.setTransportMode(preferNrpn ? TransportMode.NRPN : TransportMode.SYSEX);
 
     boolean outOk = ioManager.trySetOutputDevice(newOutput);
     boolean inOk = ioManager.trySetInputDevice(newInput);
@@ -557,6 +565,8 @@ public class ServerRouter {
     int inputMidiChannel = parseInputMidiChannel(payload);
     int outputMidiChannel =
         payload.has("outputMidiChannel") ? payload.get("outputMidiChannel").getAsInt() : -1;
+    boolean preferNrpn =
+        payload.has("preferNrpn") && payload.get("preferNrpn").getAsBoolean();
 
     if (handleApplyMidiSettings(session, requestId, payload)) {
       String inputName =
@@ -569,6 +579,8 @@ public class ServerRouter {
               : "Unknown";
       serverSettings.newSettings(newInput, inputName, newOutput, outputName, consoleName);
       serverSettings.setMidiChannels(inputMidiChannel, outputMidiChannel);
+      serverSettings.setTransportMode(
+          preferNrpn ? TransportMode.NRPN : TransportMode.SYSEX);
       boolean saved = serverSettings.saveSettings();
       if (saved) {
         JsonObject response = new JsonObject();

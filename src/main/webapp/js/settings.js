@@ -109,6 +109,7 @@ function setPowerUserSettingsState(isPowerUser) {
     "#safe-profile",
     "#main-profile",
     "#high-profile",
+    "#prefer-nrpn",
     "#apply-settings",
     "#save-settings",
     "#trigger-rehydration",
@@ -314,7 +315,8 @@ document.getElementById("apply-settings").addEventListener("click", () => {
     outputMidiChannel,
     safeprofile: document.getElementById("safe-profile").checked,
     mainprofile: document.getElementById("main-profile").checked,
-    highprofile: document.getElementById("high-profile").checked
+    highprofile: document.getElementById("high-profile").checked,
+    preferNrpn: document.getElementById("prefer-nrpn").checked
   };
 
   ws.applyMidiSettings(settings);
@@ -340,7 +342,8 @@ document.getElementById("save-settings").addEventListener("click", () => {
     outputMidiChannel,
     safeprofile: document.getElementById("safe-profile").checked,
     mainprofile: document.getElementById("main-profile").checked,
-    highprofile: document.getElementById("high-profile").checked
+    highprofile: document.getElementById("high-profile").checked,
+    preferNrpn: document.getElementById("prefer-nrpn").checked
   };
 
   ws.saveMidiSettings(settings);
@@ -428,6 +431,8 @@ function loadCurrentSettings(payload) {
       currentSettings.throughputProfile === "FAST_USB";
   document.getElementById("high-profile").checked =
       currentSettings.throughputProfile === "FAST_RTP";
+  document.getElementById("prefer-nrpn").checked =
+      payload.preferNrpn === true;
 
   console.log("[Settings] Current settings loaded:", currentSettings);
 }
