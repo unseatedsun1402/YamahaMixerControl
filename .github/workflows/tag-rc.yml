@@ -23,28 +23,47 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-      - name: Determine next minor version
+      - name: Determine next version
         id: version
         shell: bash
         run: |
           latest_tag=$(git tag -l "v*" --sort=-version:refname | head -n1)
-
+      
           if [ -z "$latest_tag" ]; then
-            next_tag="v0.1.0"
+            major=0
+            minor=0
+            patch=0
           else
             version=${latest_tag#v}
-
             IFS='.' read -r major minor patch <<< "$version"
-
-            minor=$((minor + 1))
-
-            next_tag="v${major}.${minor}.0"
           fi
-
-          echo "next_tag=$next_tag" >> $GITHUB_OUTPUT
+      
+          merge_msg=$(git log -1 --pretty=%B)
+          merge_msg_lower=$(echo "$merge_msg" | tr '[:upper:]' '[:lower:]')
+      
+          echo "Merge message: $merge_msg"
+      
+          if [[ $merge_msg_lower =~ from[[:space:]].*/(fix|bug|patch)/ ]]; then
+            patch=$((patch + 1))
+            next_tag="v${major}.${minor}.${patch}"
+      
+          elif [[ $merge_msg_lower =~ from[[:space:]].*/feature/ ]]; then
+            minor=$((minor + 1))
+            patch=0
+            next_tag="v${major}.${minor}.${patch}"
+      
+          else
+            echo "No version bump required"
+            echo "should_tag=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+      
+          echo "should_tag=true" >> "$GITHUB_OUTPUT"
+          echo "next_tag=$next_tag" >> "$GITHUB_OUTPUT"
           echo "Creating $next_tag"
 
       - name: Create tag
+        if: steps.version.outputs.should_tag == 'true'
         run: |
           git tag "${{ steps.version.outputs.next_tag }}"
           git push origin "${{ steps.version.outputs.next_tag }}"
