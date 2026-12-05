@@ -129,6 +129,28 @@
     }
 }
 
+.authentication-role-label-short {
+    display: none;
+}
+
+@media (max-width: 768px) {
+    #view-ribbon .authentication-role-switch {
+        flex: 0 0 48px;
+        width: 48px;
+        min-width: 48px;
+        justify-content: center;
+        padding-inline: 4px;
+    }
+
+    #view-ribbon .authentication-role-label-full {
+        display: none;
+    }
+
+    #view-ribbon .authentication-role-label-short {
+        display: inline;
+    }
+}
+
 .authentication-role-switch:hover,
 .authentication-role-switch:focus-visible {
     background: linear-gradient(
