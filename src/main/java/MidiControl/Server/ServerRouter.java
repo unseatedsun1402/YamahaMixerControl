@@ -397,6 +397,8 @@ public class ServerRouter {
     response.addProperty("outputDeviceId", serverSettings.getOutputDeviceIndex());
     response.addProperty("outputDeviceName", serverSettings.getOutputDeviceName());
     response.addProperty("consoleType", serverSettings.getConsoleName());
+    response.addProperty("inputMidiChannel", serverSettings.getInputMidiChannel());
+    response.addProperty("outputMidiChannel", serverSettings.getOutputMidiChannel());
     try {
       response.addProperty("throughputProfile", ioManager.getThroughputProfile().name());
     } catch (IllegalStateException | NullPointerException e) {
@@ -440,6 +442,23 @@ public class ServerRouter {
     }
   }
 
+  private int parseInputMidiChannel(JsonObject payload) {
+    if (!payload.has("inputMidiChannel")) return -1;
+    com.google.gson.JsonPrimitive value =
+        payload.get("inputMidiChannel").getAsJsonPrimitive();
+    if (value.isString()) {
+      String text = value.getAsString();
+      if ("omni".equalsIgnoreCase(text) || "-1".equals(text)) return -1;
+      try {
+        return value.getAsInt();
+      } catch (NumberFormatException e) {
+        return -1;
+      }
+    }
+    int channel = value.getAsInt();
+    return channel < 0 ? -1 : channel;
+  }
+
   private boolean handleApplyMidiSettings(Session session, String requestId, JsonObject payload) {
     if (!requirePowerUser(session, requestId, "apply MIDI settings")) {
       return false;
@@ -448,6 +467,9 @@ public class ServerRouter {
     int newInput = payload.get("inputDeviceId").getAsInt();
     int newOutput = payload.get("outputDeviceId").getAsInt();
     String mappingString = payload.get("consoleType").getAsString();
+    int inputMidiChannel = parseInputMidiChannel(payload);
+    int outputMidiChannel =
+        payload.has("outputMidiChannel") ? payload.get("outputMidiChannel").getAsInt() : -1;
     boolean safeprofile = payload.has("safeprofile") && payload.get("safeprofile").getAsBoolean();
     boolean mainprofile = payload.has("mainprofile") && payload.get("mainprofile").getAsBoolean();
     boolean highprofile = payload.has("highprofile") && payload.get("highprofile").getAsBoolean();
@@ -473,6 +495,10 @@ public class ServerRouter {
     if (newMappings != null) {
       this.registry.reloadMappings(newMappings, new SysexParser(newMappings), mappingString);
       outputRouter.setRegistry(registry);
+      registry.setMidiChannel(inputMidiChannel, outputMidiChannel);
+      if (uiModels instanceof MidiServer midiServer) {
+        midiServer.setMidiChannels(inputMidiChannel, outputMidiChannel);
+      }
       CoalesceEngine coalesceEngine = ioManager.getCoalesceEngine();
       if (coalesceEngine != null) coalesceEngine.onChange(mappingString);
       logger.info("New registry loaded " + mappingString);
@@ -520,6 +546,9 @@ public class ServerRouter {
     int newInput = payload.get("inputDeviceId").getAsInt();
     int newOutput = payload.get("outputDeviceId").getAsInt();
     String consoleName = payload.get("consoleType").getAsString();
+    int inputMidiChannel = parseInputMidiChannel(payload);
+    int outputMidiChannel =
+        payload.has("outputMidiChannel") ? payload.get("outputMidiChannel").getAsInt() : -1;
 
     if (handleApplyMidiSettings(session, requestId, payload)) {
       String inputName =
@@ -531,6 +560,7 @@ public class ServerRouter {
               ? ioManager.getMidiOut().getDeviceInfo().getName()
               : "Unknown";
       serverSettings.newSettings(newInput, inputName, newOutput, outputName, consoleName);
+      serverSettings.setMidiChannels(inputMidiChannel, outputMidiChannel);
       boolean saved = serverSettings.saveSettings();
       if (saved) {
         JsonObject response = new JsonObject();
@@ -539,6 +569,8 @@ public class ServerRouter {
         response.addProperty("outputDeviceId", serverSettings.getOutputDeviceIndex());
         response.addProperty("outputDeviceName", serverSettings.getOutputDeviceName());
         response.addProperty("consoleType", serverSettings.getConsoleName());
+        response.addProperty("inputMidiChannel", serverSettings.getInputMidiChannel());
+        response.addProperty("outputMidiChannel", serverSettings.getOutputMidiChannel());
         response.addProperty("throughputProfile", ioManager.getThroughputProfile().name());
         ServerResponses.ack(session, requestId, response);
         logger.info("Settings saved successfully");

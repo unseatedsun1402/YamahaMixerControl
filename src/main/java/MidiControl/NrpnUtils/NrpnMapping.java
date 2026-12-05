@@ -14,6 +14,7 @@ public class NrpnMapping {
   private final String msb;
   private final String lsb;
   private final String value_mode;
+  private volatile int midiChannel = 0;
 
   public NrpnMapping(String msb, String lsb, String canonical_id) {
     this(msb, lsb, canonical_id, null);
@@ -95,7 +96,12 @@ public class NrpnMapping {
   }
 
   private byte[] cc(int controller, int value) {
-    return new byte[] {(byte) 0xB0, (byte) clamp(controller, 0, 127), (byte) clamp(value, 0, 127)};
+    return new byte[] {(byte) (0xB0 | midiChannel), (byte) clamp(controller, 0, 127), (byte) clamp(value, 0, 127)};
+  }
+
+  public void setMidiChannel(int channel) {
+    if (channel < 0) return;
+    midiChannel = Math.min(15, Math.max(0, channel));
   }
 
   private int clamp(int value, int min, int max) {

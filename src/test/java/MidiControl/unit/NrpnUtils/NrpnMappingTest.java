@@ -33,4 +33,16 @@ public class NrpnMappingTest {
     assertArrayEquals(new byte[] {-80, 98, 2}, nrpnBytes.get(1));
     assertArrayEquals(new byte[] {-80, 6, 0}, nrpnBytes.get(2));
   }
+
+  @Test
+  public void testBuildNrpnBytesUsesConfiguredMidiChannel() {
+    NrpnMapping mapping = new NrpnMapping("1", "2", "canonical.mapping.1", "CC6_ONLY");
+    mapping.setMidiChannel(5);
+
+    List<byte[]> nrpnBytes = mapping.buildNrpnBytes(0);
+
+    assertArrayEquals(new byte[] {(byte) 0xB5, 99, 1}, nrpnBytes.get(0));
+    assertArrayEquals(new byte[] {(byte) 0xB5, 98, 2}, nrpnBytes.get(1));
+    assertArrayEquals(new byte[] {(byte) 0xB5, 6, 0}, nrpnBytes.get(2));
+  }
 }
