@@ -3,6 +3,7 @@ package MidiControl.NrpnUtils;
 import javax.sound.midi.ShortMessage;
 
 public class NrpnParser {
+  private volatile int midiChannel = -1;
 
   private int currentMsb = -1;
   private int currentLsb = -1;
@@ -14,10 +15,17 @@ public class NrpnParser {
   private boolean hasValueMsb = false;
   private boolean hasValueLsb = false;
 
+  public void setMidiChannel(int channel) {
+    midiChannel = channel < 0 ? -1 : Math.min(15, Math.max(0, channel));
+  }
+
   /**
    * Parse a CC ShortMessage and return a complete NRPN event if available. Otherwise return null.
    */
   public NrpnMessage parse(ShortMessage msg) {
+    if (midiChannel >= 0 && msg.getChannel() != midiChannel) {
+      return null;
+    }
 
     int cc = msg.getData1();
     int data = msg.getData2();

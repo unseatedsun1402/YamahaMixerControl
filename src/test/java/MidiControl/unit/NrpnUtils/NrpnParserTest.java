@@ -107,4 +107,17 @@ public class NrpnParserTest {
 
     assertDoesNotThrow(() -> parser.parse(msg));
   }
+
+  @Test
+  void testParserFiltersConfiguredMidiChannel() throws Exception {
+    NrpnParser parser = new NrpnParser();
+    parser.setMidiChannel(5);
+
+    assertNull(parser.parse(MidiTestUtils.createControlChange(2, 99, 1)));
+    parser.parse(MidiTestUtils.createControlChange(5, 99, 1));
+    parser.parse(MidiTestUtils.createControlChange(5, 98, 0));
+    parser.parse(MidiTestUtils.createControlChange(5, 6, 96));
+
+    assertNotNull(parser.parse(MidiTestUtils.createControlChange(5, 38, 57)));
+  }
 }

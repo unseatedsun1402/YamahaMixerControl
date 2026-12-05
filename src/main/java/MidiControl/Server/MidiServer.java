@@ -131,6 +131,7 @@ public class MidiServer implements Runnable, UiModelService {
     systemTelemetry.registerRehydrationTelemetry(rehydrationManager.getRehydrationTelemetry());
     initContextIndex();
     serverRouter.injectApp(new StateRehydrationService(rehydrationManager, deviceManager));
+    applyConfiguredMidiChannels();
     logger.info("MidiServer: CanonicalRegistry initialized with SYSEX + NRPN mappings.");
   }
 
@@ -298,6 +299,16 @@ public class MidiServer implements Runnable, UiModelService {
       processingLoop.shutdown();
     }
     logger.info("Shutdown finished");
+  }
+
+  public void setMidiChannels(int inputMidiChannel, int outputMidiChannel) {
+    nrpnParser.setMidiChannel(inputMidiChannel);
+    canonicalRegistry.setMidiChannel(inputMidiChannel, outputMidiChannel);
+  }
+
+  public void applyConfiguredMidiChannels() {
+    ServerSettings settings = new ServerSettings();
+    setMidiChannels(settings.getInputMidiChannel(), settings.getOutputMidiChannel());
   }
 
   public void processIncomingMidiForTest() {
@@ -506,6 +517,7 @@ public class MidiServer implements Runnable, UiModelService {
     } catch (OutOfRangeException e) {
       logger.severe(e.toString());
     }
+    applyConfiguredMidiChannels();
   }
 
   public RehydrationManager getRehydrationManager() {

@@ -131,4 +131,25 @@ public class SysexRegistryTest {
 
     assertNull(reg.resolve(msg));
   }
+
+  @Test
+  public void testSysexMappingChannelOverrideAndMatch() {
+    SysexMapping mapping =
+        new SysexMapping(
+            "group", 0, 40, "sub", null, 0, 0,
+            new int[] {2}, new int[] {0},
+            0, 0, 1023, 0, "channel test",
+            List.of("240", "67", "1n", "127", "247"),
+            List.of("240", "67", "3n", "127", "247"),
+            1);
+    mapping.setDeviceNumber(5);
+
+    assertArrayEquals(
+        new byte[] {(byte) 0xF0, 0x43, 0x15, 0x7F, (byte) 0xF7},
+        mapping.buildChangeMessage(0, 0));
+    assertTrue(mapping.matchesMidiChannel(
+        new byte[] {(byte) 0xF0, 0x43, 0x15, 0x7F, (byte) 0xF7}, 5));
+    assertFalse(mapping.matchesMidiChannel(
+        new byte[] {(byte) 0xF0, 0x43, 0x12, 0x7F, (byte) 0xF7}, 5));
+  }
 }

@@ -112,6 +112,19 @@ public class CanonicalRegistry implements SourceAllInstances, DeskProvider {
     }
   }
 
+  public void setMidiChannel(int inputMidiChannel, int outputMidiChannel) {
+    if (sysexParser != null) {
+      sysexParser.setMidiChannel(inputMidiChannel, outputMidiChannel);
+    }
+    if (controlsByNrpn != null) {
+      for (ControlInstance ci : controlsByNrpn.values()) {
+        if (outputMidiChannel >= 0) {
+          ci.getNrpn().ifPresent(mapping -> mapping.setMidiChannel(outputMidiChannel));
+        }
+      }
+    }
+  }
+
   private void buildContextIndex() {
     contextLookup.clear();
 

@@ -29,6 +29,8 @@ public class ServerSettings implements Settings {
   public String consoleMappingsPath;
   private String consoleName;
   public String preferredHostAddress;
+  public int inputMidiChannel = -1;
+  public int outputMidiChannel = -1;
 
   public ServerSettings() {
     loadSettings();
@@ -103,6 +105,8 @@ public class ServerSettings implements Settings {
       consoleName = null;
       preferredHostAddress = null;
       consoleMappingsPath = null;
+      inputMidiChannel = -1;
+      outputMidiChannel = -1;
 
       String json = getSettings();
 
@@ -164,6 +168,16 @@ public class ServerSettings implements Settings {
                 ? loadedSettings.get("consoleMappingsPath").getAsString()
                 : null;
 
+        inputMidiChannel =
+            loadedSettings.has("inputMidiChannel")
+                ? normalizeInputChannel(loadedSettings.get("inputMidiChannel").getAsInt())
+                : -1;
+
+        outputMidiChannel =
+            loadedSettings.has("outputMidiChannel")
+                ? normalizeOutputChannel(loadedSettings.get("outputMidiChannel").getAsInt())
+                : -1;
+
       } catch (Exception e) {
 
         logger.warning(String.format("Failed to parse settings file: %s", e.getMessage()));
@@ -203,6 +217,27 @@ public class ServerSettings implements Settings {
 
   public String getPreferredHostAddress() {
     return preferredHostAddress;
+  }
+
+  public int getInputMidiChannel() {
+    return inputMidiChannel;
+  }
+
+  public int getOutputMidiChannel() {
+    return outputMidiChannel;
+  }
+
+  public void setMidiChannels(int inputMidiChannel, int outputMidiChannel) {
+    this.inputMidiChannel = normalizeInputChannel(inputMidiChannel);
+    this.outputMidiChannel = normalizeOutputChannel(outputMidiChannel);
+  }
+
+  private int normalizeInputChannel(int channel) {
+    return channel < 0 ? -1 : Math.min(15, Math.max(0, channel));
+  }
+
+  private int normalizeOutputChannel(int channel) {
+    return channel < 0 ? -1 : Math.min(15, Math.max(0, channel));
   }
 
   public void setPreferredHostAddress(String preferredHostAddress) {
@@ -314,6 +349,8 @@ public class ServerSettings implements Settings {
     if (preferredHostAddress != null) {
       json.addProperty("preferredHostAddress", preferredHostAddress);
     }
+    json.addProperty("inputMidiChannel", inputMidiChannel);
+    json.addProperty("outputMidiChannel", outputMidiChannel);
     return new Gson().toJson(json);
   }
 

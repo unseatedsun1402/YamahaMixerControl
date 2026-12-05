@@ -248,6 +248,44 @@ public class SysexMapping {
         return toByteArray(out);
     }
 
+    public boolean matchesMidiChannel(byte[] sysex, int channel) {
+        if (channel < 0 || sysex == null) return true;
+        boolean foundChannelToken =
+            matchesChannelFormat(parameter_change_format, sysex, channel)
+                || matchesChannelFormat(parameter_request_format, sysex, channel);
+        if (!foundChannelToken) {
+            return true;
+        }
+        return channelFormatMatches(parameter_change_format, sysex, channel)
+            || channelFormatMatches(parameter_request_format, sysex, channel);
+    }
+
+    private boolean matchesChannelFormat(List<String> format, byte[] sysex, int channel) {
+        if (format == null) return false;
+        for (int i = 0; i < format.size() && i < sysex.length; i++) {
+            String token = format.get(i);
+            if ("1n".equalsIgnoreCase(token) || "3n".equalsIgnoreCase(token)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private boolean channelFormatMatches(List<String> format, byte[] sysex, int channel) {
+        if (format == null) return false;
+        for (int i = 0; i < format.size() && i < sysex.length; i++) {
+            String token = format.get(i);
+            int actual = sysex[i] & 0xFF;
+            if ("1n".equalsIgnoreCase(token)) {
+                return (actual & 0xF0) == 0x10 && (actual & 0x0F) == channel;
+            }
+            if ("3n".equalsIgnoreCase(token)) {
+                return (actual & 0xF0) == 0x30 && (actual & 0x0F) == channel;
+            }
+        }
+        return true;
+    }
+
     private int[] splitInto7BitChunks(int value, int count) {
         int[] chunks = new int[count];
         for (int i = 0; i < count; i++) {

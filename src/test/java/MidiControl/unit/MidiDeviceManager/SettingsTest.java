@@ -219,6 +219,20 @@ public class SettingsTest {
   }
 
   @Test
+  public void testMidiChannelsPersist() {
+    Settings settings = new ServerSettings();
+    settings.newSettings(
+        0, "input", 1, "output", "YAMAHA_01V96I");
+    settings.setMidiChannels(7, 12);
+
+    assertTrue(settings.saveSettings());
+
+    ServerSettings loaded = new ServerSettings();
+    assertEquals(7, loaded.getInputMidiChannel());
+    assertEquals(12, loaded.getOutputMidiChannel());
+  }
+
+  @Test
   public void testLoadWithMissingFile() {
     ServerSettings.clearCache();
 

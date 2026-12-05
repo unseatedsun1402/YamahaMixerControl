@@ -23,4 +23,10 @@ public interface Settings {
   public String getConsoleName();
 
   public String getConsoleMappingsFilePath();
+
+  public int getInputMidiChannel();
+
+  public int getOutputMidiChannel();
+
+  public void setMidiChannels(int inputMidiChannel, int outputMidiChannel);
 }

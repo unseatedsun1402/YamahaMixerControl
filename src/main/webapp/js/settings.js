@@ -24,7 +24,9 @@ let pendingMonitorModel = null;
 let currentSettings = {
   inputDeviceId: -1,
   outputDeviceId: -1,
-  consoleType: "empty"
+  consoleType: "empty",
+  inputMidiChannel: -1,
+  outputMidiChannel: -1
 };
 
 const uiThemeSelect = document.getElementById("ui-theme");
@@ -295,11 +297,15 @@ document.getElementById("apply-settings").addEventListener("click", () => {
   const inputDeviceId = parseInt(document.getElementById("midi-input-device").value, 10);
   const outputDeviceId = parseInt(document.getElementById("midi-output-device").value, 10);
   const consoleType = document.getElementById("console-type").value;
+  const inputMidiChannel = document.getElementById("input-channel").value;
+  const outputMidiChannel = parseInt(document.getElementById("output-channel").value, 10);
 
   const settings = {
     inputDeviceId,
     outputDeviceId,
     consoleType,
+    inputMidiChannel,
+    outputMidiChannel,
     safeprofile: document.getElementById("safe-profile").checked,
     mainprofile: document.getElementById("main-profile").checked,
     highprofile: document.getElementById("high-profile").checked
@@ -317,11 +323,15 @@ document.getElementById("save-settings").addEventListener("click", () => {
   const inputDeviceId = parseInt(document.getElementById("midi-input-device").value, 10);
   const outputDeviceId = parseInt(document.getElementById("midi-output-device").value, 10);
   const consoleType = document.getElementById("console-type").value;
+  const inputMidiChannel = document.getElementById("input-channel").value;
+  const outputMidiChannel = parseInt(document.getElementById("output-channel").value, 10);
 
   const settings = {
     inputDeviceId,
     outputDeviceId,
     consoleType,
+    inputMidiChannel,
+    outputMidiChannel,
     safeprofile: document.getElementById("safe-profile").checked,
     mainprofile: document.getElementById("main-profile").checked,
     highprofile: document.getElementById("high-profile").checked
@@ -377,6 +387,10 @@ function loadCurrentSettings(payload) {
   currentSettings.outputDeviceId = payload.outputDeviceId !== undefined ? payload.outputDeviceId : -1;
   currentSettings.consoleType = payload.consoleType || "empty";
   currentSettings.throughputProfile = payload.throughputProfile || "SAFE_DIN";
+  currentSettings.inputMidiChannel =
+      payload.inputMidiChannel !== undefined ? payload.inputMidiChannel : -1;
+  currentSettings.outputMidiChannel =
+      payload.outputMidiChannel !== undefined ? payload.outputMidiChannel : -1;
   configurePatchBanks(currentSettings.consoleType);
 
   const inputSelect = document.getElementById("midi-input-device");
@@ -394,6 +408,12 @@ function loadCurrentSettings(payload) {
   if (currentSettings.consoleType !== "empty" && consoleSelect) {
     consoleSelect.value = currentSettings.consoleType;
   }
+  document.getElementById("input-channel").value =
+      currentSettings.inputMidiChannel < 0
+          ? "omni"
+          : String(currentSettings.inputMidiChannel);
+  document.getElementById("output-channel").value =
+      String(currentSettings.outputMidiChannel);
   document.getElementById("safe-profile").checked =
       currentSettings.throughputProfile === "SAFE_DIN";
   document.getElementById("main-profile").checked =
