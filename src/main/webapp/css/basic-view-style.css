@@ -201,7 +201,9 @@ body.long-faders .strip-fader-area .fader-with-readout .fader-container {
 }
 
 .channel-edit-btn {
+    flex: 0 1 52px;
     min-width: 52px;
+    max-width: 52px;
     min-height: 24px;
     padding: 3px 8px;
     background: linear-gradient(160deg, var(--mix-color-button), var(--mix-color-strip-inset));
@@ -262,6 +264,31 @@ select {
 @media (max-width: 768px) {
     .channel-strip {
         flex-basis: var(--mix-strip-width);
+    }
+
+    .context-header {
+        min-width: 0;
+        gap: 4px;
+    }
+
+    .context-title {
+        flex: 1 1 auto;
+        min-width: 0;
+        overflow: hidden;
+        text-overflow: ellipsis;
+        white-space: nowrap;
+    }
+
+    .channel-edit-btn {
+        flex: 0 0 52px;
+        width: 52px;
+        min-width: 52px;
+        max-width: 52px;
+        padding-inline: 6px;
+    }
+
+    .strip-meter {
+        flex: 0 0 14px;
     }
 
     #strip-container {

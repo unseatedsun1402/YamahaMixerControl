@@ -17,10 +17,19 @@
     }
 
     #view-ribbon .sof-btn,
-    #view-ribbon .edit-btn {
+    #view-ribbon .edit-btn,
+    #view-ribbon .channel-edit-btn {
+        flex: 0 0 84px;
+        min-width: 84px;
         min-height: 32px;
         padding: 4px 8px;
         font-size: 0.75rem;
+        text-align: center;
+    }
+
+    #view-ribbon .sof-send-btn {
+        flex-basis: 58px;
+        min-width: 58px;
     }
 
     #view-ribbon #desk-status {

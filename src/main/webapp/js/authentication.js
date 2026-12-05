@@ -76,11 +76,16 @@ export function installAuthentication(ws) {
   dialog.append(form);
   document.body.append(dialog);
 
-  const switchButton = createElement("button", "Change access role");
+  const switchButton = createElement("button");
   switchButton.type = "button";
   switchButton.className = "authentication-role-switch";
   switchButton.hidden = true;
   switchButton.setAttribute("aria-label", "Choose a different access role");
+  const fullRoleLabel = createElement("span", "Change access role");
+  fullRoleLabel.className = "authentication-role-label-full";
+  const shortRoleLabel = createElement("span", "Role");
+  shortRoleLabel.className = "authentication-role-label-short";
+  switchButton.append(fullRoleLabel, shortRoleLabel);
 
   function navigationHost() {
     return document.querySelector(

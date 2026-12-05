@@ -639,6 +639,20 @@ input[type="checkbox"] {
 }
 
 @media (max-width: 768px) {
+    #patch-ribbon {
+        width: 100%;
+        box-sizing: border-box;
+        gap: var(--space-xs);
+        overflow-x: auto;
+    }
+
+    #patch-ribbon .sof-btn {
+        flex: 0 0 84px;
+        min-width: 84px;
+        padding-inline: 6px;
+        text-align: center;
+    }
+
     .page-header {
         align-items: flex-start;
         flex-direction: column;
