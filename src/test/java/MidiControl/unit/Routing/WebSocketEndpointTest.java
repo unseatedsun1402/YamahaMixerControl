@@ -360,6 +360,25 @@ class WebSocketEndpointTest {
         assertFalse(subs.getSubscribers("channel.1").contains(session));
     }
 
+    @Test
+    void onError_connectionResetRemovesSessionWithoutThrowing() throws Exception {
+        SubscriptionManager subs = new SubscriptionManager();
+        WebSocketEndpoint endpoint = new WebSocketEndpoint();
+        setEndpointSubscriptions(endpoint, subs);
+
+        FakeSession session = new FakeSession("reset");
+        WebSocketEndpoint.addTestSession(session);
+        subs.subscribe(session, "channel.1");
+
+        assertDoesNotThrow(
+            () -> endpoint.onError(
+                session,
+                new java.net.SocketException("Connection reset")));
+
+        assertFalse(getStaticSessions().contains(session));
+        assertFalse(subs.getSubscribers("channel.1").contains(session));
+    }
+
     // -------------------------
     // onMessage parsing + routing
     // -------------------------
