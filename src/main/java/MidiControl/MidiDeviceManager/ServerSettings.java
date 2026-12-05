@@ -31,6 +31,7 @@ public class ServerSettings implements Settings {
   public String preferredHostAddress;
   public int inputMidiChannel = -1;
   public int outputMidiChannel = -1;
+  public String transportMode = TransportMode.SYSEX.name();
 
   public ServerSettings() {
     loadSettings();
@@ -107,6 +108,7 @@ public class ServerSettings implements Settings {
       consoleMappingsPath = null;
       inputMidiChannel = -1;
       outputMidiChannel = -1;
+      transportMode = TransportMode.SYSEX.name();
 
       String json = getSettings();
 
@@ -177,6 +179,10 @@ public class ServerSettings implements Settings {
             loadedSettings.has("outputMidiChannel")
                 ? normalizeOutputChannel(loadedSettings.get("outputMidiChannel").getAsInt())
                 : -1;
+        transportMode =
+            loadedSettings.has("transportMode")
+                ? normalizeTransportMode(loadedSettings.get("transportMode").getAsString())
+                : TransportMode.SYSEX.name();
 
       } catch (Exception e) {
 
@@ -225,6 +231,22 @@ public class ServerSettings implements Settings {
 
   public int getOutputMidiChannel() {
     return outputMidiChannel;
+  }
+
+  public String getTransportMode() {
+    return transportMode;
+  }
+
+  public void setTransportMode(TransportMode transportMode) {
+    this.transportMode = transportMode == null ? TransportMode.SYSEX.name() : transportMode.name();
+  }
+
+  private String normalizeTransportMode(String value) {
+    try {
+      return TransportMode.valueOf(value.trim().toUpperCase()).name();
+    } catch (RuntimeException error) {
+      return TransportMode.SYSEX.name();
+    }
   }
 
   public void setMidiChannels(int inputMidiChannel, int outputMidiChannel) {
@@ -351,6 +373,7 @@ public class ServerSettings implements Settings {
     }
     json.addProperty("inputMidiChannel", inputMidiChannel);
     json.addProperty("outputMidiChannel", outputMidiChannel);
+    json.addProperty("transportMode", transportMode);
     return new Gson().toJson(json);
   }
 

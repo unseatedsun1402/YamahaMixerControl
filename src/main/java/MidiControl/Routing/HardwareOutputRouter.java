@@ -47,10 +47,6 @@ public class HardwareOutputRouter implements OutputRequestSender {
         sendSysex(ci, newValue);
         break;
       case SYSEX:
-        if (ci.getNrpn().isPresent()) {
-          sendNrpn(ci, newValue);
-          break;
-        }
         sendSysex(ci, newValue);
         break;
       default:

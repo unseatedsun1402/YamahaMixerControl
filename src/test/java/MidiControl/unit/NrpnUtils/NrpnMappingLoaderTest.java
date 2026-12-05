@@ -36,7 +36,7 @@ public class NrpnMappingLoaderTest {
         registry.attachNrpnMappings(NrpnMappingLoader.loadFromResource(
                 "MidiControl/nrpn/m7cl_nrpn_mappings.json"));
 
-        assertAddress(registry, "kStereoFader.kFader.1", 0x28E4);
+        assertAddress(registry, "kStereoFader.kFader.2", 0x28E4);
         for (int channel = 0; channel < 8; channel++) {
             assertAddress(registry, "kDCAFader.kFader." + channel, 0x3A4E + channel);
         }

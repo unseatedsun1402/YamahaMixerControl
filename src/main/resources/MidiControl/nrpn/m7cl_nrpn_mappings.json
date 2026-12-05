@@ -29217,8 +29217,8 @@
   },
   {
     "block": "kStereoFader.kFader",
-    "canonical_id": "kStereoFader.kFader.1",
-    "instance": 1,
+    "canonical_id": "kStereoFader.kFader.2",
+    "instance": 2,
     "lsb": "0x64",
     "msb": "0x51",
     "value_mode": "NRPN_14BIT"

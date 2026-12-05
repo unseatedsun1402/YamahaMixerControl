@@ -8,6 +8,7 @@ import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import MidiControl.MidiDeviceManager.ServerSettings;
 import MidiControl.MidiDeviceManager.Settings;
+import MidiControl.MidiDeviceManager.TransportMode;
 import MidiControl.SysexUtils.MappingFiles;
 import com.google.gson.*;
 import java.io.File;
@@ -72,6 +73,19 @@ public class SettingsTest {
     assertEquals(
         MappingFiles.getFilePathByKey(testConsoleName),
         parsedJson.get("consoleMappingsPath").getAsString());
+  }
+
+  @Test
+  public void testTransportModePersistsInSettings() {
+    ServerSettings settings = new ServerSettings();
+    settings.newSettings(
+        0, "testinput", 1, "testoutput", "YAMAHA_M7CL");
+    settings.setTransportMode(TransportMode.NRPN);
+
+    assertTrue(settings.saveSettings());
+
+    ServerSettings reloaded = new ServerSettings();
+    assertEquals(TransportMode.NRPN.name(), reloaded.getTransportMode());
   }
 
   @Test
