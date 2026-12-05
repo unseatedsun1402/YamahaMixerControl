@@ -207,6 +207,12 @@ let expectedChannels = 0;
 let pendingPatchModels = new Set();
 let pendingPatchBankRequest = null;
 let pendingMonitorBankRequest = null;
+ws.on("bank-refresh", (payload) => {
+    if (payload?.bankId !== "bank.inputs") return;
+    if (document.getElementById("tab-patching").hidden) return;
+    pendingPatchBankRequest = ws.requestBank("bank.inputs");
+});
+
 ws.on("ui-bank", (bank) => {
     if (bank.contextId === "bank.monitor") {
         if (bank.__meta?.requestId &&

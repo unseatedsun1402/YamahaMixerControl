@@ -145,6 +145,11 @@ public class LinkedControlCoordinator implements AutoCloseable {
 
   private void addPairPeer(
       CanonicalRegistry sourceRegistry, ControlInstance source, Set<String> peers) {
+    if ("YAMAHA_M7CL".equals(sourceRegistry.getDeskType())
+        && "kStereoFader".equals(source.getGroup())) {
+      return;
+    }
+
     String pairGroup = pairGroupFor(source.getGroup());
     if (pairGroup == null) {
       return;

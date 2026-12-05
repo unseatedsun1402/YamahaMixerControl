@@ -19380,7 +19380,7 @@
     "canonical_id": "kInputDynamics2.kDynaOn.0",
     "instance": 0,
     "lsb": "0x24",
-    "msb": "0x3A",
+    "msb": "0x74",
     "value_mode": "NRPN_14BIT"
   },
   {
@@ -19388,7 +19388,7 @@
     "canonical_id": "kInputDynamics2.kDynaOn.1",
     "instance": 1,
     "lsb": "0x25",
-    "msb": "0x3A",
+    "msb": "0x74",
     "value_mode": "NRPN_14BIT"
   },
   {
@@ -19396,7 +19396,7 @@
     "canonical_id": "kInputDynamics2.kDynaOn.2",
     "instance": 2,
     "lsb": "0x26",
-    "msb": "0x3A",
+    "msb": "0x74",
     "value_mode": "NRPN_14BIT"
   },
   {
@@ -19404,7 +19404,7 @@
     "canonical_id": "kInputDynamics2.kDynaOn.3",
     "instance": 3,
     "lsb": "0x27",
-    "msb": "0x3A",
+    "msb": "0x74",
     "value_mode": "NRPN_14BIT"
   },
   {
@@ -19412,7 +19412,7 @@
     "canonical_id": "kInputDynamics2.kDynaOn.4",
     "instance": 4,
     "lsb": "0x28",
-    "msb": "0x3A",
+    "msb": "0x74",
     "value_mode": "NRPN_14BIT"
   },
   {
@@ -19420,7 +19420,7 @@
     "canonical_id": "kInputDynamics2.kDynaOn.5",
     "instance": 5,
     "lsb": "0x29",
-    "msb": "0x3A",
+    "msb": "0x74",
     "value_mode": "NRPN_14BIT"
   },
   {
@@ -19428,7 +19428,7 @@
     "canonical_id": "kInputDynamics2.kDynaOn.6",
     "instance": 6,
     "lsb": "0x2A",
-    "msb": "0x3A",
+    "msb": "0x74",
     "value_mode": "NRPN_14BIT"
   },
   {
@@ -19436,7 +19436,7 @@
     "canonical_id": "kInputDynamics2.kDynaOn.7",
     "instance": 7,
     "lsb": "0x2B",
-    "msb": "0x3A",
+    "msb": "0x74",
     "value_mode": "NRPN_14BIT"
   },
   {
@@ -29213,6 +29213,78 @@
     "instance": 7,
     "lsb": "0x15",
     "msb": "0x47",
+    "value_mode": "NRPN_14BIT"
+  },
+  {
+    "block": "kStereoFader.kFader",
+    "canonical_id": "kStereoFader.kFader.1",
+    "instance": 1,
+    "lsb": "0x64",
+    "msb": "0x51",
+    "value_mode": "NRPN_14BIT"
+  },
+  {
+    "block": "kDCAFader.kFader",
+    "canonical_id": "kDCAFader.kFader.0",
+    "instance": 0,
+    "lsb": "0x4E",
+    "msb": "0x74",
+    "value_mode": "NRPN_14BIT"
+  },
+  {
+    "block": "kDCAFader.kFader",
+    "canonical_id": "kDCAFader.kFader.1",
+    "instance": 1,
+    "lsb": "0x4F",
+    "msb": "0x74",
+    "value_mode": "NRPN_14BIT"
+  },
+  {
+    "block": "kDCAFader.kFader",
+    "canonical_id": "kDCAFader.kFader.2",
+    "instance": 2,
+    "lsb": "0x50",
+    "msb": "0x74",
+    "value_mode": "NRPN_14BIT"
+  },
+  {
+    "block": "kDCAFader.kFader",
+    "canonical_id": "kDCAFader.kFader.3",
+    "instance": 3,
+    "lsb": "0x51",
+    "msb": "0x74",
+    "value_mode": "NRPN_14BIT"
+  },
+  {
+    "block": "kDCAFader.kFader",
+    "canonical_id": "kDCAFader.kFader.4",
+    "instance": 4,
+    "lsb": "0x52",
+    "msb": "0x74",
+    "value_mode": "NRPN_14BIT"
+  },
+  {
+    "block": "kDCAFader.kFader",
+    "canonical_id": "kDCAFader.kFader.5",
+    "instance": 5,
+    "lsb": "0x53",
+    "msb": "0x74",
+    "value_mode": "NRPN_14BIT"
+  },
+  {
+    "block": "kDCAFader.kFader",
+    "canonical_id": "kDCAFader.kFader.6",
+    "instance": 6,
+    "lsb": "0x54",
+    "msb": "0x74",
+    "value_mode": "NRPN_14BIT"
+  },
+  {
+    "block": "kDCAFader.kFader",
+    "canonical_id": "kDCAFader.kFader.7",
+    "instance": 7,
+    "lsb": "0x55",
+    "msb": "0x74",
     "value_mode": "NRPN_14BIT"
   }
 ]

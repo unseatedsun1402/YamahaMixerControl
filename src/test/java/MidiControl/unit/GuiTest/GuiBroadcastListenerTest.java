@@ -13,6 +13,7 @@ import MidiControl.Mocks.FakeSession;
 import MidiControl.Mocks.FakeSysexMapping;
 import MidiControl.Server.SubscriptionManager;
 import MidiControl.SysexUtils.SysexMapping;
+import MidiControl.SysexUtils.SysexMappingLoader;
 import MidiControl.SysexUtils.SysexParser;
 import MidiControl.UserInterface.CanonicalContextResolver;
 import MidiControl.UserInterface.Frontend.GuiBroadcastListener;
@@ -20,6 +21,7 @@ import MidiControl.UserInterface.Frontend.GuiBroadcaster;
 import MidiControl.UserInterface.Frontend.WebSocketGuiBroadcaster;
 import MidiControl.UserInterface.UiContextIndex;
 import java.util.List;
+import java.util.concurrent.atomic.AtomicReference;
 import org.junit.jupiter.api.Test;
 
 public class GuiBroadcastListenerTest {
@@ -56,6 +58,32 @@ public class GuiBroadcastListenerTest {
         "{\"type\":\"control-update\",\"payload\":{\"canonicalId\":"
             + "\"kInputHA.kHAPhantom.0\",\"value\":77,\"min\":0,\"max\":1}}",
         captured.toString());
+  }
+
+  @Test
+  void inputPatchChangeRequestsBankRefresh() {
+    List<SysexMapping> mappings =
+        SysexMappingLoader.loadMappingsFromResource("MidiControl/m7cl_sysex_mappings.json");
+    CanonicalRegistry registry = new CanonicalRegistry(mappings, new SysexParser(mappings));
+    ControlInstance patch =
+        registry.resolveCanonicalId("kPatchInInput.kPatchIn.0");
+    AtomicReference<String> refreshedBank = new AtomicReference<>();
+
+    GuiBroadcaster broadcaster =
+        new GuiBroadcaster() {
+          @Override
+          public void broadcast(String json, String contextId) {}
+
+          @Override
+          public void broadcastBankRefresh(String bankId) {
+            refreshedBank.set(bankId);
+          }
+        };
+
+    new GuiBroadcastListener(broadcaster, canonicalId -> "channel.0")
+        .onControlChanged(patch, 17);
+
+    assertEquals("bank.inputs", refreshedBank.get());
   }
 
   @Test

@@ -30,6 +30,7 @@ export class WebSocketClient {
     this.handlers = {
       "ui-model": [],
       "ui-bank": [],
+      "bank-refresh": [],
       "control-update": [],
       "meter-update": [],
       "name-update": [],
@@ -303,6 +304,10 @@ export class WebSocketClient {
 
       case "ui-bank":
         this._emit("ui-bank", enrichedPayload);
+        break;
+
+      case "bank-refresh":
+        this._emit("bank-refresh", enrichedPayload);
         break;
 
       case "ui-model":

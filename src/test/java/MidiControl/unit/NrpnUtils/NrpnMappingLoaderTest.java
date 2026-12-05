@@ -29,6 +29,20 @@ import MidiControl.SysexUtils.SysexParser;
 
 public class NrpnMappingLoaderTest {
     @Test
+    void m7clMonoAndDcaFadersResolveFromDatasheetAddresses() throws Exception {
+        List<SysexMapping> sysex = SysexMappingLoader.loadMappingsFromResource(
+                "MidiControl/m7cl_sysex_mappings.json");
+        CanonicalRegistry registry = new CanonicalRegistry(sysex, new SysexParser(sysex));
+        registry.attachNrpnMappings(NrpnMappingLoader.loadFromResource(
+                "MidiControl/nrpn/m7cl_nrpn_mappings.json"));
+
+        assertAddress(registry, "kStereoFader.kFader.1", 0x28E4);
+        for (int channel = 0; channel < 8; channel++) {
+            assertAddress(registry, "kDCAFader.kFader." + channel, 0x3A4E + channel);
+        }
+    }
+
+    @Test
     void v96iAuxAndPanAddressesResolveAndProduceExpectedNrpn() throws Exception {
         List<SysexMapping> sysex = SysexMappingLoader.loadMappingsFromResource(
                 "MidiControl/01v96i_sysex_mappings.json");
