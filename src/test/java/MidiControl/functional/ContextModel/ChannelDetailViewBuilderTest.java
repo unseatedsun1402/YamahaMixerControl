@@ -147,6 +147,16 @@ public class ChannelDetailViewBuilderTest {
   }
 
   @Test
+  void omitsHeadAmpControlsForDesksWithoutHeadAmpMappings() {
+    CanonicalRegistry registry = registry("YAMAHA_01V96I", "01v96i");
+
+    List<ViewControl> controls = input(registry, 0);
+
+    assertFalse(controls.stream().anyMatch(control -> "INPUT_HA_GAIN".equals(control.controlRole)));
+    assertFalse(controls.stream().anyMatch(control -> "INPUT_HA_PHANTOM".equals(control.controlRole)));
+  }
+
+  @Test
   void discoversM7clDetailControlsAndMixConfiguration() {
     CanonicalRegistry registry = registry("YAMAHA_M7CL", "m7cl");
     registry.resolve("kPatchInInput.kPatchIn.55").updateValue(56);
