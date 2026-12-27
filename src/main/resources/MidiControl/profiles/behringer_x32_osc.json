@@ -1,0 +1,270 @@
+{
+  "schemaVersion": "1.0.0",
+  "profileId": "behringer.x32.osc",
+  "displayName": "Behringer X32 OSC target",
+  "device": {
+    "manufacturer": "Behringer",
+    "model": "X32",
+    "compatibleFamilies": ["M32"],
+    "minimumFirmware": "4.0"
+  },
+  "protocol": {
+    "name": "OSC",
+    "transport": "UDP",
+    "port": 10023,
+    "oscVersion": "1.0",
+    "serverInfoAddress": "/info",
+    "serverExtendedInfoAddress": "/xinfo",
+    "remoteUpdates": {
+      "address": "/xremote",
+      "leaseSeconds": 10,
+      "maximumClients": 4
+    }
+  },
+  "integrationContract": {
+    "selectorFields": ["viewType", "uiGroup", "logicId", "controlRole"],
+    "dimensionSourceFields": ["channelIndex", "sendIndex"],
+    "templateSyntax": "Named placeholders use braces, for example {channel}.",
+    "sourceValue": "ViewControl.value is a source-desk raw integer. The control-position codec normalizes it with that control's min/max before OSC encoding.",
+    "positionTransferCaveat": "Control-position transfer is deterministic but does not guarantee equal physical dB, Hz, or Q across desks. Use semantic values and desk-specific source codecs for calibrated cross-desk mirroring."
+  },
+  "dimensions": {
+    "channel": {
+      "sourceField": "channelIndex",
+      "sourceMinimum": 0,
+      "sourceMaximum": 31,
+      "offset": 1,
+      "targetMinimum": 1,
+      "targetMaximum": 32,
+      "format": "02d"
+    },
+    "send": {
+      "sourceField": "sendIndex",
+      "sourceMinimum": 1,
+      "sourceMaximum": 16,
+      "offset": 0,
+      "targetMinimum": 1,
+      "targetMaximum": 16,
+      "format": "02d"
+    }
+  },
+  "valueCodecs": {
+    "controlPositionFloat": {
+      "oscTypeTag": "f",
+      "input": "(value - min) / (max - min)",
+      "clamp": [0.0, 1.0],
+      "targetQuantization": "The console rounds to the nearest supported value for the OSC parameter."
+    },
+    "booleanInt": {
+      "oscTypeTag": "i",
+      "input": "Boolean value or a source control with min=0 and max=1.",
+      "falseValue": 0,
+      "trueValue": 1
+    }
+  },
+  "coverage": {
+    "supportedViews": ["input-channel-view", "channel-detail-view"],
+    "supportedControlFamilies": [
+      "input channel on",
+      "input fader",
+      "input pan",
+      "input-to-mix send level and on",
+      "four-band input EQ gain, frequency, and Q"
+    ],
+    "notMappedYet": [
+      {
+        "controlRole": "INPUT_SEND_PRE",
+        "reason": "X32 send type is addressed per stereo bus pair; the source boolean must first be resolved to PRE/POST semantics."
+      },
+      {
+        "controlRole": "INPUT_DYNAMICS*",
+        "reason": "The frontend exposes many gate/compressor parameters; each needs an explicit enum/range conversion."
+      },
+      {
+        "controlRole": "INPUT_PATCH or INPUT_DIRECT_OUT*",
+        "reason": "Routing values are desk-specific enums and need semantic source/target tables."
+      },
+      {
+        "controlRole": "BUS_*, MATRIX_*, AUX_*, DCA_*, MAIN_*",
+        "reason": "This first profile slice is limited to input-channel views; those target contexts need separate selectors."
+      }
+    ]
+  },
+  "bindings": [
+    {
+      "id": "input.channel.on",
+      "selector": {
+        "viewTypes": ["channel-detail-view"],
+        "uiGroup": "input.control",
+        "logicId": "CHANNEL_ON",
+        "controlRole": "INPUT_CHANNEL_ON"
+      },
+      "addressTemplate": "/ch/{channel}/mix/on",
+      "dimensions": ["channel"],
+      "readResponseTypeTag": "i",
+      "write": {"typeTag": "i", "valueCodec": "booleanInt"}
+    },
+    {
+      "id": "input.channel.fader",
+      "selector": {
+        "viewTypes": ["input-channel-view", "channel-detail-view"],
+        "uiGroup": "input.fader",
+        "logicId": "FADER",
+        "controlRole": "INPUT_FADER"
+      },
+      "addressTemplate": "/ch/{channel}/mix/fader",
+      "dimensions": ["channel"],
+      "readResponseTypeTag": "f",
+      "write": {
+        "typeTag": "f",
+        "valueCodec": "controlPositionFloat",
+        "targetSteps": 1024
+      }
+    },
+    {
+      "id": "input.channel.pan",
+      "selector": {
+        "viewTypes": ["channel-detail-view"],
+        "uiGroup": "input.pan",
+        "logicId": "PAN",
+        "controlRole": "INPUT_PAN"
+      },
+      "addressTemplate": "/ch/{channel}/mix/pan",
+      "dimensions": ["channel"],
+      "readResponseTypeTag": "f",
+      "write": {
+        "typeTag": "f",
+        "valueCodec": "controlPositionFloat",
+        "targetSteps": 101
+      }
+    },
+    {
+      "id": "input.send.level",
+      "selector": {
+        "viewTypes": ["input-channel-view", "channel-detail-view"],
+        "uiGroup": "input.send",
+        "logicIdTemplate": "SEND_MIX{send}",
+        "controlRole": "INPUT_SEND_LEVEL",
+        "variables": {"send": "sendIndex"}
+      },
+      "addressTemplate": "/ch/{channel}/mix/{send}/level",
+      "dimensions": ["channel", "send"],
+      "readResponseTypeTag": "f",
+      "write": {
+        "typeTag": "f",
+        "valueCodec": "controlPositionFloat",
+        "targetSteps": 161
+      }
+    },
+    {
+      "id": "input.send.on",
+      "selector": {
+        "viewTypes": ["channel-detail-view"],
+        "uiGroup": "input.send",
+        "logicIdTemplate": "INPUT_SEND_ON_{send}",
+        "controlRole": "INPUT_SEND_ON",
+        "variables": {"send": "sendIndex"}
+      },
+      "addressTemplate": "/ch/{channel}/mix/{send}/on",
+      "dimensions": ["channel", "send"],
+      "readResponseTypeTag": "i",
+      "write": {"typeTag": "i", "valueCodec": "booleanInt"}
+    },
+    {
+      "id": "input.eq.1.gain",
+      "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ1G", "controlRole": "INPUT_EQ1_GAIN"},
+      "addressTemplate": "/ch/{channel}/eq/1/g",
+      "dimensions": ["channel"],
+      "readResponseTypeTag": "f",
+      "write": {"typeTag": "f", "valueCodec": "controlPositionFloat", "targetSteps": 121}
+    },
+    {
+      "id": "input.eq.1.frequency",
+      "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ1F", "controlRole": "INPUT_EQ1_FREQUENCY"},
+      "addressTemplate": "/ch/{channel}/eq/1/f",
+      "dimensions": ["channel"],
+      "readResponseTypeTag": "f",
+      "write": {"typeTag": "f", "valueCodec": "controlPositionFloat", "targetSteps": 201}
+    },
+    {
+      "id": "input.eq.1.q",
+      "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ1Q", "controlRole": "INPUT_EQ1_Q"},
+      "addressTemplate": "/ch/{channel}/eq/1/q",
+      "dimensions": ["channel"],
+      "readResponseTypeTag": "f",
+      "write": {"typeTag": "f", "valueCodec": "controlPositionFloat", "targetSteps": 72}
+    },
+    {
+      "id": "input.eq.2.gain",
+      "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ2G", "controlRole": "INPUT_EQ2_GAIN"},
+      "addressTemplate": "/ch/{channel}/eq/2/g",
+      "dimensions": ["channel"],
+      "readResponseTypeTag": "f",
+      "write": {"typeTag": "f", "valueCodec": "controlPositionFloat", "targetSteps": 121}
+    },
+    {
+      "id": "input.eq.2.frequency",
+      "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ2F", "controlRole": "INPUT_EQ2_FREQUENCY"},
+      "addressTemplate": "/ch/{channel}/eq/2/f",
+      "dimensions": ["channel"],
+      "readResponseTypeTag": "f",
+      "write": {"typeTag": "f", "valueCodec": "controlPositionFloat", "targetSteps": 201}
+    },
+    {
+      "id": "input.eq.2.q",
+      "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ2Q", "controlRole": "INPUT_EQ2_Q"},
+      "addressTemplate": "/ch/{channel}/eq/2/q",
+      "dimensions": ["channel"],
+      "readResponseTypeTag": "f",
+      "write": {"typeTag": "f", "valueCodec": "controlPositionFloat", "targetSteps": 72}
+    },
+    {
+      "id": "input.eq.3.gain",
+      "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ3G", "controlRole": "INPUT_EQ3_GAIN"},
+      "addressTemplate": "/ch/{channel}/eq/3/g",
+      "dimensions": ["channel"],
+      "readResponseTypeTag": "f",
+      "write": {"typeTag": "f", "valueCodec": "controlPositionFloat", "targetSteps": 121}
+    },
+    {
+      "id": "input.eq.3.frequency",
+      "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ3F", "controlRole": "INPUT_EQ3_FREQUENCY"},
+      "addressTemplate": "/ch/{channel}/eq/3/f",
+      "dimensions": ["channel"],
+      "readResponseTypeTag": "f",
+      "write": {"typeTag": "f", "valueCodec": "controlPositionFloat", "targetSteps": 201}
+    },
+    {
+      "id": "input.eq.3.q",
+      "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ3Q", "controlRole": "INPUT_EQ3_Q"},
+      "addressTemplate": "/ch/{channel}/eq/3/q",
+      "dimensions": ["channel"],
+      "readResponseTypeTag": "f",
+      "write": {"typeTag": "f", "valueCodec": "controlPositionFloat", "targetSteps": 72}
+    },
+    {
+      "id": "input.eq.4.gain",
+      "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ4G", "controlRole": "INPUT_EQ4_GAIN"},
+      "addressTemplate": "/ch/{channel}/eq/4/g",
+      "dimensions": ["channel"],
+      "readResponseTypeTag": "f",
+      "write": {"typeTag": "f", "valueCodec": "controlPositionFloat", "targetSteps": 121}
+    },
+    {
+      "id": "input.eq.4.frequency",
+      "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ4F", "controlRole": "INPUT_EQ4_FREQUENCY"},
+      "addressTemplate": "/ch/{channel}/eq/4/f",
+      "dimensions": ["channel"],
+      "readResponseTypeTag": "f",
+      "write": {"typeTag": "f", "valueCodec": "controlPositionFloat", "targetSteps": 201}
+    },
+    {
+      "id": "input.eq.4.q",
+      "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ4Q", "controlRole": "INPUT_EQ4_Q"},
+      "addressTemplate": "/ch/{channel}/eq/4/q",
+      "dimensions": ["channel"],
+      "readResponseTypeTag": "f",
+      "write": {"typeTag": "f", "valueCodec": "controlPositionFloat", "targetSteps": 72}
+    }
+  ]
+}

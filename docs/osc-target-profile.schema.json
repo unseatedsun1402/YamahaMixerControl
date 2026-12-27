@@ -1,0 +1,183 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://yamaha-mixer-control.local/schema/osc-target-profile-1.0.0.json",
+  "title": "OSC target profile",
+  "description": "Desk-specific OSC bindings from frontend ViewControl selectors to OSC addresses. This schema is not yet wired into the runtime.",
+  "type": "object",
+  "required": [
+    "schemaVersion",
+    "profileId",
+    "displayName",
+    "device",
+    "protocol",
+    "integrationContract",
+    "dimensions",
+    "valueCodecs",
+    "coverage",
+    "bindings"
+  ],
+  "properties": {
+    "schemaVersion": {"const": "1.0.0"},
+    "profileId": {"type": "string", "minLength": 1},
+    "displayName": {"type": "string", "minLength": 1},
+    "device": {
+      "type": "object",
+      "required": ["manufacturer", "model", "compatibleFamilies", "minimumFirmware"],
+      "properties": {
+        "manufacturer": {"type": "string"},
+        "model": {"type": "string"},
+        "compatibleFamilies": {"type": "array", "items": {"type": "string"}},
+        "minimumFirmware": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "protocol": {
+      "type": "object",
+      "required": ["name", "transport", "port", "oscVersion", "remoteUpdates"],
+      "properties": {
+        "name": {"const": "OSC"},
+        "transport": {"const": "UDP"},
+        "port": {"type": "integer", "minimum": 1, "maximum": 65535},
+        "oscVersion": {"type": "string"},
+        "serverInfoAddress": {"type": "string", "pattern": "^/"},
+        "serverExtendedInfoAddress": {"type": "string", "pattern": "^/"},
+        "remoteUpdates": {
+          "type": "object",
+          "required": ["address", "leaseSeconds", "maximumClients"],
+          "properties": {
+            "address": {"type": "string", "pattern": "^/"},
+            "leaseSeconds": {"type": "integer", "minimum": 1},
+            "maximumClients": {"type": "integer", "minimum": 1}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    },
+    "integrationContract": {
+      "type": "object",
+      "required": ["selectorFields", "dimensionSourceFields", "templateSyntax", "sourceValue", "positionTransferCaveat"],
+      "properties": {
+        "selectorFields": {"type": "array", "items": {"type": "string"}},
+        "dimensionSourceFields": {"type": "array", "items": {"type": "string"}},
+        "templateSyntax": {"type": "string"},
+        "sourceValue": {"type": "string"},
+        "positionTransferCaveat": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "dimensions": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"$ref": "#/$defs/dimension"}
+    },
+    "valueCodecs": {
+      "type": "object",
+      "minProperties": 1,
+      "additionalProperties": {"$ref": "#/$defs/valueCodec"}
+    },
+    "coverage": {
+      "type": "object",
+      "required": ["supportedViews", "supportedControlFamilies", "notMappedYet"],
+      "properties": {
+        "supportedViews": {"type": "array", "items": {"type": "string"}},
+        "supportedControlFamilies": {"type": "array", "items": {"type": "string"}},
+        "notMappedYet": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "required": ["controlRole", "reason"],
+            "properties": {
+              "controlRole": {"type": "string"},
+              "reason": {"type": "string"}
+            },
+            "additionalProperties": false
+          }
+        }
+      },
+      "additionalProperties": false
+    },
+    "bindings": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/binding"}
+    }
+  },
+  "$defs": {
+    "dimension": {
+      "type": "object",
+      "required": ["sourceField", "sourceMinimum", "sourceMaximum", "offset", "targetMinimum", "targetMaximum", "format"],
+      "properties": {
+        "sourceField": {"enum": ["channelIndex", "sendIndex"]},
+        "sourceMinimum": {"type": "integer"},
+        "sourceMaximum": {"type": "integer"},
+        "offset": {"type": "integer"},
+        "targetMinimum": {"type": "integer"},
+        "targetMaximum": {"type": "integer"},
+        "format": {"enum": ["02d", "d"]}
+      },
+      "additionalProperties": false
+    },
+    "valueCodec": {
+      "type": "object",
+      "required": ["oscTypeTag", "input"],
+      "properties": {
+        "oscTypeTag": {"enum": ["i", "f"]},
+        "input": {"type": "string"},
+        "clamp": {
+          "type": "array",
+          "prefixItems": [{"type": "number"}, {"type": "number"}],
+          "minItems": 2,
+          "maxItems": 2
+        },
+        "falseValue": {"type": "integer"},
+        "trueValue": {"type": "integer"},
+        "targetQuantization": {"type": "string"}
+      },
+      "additionalProperties": false
+    },
+    "selector": {
+      "type": "object",
+      "required": ["viewTypes", "uiGroup", "controlRole"],
+      "properties": {
+        "viewTypes": {"type": "array", "minItems": 1, "items": {"type": "string"}},
+        "uiGroup": {"type": "string"},
+        "logicId": {"type": "string"},
+        "logicIdTemplate": {"type": "string"},
+        "controlRole": {"type": "string"},
+        "variables": {
+          "type": "object",
+          "additionalProperties": {"enum": ["sendIndex"]}
+        }
+      },
+      "oneOf": [
+        {"required": ["logicId"], "not": {"required": ["logicIdTemplate"]}},
+        {"required": ["logicIdTemplate", "variables"], "not": {"required": ["logicId"]}}
+      ],
+      "additionalProperties": false
+    },
+    "binding": {
+      "type": "object",
+      "required": ["id", "selector", "addressTemplate", "dimensions", "readResponseTypeTag", "write"],
+      "properties": {
+        "id": {"type": "string", "minLength": 1},
+        "selector": {"$ref": "#/$defs/selector"},
+        "addressTemplate": {"type": "string", "pattern": "^/"},
+        "dimensions": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
+        "readResponseTypeTag": {"enum": ["i", "f"]},
+        "write": {
+          "type": "object",
+          "required": ["typeTag", "valueCodec"],
+          "properties": {
+            "typeTag": {"enum": ["i", "f"]},
+            "valueCodec": {"type": "string"},
+            "targetSteps": {"type": "integer", "minimum": 2}
+          },
+          "additionalProperties": false
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  "additionalProperties": false
+}
