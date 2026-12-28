@@ -13,6 +13,7 @@
     "integrationContract",
     "dimensions",
     "valueCodecs",
+    "canonicalControls",
     "coverage",
     "bindings"
   ],
@@ -76,6 +77,11 @@
       "minProperties": 1,
       "additionalProperties": {"$ref": "#/$defs/valueCodec"}
     },
+    "canonicalControls": {
+      "type": "array",
+      "minItems": 1,
+      "items": {"$ref": "#/$defs/canonicalControl"}
+    },
     "coverage": {
       "type": "object",
       "required": ["supportedViews", "supportedControlFamilies", "notMappedYet"],
@@ -104,6 +110,34 @@
     }
   },
   "$defs": {
+    "canonicalControl": {
+      "type": "object",
+      "required": ["group", "instanceCount", "minValue", "maxValue", "step"],
+      "properties": {
+        "group": {"type": "string", "minLength": 1},
+        "subcontrol": {"type": "string", "minLength": 1},
+        "subcontrolTemplate": {"type": "string", "pattern": "\\{index\\}"},
+        "subcontrolIndexStart": {"type": "integer", "minimum": 1},
+        "subcontrolIndexEnd": {"type": "integer", "minimum": 1},
+        "instanceCount": {"type": "integer", "minimum": 1},
+        "minValue": {"type": "integer"},
+        "maxValue": {"type": "integer"},
+        "defaultValue": {"type": "integer"},
+        "step": {"type": "integer", "minimum": 1},
+        "unit": {"type": "string"},
+        "unitMin": {"type": "number"},
+        "unitMax": {"type": "number"},
+        "valueScale": {"enum": ["linear", "logarithmic", "boolean", "x32Fader", "x32Level"]}
+      },
+      "oneOf": [
+        {"required": ["subcontrol"], "not": {"required": ["subcontrolTemplate"]}},
+        {
+          "required": ["subcontrolTemplate", "subcontrolIndexStart", "subcontrolIndexEnd"],
+          "not": {"required": ["subcontrol"]}
+        }
+      ],
+      "additionalProperties": false
+    },
     "dimension": {
       "type": "object",
       "required": ["sourceField", "sourceMinimum", "sourceMaximum", "offset", "targetMinimum", "targetMaximum", "format"],

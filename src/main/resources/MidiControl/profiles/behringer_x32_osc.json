@@ -1,7 +1,7 @@
 {
   "schemaVersion": "1.0.0",
   "profileId": "behringer.x32.osc",
-  "displayName": "Behringer X32 OSC target",
+  "displayName": "Behringer X32",
   "device": {
     "manufacturer": "Behringer",
     "model": "X32",
@@ -25,8 +25,8 @@
     "selectorFields": ["viewType", "uiGroup", "logicId", "controlRole"],
     "dimensionSourceFields": ["channelIndex", "sendIndex"],
     "templateSyntax": "Named placeholders use braces, for example {channel}.",
-    "sourceValue": "ViewControl.value is a source-desk raw integer. The control-position codec normalizes it with that control's min/max before OSC encoding.",
-    "positionTransferCaveat": "Control-position transfer is deterministic but does not guarantee equal physical dB, Hz, or Q across desks. Use semantic values and desk-specific source codecs for calibrated cross-desk mirroring."
+    "sourceValue": "Canonical controls use the integer range declared in canonicalControls. OSC bindings convert those values to the X32 parameter range.",
+    "positionTransferCaveat": "Ranges and units describe the X32 control. Cross-desk transfer requires the source profile to convert its values to the same semantic unit."
   },
   "dimensions": {
     "channel": {
@@ -62,6 +62,82 @@
       "trueValue": 1
     }
   },
+  "canonicalControls": [
+    {
+      "group": "kInputOn",
+      "subcontrol": "kChannelOn",
+      "instanceCount": 32,
+      "minValue": 0,
+      "maxValue": 1,
+      "defaultValue": 1,
+      "step": 1
+    },
+    {
+      "group": "kInputFader",
+      "subcontrol": "kFader",
+      "instanceCount": 32,
+      "minValue": 0,
+      "maxValue": 1023,
+      "defaultValue": 768,
+      "step": 1,
+      "unit": "dB",
+      "unitMin": -90,
+      "unitMax": 10,
+      "valueScale": "x32Fader"
+    },
+    {
+      "group": "kInputPan",
+      "subcontrol": "kChannelPan",
+      "instanceCount": 32,
+      "minValue": -100,
+      "maxValue": 100,
+      "defaultValue": 0,
+      "step": 2,
+      "unit": "%",
+      "unitMin": -100,
+      "unitMax": 100,
+      "valueScale": "linear"
+    },
+    {
+      "group": "kInputToMix",
+      "subcontrolTemplate": "kMix{index}Level",
+      "subcontrolIndexStart": 1,
+      "subcontrolIndexEnd": 16,
+      "instanceCount": 32,
+      "minValue": 0,
+      "maxValue": 160,
+      "defaultValue": 0,
+      "step": 1,
+      "unit": "dB",
+      "unitMin": -90,
+      "unitMax": 10,
+      "valueScale": "x32Level"
+    },
+    {
+      "group": "kInputToMix",
+      "subcontrolTemplate": "kMix{index}On",
+      "subcontrolIndexStart": 1,
+      "subcontrolIndexEnd": 16,
+      "instanceCount": 32,
+      "minValue": 0,
+      "maxValue": 1,
+      "defaultValue": 0,
+      "step": 1,
+      "valueScale": "boolean"
+    },
+    {"group": "kInputEQ", "subcontrol": "kEQ1G", "instanceCount": 32, "minValue": 0, "maxValue": 120, "defaultValue": 60, "step": 1, "unit": "dB", "unitMin": -15, "unitMax": 15, "valueScale": "linear"},
+    {"group": "kInputEQ", "subcontrol": "kEQ1F", "instanceCount": 32, "minValue": 0, "maxValue": 200, "step": 1, "defaultValue": 0, "unit": "Hz", "unitMin": 20, "unitMax": 20000, "valueScale": "logarithmic"},
+    {"group": "kInputEQ", "subcontrol": "kEQ1Q", "instanceCount": 32, "minValue": 0, "maxValue": 71, "step": 1, "defaultValue": 46, "unit": "Q", "unitMin": 10, "unitMax": 0.3, "valueScale": "logarithmic"},
+    {"group": "kInputEQ", "subcontrol": "kEQ2G", "instanceCount": 32, "minValue": 0, "maxValue": 120, "defaultValue": 60, "step": 1, "unit": "dB", "unitMin": -15, "unitMax": 15, "valueScale": "linear"},
+    {"group": "kInputEQ", "subcontrol": "kEQ2F", "instanceCount": 32, "minValue": 0, "maxValue": 200, "step": 1, "defaultValue": 0, "unit": "Hz", "unitMin": 20, "unitMax": 20000, "valueScale": "logarithmic"},
+    {"group": "kInputEQ", "subcontrol": "kEQ2Q", "instanceCount": 32, "minValue": 0, "maxValue": 71, "step": 1, "defaultValue": 46, "unit": "Q", "unitMin": 10, "unitMax": 0.3, "valueScale": "logarithmic"},
+    {"group": "kInputEQ", "subcontrol": "kEQ3G", "instanceCount": 32, "minValue": 0, "maxValue": 120, "defaultValue": 60, "step": 1, "unit": "dB", "unitMin": -15, "unitMax": 15, "valueScale": "linear"},
+    {"group": "kInputEQ", "subcontrol": "kEQ3F", "instanceCount": 32, "minValue": 0, "maxValue": 200, "step": 1, "defaultValue": 0, "unit": "Hz", "unitMin": 20, "unitMax": 20000, "valueScale": "logarithmic"},
+    {"group": "kInputEQ", "subcontrol": "kEQ3Q", "instanceCount": 32, "minValue": 0, "maxValue": 71, "step": 1, "defaultValue": 46, "unit": "Q", "unitMin": 10, "unitMax": 0.3, "valueScale": "logarithmic"},
+    {"group": "kInputEQ", "subcontrol": "kEQ4G", "instanceCount": 32, "minValue": 0, "maxValue": 120, "defaultValue": 60, "step": 1, "unit": "dB", "unitMin": -15, "unitMax": 15, "valueScale": "linear"},
+    {"group": "kInputEQ", "subcontrol": "kEQ4F", "instanceCount": 32, "minValue": 0, "maxValue": 200, "step": 1, "defaultValue": 0, "unit": "Hz", "unitMin": 20, "unitMax": 20000, "valueScale": "logarithmic"},
+    {"group": "kInputEQ", "subcontrol": "kEQ4Q", "instanceCount": 32, "minValue": 0, "maxValue": 71, "step": 1, "defaultValue": 46, "unit": "Q", "unitMin": 10, "unitMax": 0.3, "valueScale": "logarithmic"}
+  ],
   "coverage": {
     "supportedViews": ["input-channel-view", "channel-detail-view"],
     "supportedControlFamilies": [

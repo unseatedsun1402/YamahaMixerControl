@@ -2,6 +2,7 @@ package MidiControl.Controls;
 
 import MidiControl.ContextModel.ContextFilter;
 import MidiControl.ControlServer.CanonicalInputEvent;
+import MidiControl.DeskDiscovery.DeskProfile;
 import MidiControl.NrpnUtils.NrpnMapping;
 import MidiControl.NrpnUtils.NrpnMappingLoader;
 import MidiControl.SysexUtils.RegistryReloadListener;
@@ -38,6 +39,15 @@ public class CanonicalRegistry implements SourceAllInstances, DeskProvider {
     Map<String, ControlGroup> built = ControlFactory.fromSysexMappings(sysexMappings);
     this.sysexParser = sysexParser;
     groups.putAll(built);
+    indexControlsByCanonicalId();
+    buildContextIndex();
+    attachBroadcastListeners();
+  }
+
+  public CanonicalRegistry(DeskProfile profile) {
+    groups.putAll(ControlFactory.fromDeskProfile(profile));
+    this.deskType = profile.profileId;
+    this.controlsByNrpn = new HashMap<>();
     indexControlsByCanonicalId();
     buildContextIndex();
     attachBroadcastListeners();
@@ -154,6 +164,10 @@ public class CanonicalRegistry implements SourceAllInstances, DeskProvider {
   }
 
   public ControlInstance resolveSysex(byte[] message) throws MidiUnavailableException {
+
+    if (sysexParser == null) {
+      return null;
+    }
 
     SysexMapping mapping = sysexParser.processMidiMessage(message);
 
