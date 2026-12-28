@@ -11,6 +11,7 @@ import MidiControl.MidiDeviceManager.MidiDeviceDTO;
 import MidiControl.MidiDeviceManager.MidiIOManager;
 import MidiControl.MidiDeviceManager.ServerSettings;
 import MidiControl.MidiDeviceManager.TransportMode;
+import MidiControl.Osc.OscTransport;
 import MidiControl.Routing.HardwareOutputRouter;
 import MidiControl.Routing.WebSocketEndpoint;
 import MidiControl.Server.EventStream.ServerEvents;
@@ -34,6 +35,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import jakarta.websocket.Session;
+import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -57,6 +59,7 @@ public class ServerRouter {
   private volatile CanonicalRegistry registry;
   private StateRehydrationService rehydrationService;
   private ServerSettings serverSettings = new ServerSettings();
+  private OscTransport oscTransport;
 
   private static final long TIMEOUT_MS = 10_000;
   private static final long METER_REFRESH_INTERVAL_NANOS =
@@ -408,6 +411,8 @@ public class ServerRouter {
     response.addProperty("outputDeviceId", serverSettings.getOutputDeviceIndex());
     response.addProperty("outputDeviceName", serverSettings.getOutputDeviceName());
     response.addProperty("consoleType", serverSettings.getConsoleName());
+    response.addProperty("oscHostAddress", serverSettings.getOscHostAddress());
+    response.addProperty("oscPort", serverSettings.getOscPort());
     response.addProperty("inputMidiChannel", serverSettings.getInputMidiChannel());
     response.addProperty("outputMidiChannel", serverSettings.getOutputMidiChannel());
     try {
@@ -501,16 +506,39 @@ public class ServerRouter {
             DeskProfileLoader.loadFromResource("MidiControl/profiles/behringer_x32_osc.json");
         this.registry.reloadProfile(profile);
         outputRouter.setRegistry(registry);
+        String oscHost =
+            payload.has("oscHostAddress")
+                ? payload.get("oscHostAddress").getAsString().trim()
+                : serverSettings.getOscHostAddress();
+        int oscPort =
+            payload.has("oscPort")
+                ? payload.get("oscPort").getAsInt()
+                : serverSettings.getOscPort();
+        if (oscHost == null || oscHost.isBlank()) {
+          throw new IllegalArgumentException("OSC host address is required for X32");
+        }
+        if (oscTransport == null) {
+          oscTransport = new OscTransport(profile, registry);
+        } else {
+          oscTransport.close();
+          oscTransport.setRegistry(registry);
+        }
+        oscTransport.open(oscHost, oscPort);
+        outputRouter.setOscTransport(oscTransport);
         profileLoaded = true;
         inOk = true;
         outOk = true;
-      } catch (IllegalArgumentException exception) {
+      } catch (IllegalArgumentException | IOException exception) {
         profileLoaded = false;
         inOk = false;
         outOk = false;
         logger.warning("Failed to load X32 OSC profile: " + exception.getMessage());
       }
     } else {
+      if (oscTransport != null) {
+        oscTransport.close();
+      }
+      outputRouter.setOscTransport(null);
       outOk = ioManager.trySetOutputDevice(newOutput);
       inOk = ioManager.trySetInputDevice(newInput);
       profileLoaded = false;
@@ -606,6 +634,12 @@ public class ServerRouter {
               ? ioManager.getMidiOut().getDeviceInfo().getName()
               : "Unknown";
       serverSettings.newSettings(newInput, inputName, newOutput, outputName, consoleName);
+      if (payload.has("oscHostAddress")) {
+        serverSettings.setOscHostAddress(payload.get("oscHostAddress").getAsString().trim());
+      }
+      if (payload.has("oscPort")) {
+        serverSettings.setOscPort(payload.get("oscPort").getAsInt());
+      }
       serverSettings.setMidiChannels(inputMidiChannel, outputMidiChannel);
       serverSettings.setTransportMode(
           preferNrpn ? TransportMode.NRPN : TransportMode.SYSEX);
@@ -617,6 +651,8 @@ public class ServerRouter {
         response.addProperty("outputDeviceId", serverSettings.getOutputDeviceIndex());
         response.addProperty("outputDeviceName", serverSettings.getOutputDeviceName());
         response.addProperty("consoleType", serverSettings.getConsoleName());
+        response.addProperty("oscHostAddress", serverSettings.getOscHostAddress());
+        response.addProperty("oscPort", serverSettings.getOscPort());
         response.addProperty("inputMidiChannel", serverSettings.getInputMidiChannel());
         response.addProperty("outputMidiChannel", serverSettings.getOutputMidiChannel());
         response.addProperty("throughputProfile", ioManager.getThroughputProfile().name());

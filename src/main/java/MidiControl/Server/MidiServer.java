@@ -23,6 +23,7 @@ import MidiControl.LivenessMonitor.DeviceLivenessMonitor;
 import MidiControl.MidiDeviceManager.MidiIOManager;
 import MidiControl.MidiDeviceManager.MidiTelemetry;
 import MidiControl.MidiDeviceManager.ServerSettings;
+import MidiControl.Osc.OscTransport;
 import MidiControl.NrpnUtils.NrpnMapping;
 import MidiControl.NrpnUtils.NrpnMappingLoader;
 import MidiControl.NrpnUtils.NrpnParser;
@@ -86,6 +87,7 @@ public class MidiServer implements Runnable, UiModelService {
 
   private static final Logger logger = Logger.getLogger(MidiServer.class.getName());
   private volatile MidiProcessingLoop processingLoop;
+  private OscTransport oscTransport;
 
   // 1. Default constructor (used by ServletContextListener)
   public MidiServer() {
@@ -296,6 +298,9 @@ public class MidiServer implements Runnable, UiModelService {
     linkedControlCoordinator.close();
     nameAssemblers.forEach(ChannelNameAssembler::shutdown);
     nameAssemblers.clear();
+    if (oscTransport != null) {
+      oscTransport.close();
+    }
     deviceManager.shutdown();
     if (processingLoop != null) {
       processingLoop.shutdown();
@@ -363,6 +368,17 @@ public class MidiServer implements Runnable, UiModelService {
             DeskProfileLoader.loadFromResource("MidiControl/profiles/behringer_x32_osc.json");
         CanonicalRegistry x32Registry = new CanonicalRegistry(x32Profile);
         onRegistryReloaded(x32Registry);
+        if (startupSettings.getOscHostAddress() != null
+            && !startupSettings.getOscHostAddress().isBlank()) {
+          oscTransport = new OscTransport(x32Profile, x32Registry);
+          try {
+            oscTransport.open(
+                startupSettings.getOscHostAddress(), startupSettings.getOscPort());
+            serverRouter.getOutputRouter().setOscTransport(oscTransport);
+          } catch (java.io.IOException exception) {
+            logger.log(Level.WARNING, "Failed to open X32 OSC connection", exception);
+          }
+        }
         logger.info("Loaded saved desk profile " + x32Profile.profileId);
       } else {
       deskDiscovery = new DeskDiscovery(deviceManager);
