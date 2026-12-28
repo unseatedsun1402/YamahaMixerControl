@@ -273,10 +273,15 @@ public class ServerSettings implements Settings {
     this.outputDeviceIndex = outputIndex;
     this.outputDeviceName = outputName;
     this.consoleName = consoleName;
-    String path =
-        (MappingFiles.getFilePathByKey(consoleName) != null)
-            ? MappingFiles.getFilePathByKey(consoleName)
-            : "empty";
+    String path;
+    if ("behringer.x32.osc".equals(consoleName)) {
+      path = "MidiControl/profiles/behringer_x32_osc.json";
+    } else {
+      path =
+          (MappingFiles.getFilePathByKey(consoleName) != null)
+              ? MappingFiles.getFilePathByKey(consoleName)
+              : "empty";
+    }
     this.consoleMappingsPath = path;
   }
 

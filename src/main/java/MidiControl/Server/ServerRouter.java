@@ -4,6 +4,8 @@ import MidiControl.Access.AccessPolicy;
 import MidiControl.ControlServer.GuiInputHandler;
 import MidiControl.Controls.CanonicalRegistry;
 import MidiControl.Controls.ControlInstance;
+import MidiControl.DeskDiscovery.DeskProfile;
+import MidiControl.DeskDiscovery.DeskProfileLoader;
 import MidiControl.MidiDeviceManager.CoalesceEngine;
 import MidiControl.MidiDeviceManager.MidiDeviceDTO;
 import MidiControl.MidiDeviceManager.MidiIOManager;
@@ -490,8 +492,29 @@ public class ServerRouter {
         payload.has("preferNrpn") && payload.get("preferNrpn").getAsBoolean();
     ioManager.setTransportMode(preferNrpn ? TransportMode.NRPN : TransportMode.SYSEX);
 
-    boolean outOk = ioManager.trySetOutputDevice(newOutput);
-    boolean inOk = ioManager.trySetInputDevice(newInput);
+    boolean outOk;
+    boolean inOk;
+    boolean profileLoaded;
+    if ("behringer.x32.osc".equals(mappingString)) {
+      try {
+        DeskProfile profile =
+            DeskProfileLoader.loadFromResource("MidiControl/profiles/behringer_x32_osc.json");
+        this.registry.reloadProfile(profile);
+        outputRouter.setRegistry(registry);
+        profileLoaded = true;
+        inOk = true;
+        outOk = true;
+      } catch (IllegalArgumentException exception) {
+        profileLoaded = false;
+        inOk = false;
+        outOk = false;
+        logger.warning("Failed to load X32 OSC profile: " + exception.getMessage());
+      }
+    } else {
+      outOk = ioManager.trySetOutputDevice(newOutput);
+      inOk = ioManager.trySetInputDevice(newInput);
+      profileLoaded = false;
+    }
 
     if (safeprofile)
       ioManager.setThroughputProfile(
@@ -507,8 +530,13 @@ public class ServerRouter {
           MidiControl.MidiDeviceManager.MidiSendEngine.ThroughputProfile.SAFE_DIN);
 
     List<SysexMapping> newMappings =
-        SysexMappingLoader.loadMappingsFromResource(MappingFiles.getFilePathByKey(mappingString));
-    if (newMappings != null) {
+        "behringer.x32.osc".equals(mappingString)
+            ? null
+            : SysexMappingLoader.loadMappingsFromResource(MappingFiles.getFilePathByKey(mappingString));
+    if (profileLoaded) {
+      logger.info("X32 OSC desk profile loaded " + mappingString);
+      ServerEvents.registryChanged(mappingString, Long.toString(System.currentTimeMillis()));
+    } else if (newMappings != null) {
       this.registry.reloadMappings(newMappings, new SysexParser(newMappings), mappingString);
       outputRouter.setRegistry(registry);
       registry.setMidiChannel(inputMidiChannel, outputMidiChannel);
@@ -528,10 +556,10 @@ public class ServerRouter {
     JsonObject p = new JsonObject();
     p.addProperty("type", "apply-settings");
     p.addProperty("midi_status", (inOk && outOk) ? "ok" : "error");
-    p.addProperty("mapping_status", (newMappings != null) ? "ok" : "error");
+    p.addProperty("mapping_status", (profileLoaded || newMappings != null) ? "ok" : "error");
     ServerResponses.ack(session, requestId, p);
 
-    return (inOk && outOk && (newMappings != null));
+    return inOk && outOk && (profileLoaded || newMappings != null);
   }
 
   private void handleTriggerRehydration(Session session, String requestId) {

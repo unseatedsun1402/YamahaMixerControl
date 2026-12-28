@@ -17,6 +17,8 @@ import MidiControl.ControlServer.HardwareInputHandler;
 import MidiControl.Controls.CanonicalRegistry;
 import MidiControl.DeskDiscovery.DeskDiscovery;
 import MidiControl.DeskDiscovery.DeskDiscoveryResult;
+import MidiControl.DeskDiscovery.DeskProfile;
+import MidiControl.DeskDiscovery.DeskProfileLoader;
 import MidiControl.LivenessMonitor.DeviceLivenessMonitor;
 import MidiControl.MidiDeviceManager.MidiIOManager;
 import MidiControl.MidiDeviceManager.MidiTelemetry;
@@ -355,6 +357,14 @@ public class MidiServer implements Runnable, UiModelService {
           });
       processingThread.start();
 
+      ServerSettings startupSettings = new ServerSettings();
+      if ("behringer.x32.osc".equals(startupSettings.getConsoleName())) {
+        DeskProfile x32Profile =
+            DeskProfileLoader.loadFromResource("MidiControl/profiles/behringer_x32_osc.json");
+        CanonicalRegistry x32Registry = new CanonicalRegistry(x32Profile);
+        onRegistryReloaded(x32Registry);
+        logger.info("Loaded saved desk profile " + x32Profile.profileId);
+      } else {
       deskDiscovery = new DeskDiscovery(deviceManager);
       deskDiscovery.injectNewRegistry(canonicalRegistry);
       DeskDiscoveryResult result = deskDiscovery.discoverDeskModel();
@@ -396,6 +406,7 @@ public class MidiServer implements Runnable, UiModelService {
         logger.info(
             "Discovery failed to detect a valid desk response on the midi system\n"
                 + String.format("fallback %s", deskType));
+      }
       }
 
     } catch (Exception e) {

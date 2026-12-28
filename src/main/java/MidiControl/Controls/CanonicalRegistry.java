@@ -341,6 +341,21 @@ public class CanonicalRegistry implements SourceAllInstances, DeskProvider {
     return List.of();
   }
 
+  public void reloadProfile(DeskProfile profile) {
+    this.groups.clear();
+    this.controlsById.clear();
+
+    this.groups.putAll(ControlFactory.fromDeskProfile(profile));
+    this.sysexParser = null;
+    this.controlsByNrpn = new HashMap<>();
+    this.deskType = profile.profileId;
+
+    indexControlsByCanonicalId();
+    buildContextIndex();
+    attachBroadcastListeners();
+    notifyReloadListeners();
+  }
+
   public void reloadMappings(
       List<SysexMapping> newMappings, SysexParser newParser, String deskType) {
     this.groups.clear();
