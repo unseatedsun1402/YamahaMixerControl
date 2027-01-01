@@ -17,11 +17,44 @@
             "strips strips";
     }
 
+    #ui-root.mobile-view-expanded {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "ribbon"
+            "strips";
+    }
+
+    #ui-root.mobile-view-expanded #bank-selector {
+        display: none;
+    }
+
+    #ui-root.mobile-bank-expanded {
+        grid-template-columns: 64px minmax(0, 1fr);
+        grid-template-areas:
+            "ribbon banks"
+            "strips";
+    }
+
+    #ui-root.mobile-bank-expanded #view-ribbon {
+        width: 64px;
+        min-width: 64px;
+        gap: 0;
+        overflow: hidden;
+        padding-inline: 0;
+    }
+
+    #ui-root.mobile-bank-expanded #view-ribbon > :not(#desk-status) {
+        display: none;
+    }
+
     #view-ribbon,
     #bank-selector {
         box-sizing: border-box;
         width: 100%;
         flex: 0 0 auto;
+    }
+
+    #view-ribbon {
         -webkit-overflow-scrolling: touch;
     }
 
@@ -60,9 +93,10 @@
 
     #view-ribbon #desk-status {
         box-sizing: border-box;
-        width: 56px;
+        width: 64px;
+        min-width: 64px;
         height: 22px;
-        flex: 0 0 56px;
+        flex: 0 0 64px;
         padding: 3px 5px;
         font-size: 0;
         line-height: 1;
@@ -94,6 +128,7 @@
         scroll-snap-type: x proximity;
         overflow-x: auto;
         overflow-y: hidden;
+        -webkit-overflow-scrolling: auto;
         border-right: 0;
         border-bottom: 1px solid var(--mix-color-strip-border);
     }
@@ -105,10 +140,12 @@
     }
 
     .bank-selector-divider {
-        width: 2px;
-        height: auto;
-        align-self: stretch;
-        margin: 1px 2px;
+        box-sizing: border-box;
+        width: 1px;
+        height: 32px;
+        flex: 0 0 1px;
+        align-self: center;
+        margin: 0 3px;
     }
 
     #bank-selector .bank-btn {
@@ -123,6 +160,9 @@
 
     .bank-mode-controls .bank-mode-btn {
         flex: 0 0 56px;
+        box-sizing: border-box;
+        width: 56px;
+        min-width: 56px;
         height: 44px;
         min-height: 44px;
         padding: 4px 3px;
@@ -159,6 +199,11 @@
         min-height: 44px;
         padding: 4px;
         font-size: 0.68rem;
+    }
+
+    .mobile-nav-toggle.active {
+        outline: 2px solid var(--mix-color-focus);
+        outline-offset: -3px;
     }
 
     #view-ribbon:not(.mobile-expanded) > :not(.mobile-nav-toggle):not(#desk-status):not(.authentication-role-switch):not(.active) {

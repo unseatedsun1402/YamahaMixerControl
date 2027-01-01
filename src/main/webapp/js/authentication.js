@@ -81,7 +81,7 @@ export function installAuthentication(ws) {
   switchButton.className = "authentication-role-switch";
   switchButton.hidden = true;
   switchButton.setAttribute("aria-label", "Choose a different access role");
-  const fullRoleLabel = createElement("span", "Change access role");
+  const fullRoleLabel = createElement("span", "User Role");
   fullRoleLabel.className = "authentication-role-label-full";
   const shortRoleLabel = createElement("span", "Role");
   shortRoleLabel.className = "authentication-role-label-short";

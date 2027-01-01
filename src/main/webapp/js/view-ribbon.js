@@ -13,7 +13,7 @@ export function buildViewRibbonFromModel(
     if (!panel) return;
 
     const deskStatusElement = document.getElementById("desk-status");
-    panel.classList.remove("mobile-expanded");
+    collapseMobileNav(panel);
     panel.replaceChildren();
     if (deskStatusElement) panel.appendChild(deskStatusElement);
     panel.appendChild(createMobileNavToggle(panel, "VIEWS"));
