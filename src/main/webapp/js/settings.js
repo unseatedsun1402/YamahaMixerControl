@@ -168,6 +168,17 @@ ws.on("diagnostics-history", restoreDiagnosticsHistory);
 ws.on("REGISTRY_CHANGED", handleRegistryChanged);
 
 ws.on("ack", (payload) => {
+  if (payload?.type === "apply-settings"
+      && document.getElementById("console-type").value === "behringer.x32.osc") {
+    const connected = payload.osc_status === "verified";
+    const host = payload.osc_host || document.getElementById("osc-host-address").value.trim();
+    const port = payload.osc_port || document.getElementById("osc-port").value;
+    updateOscStatus(
+        connected ? "connected" : "error",
+        connected
+            ? `Connected to X32/M32 at ${host}:${port}`
+            : "Could not verify the X32/M32. Check its address, port, and network connection.");
+  }
   if (Array.isArray(payload?.accessRoles)) {
     renderAccessPolicy(payload, ws.isPowerUser);
   }
@@ -283,6 +294,17 @@ ws.on("control-update", (payload) => {
     }
     applyControlUpdate(payload);
 });
+
+function updateOscStatus(state, message) {
+  const status = document.getElementById("osc-connection-status");
+  if (!status) return;
+
+  status.hidden = false;
+  status.dataset.status = state;
+  status.querySelector(".connection-status-icon").textContent =
+      state === "connected" ? "OK" : state === "connecting" ? "..." : "!";
+  status.querySelector(".connection-status-text").textContent = message;
+}
 
 document.addEventListener("change", function (e) {
     if (!e.target.classList.contains("profile-toggle")) return;
