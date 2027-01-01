@@ -13,6 +13,7 @@ import java.nio.ByteBuffer;
 import java.nio.charset.StandardCharsets;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Locale;
 import java.util.concurrent.Executors;
 import java.util.concurrent.ScheduledExecutorService;
 import java.util.concurrent.TimeUnit;
@@ -337,10 +338,6 @@ public final class OscTransport implements AutoCloseable {
   }
 
   private JsonObject findBinding(String canonicalId) {
-    JsonObject selectorByCanonical = bindingForCanonicalId(canonicalId);
-    if (selectorByCanonical != null) {
-      return selectorByCanonical;
-    }
     for (JsonObject binding : profile.bindings) {
       AddressValues values = resolveAddress(binding, canonicalId);
       if (values != null) {
@@ -350,59 +347,59 @@ public final class OscTransport implements AutoCloseable {
     return null;
   }
 
-  private JsonObject bindingForCanonicalId(String canonicalId) {
-    for (JsonObject binding : profile.bindings) {
-      if (canonicalIdMatchesBinding(canonicalId, binding)) {
-        return binding;
-      }
-    }
-    return null;
-  }
-
-  private boolean canonicalIdMatchesBinding(String canonicalId, JsonObject binding) {
-    JsonObject selector = binding.getAsJsonObject("selector");
-    String group = "";
-    String subcontrol = "";
-    if (selector.has("logicId")
-        && canonicalId.contains("." + selector.get("logicId").getAsString() + ".")) {
-      return true;
-    }
-    if (selector.has("logicIdTemplate")) {
-      Pattern pattern = Pattern.compile("^kInputToMix\\.kMix\\d+(?:Level|On)\\.\\d+$");
-      if (pattern.matcher(canonicalId).matches()) {
-        return true;
-      }
-    }
-    return false;
-  }
-
   private AddressValues resolveAddress(JsonObject binding, String canonicalId) {
-    String[] parts = canonicalId.split("\\.");
-    if (parts.length != 3) {
+    String canonicalTemplate = binding.get("canonicalIdTemplate").getAsString();
+    Matcher matcher = matchTemplate(canonicalTemplate, canonicalId);
+    if (matcher == null) {
       return null;
     }
 
-    JsonObject selector = binding.getAsJsonObject("selector");
-    int instance = Integer.parseInt(parts[2]);
-    int channel = instance + 1;
+    int channel = -1;
     Integer send = null;
-
-    if (selector.has("logicIdTemplate")) {
-      Pattern sendPattern = Pattern.compile(".*\\.kMix([0-9]+)(?:Level|On)\\.");
-      Matcher matcher = sendPattern.matcher(canonicalId);
-      if (!matcher.find()) {
-        return null;
+    Matcher placeholders = ADDRESS_PLACEHOLDER.matcher(canonicalTemplate);
+    int capture = 0;
+    while (placeholders.find()) {
+      int value = Integer.parseInt(matcher.group(++capture));
+      if ("channel".equals(placeholders.group(1))) {
+        channel = value;
+      } else if ("send".equals(placeholders.group(1))) {
+        send = value;
       }
-      send = Integer.parseInt(matcher.group(1));
+    }
+    if (channel < 0) {
+      return null;
     }
 
     String address = binding.get("addressTemplate").getAsString();
-    address = address.replace("{channel}", String.format("%02d", channel));
+    address = address.replace("{channel}", formatDimension("channel", channel));
     if (send != null) {
-      address = address.replace("{send}", String.valueOf(send));
+      address = address.replace("{send}", formatDimension("send", send));
     }
 
     return new AddressValues(address, channel, send);
+  }
+
+  private Matcher matchTemplate(String template, String value) {
+    Matcher placeholders = ADDRESS_PLACEHOLDER.matcher(template);
+    StringBuilder regex = new StringBuilder("^");
+    int start = 0;
+    while (placeholders.find()) {
+      regex.append(Pattern.quote(template.substring(start, placeholders.start())));
+      regex.append("(\\d+)");
+      start = placeholders.end();
+    }
+    regex.append(Pattern.quote(template.substring(start))).append("$");
+    Matcher matcher = Pattern.compile(regex.toString()).matcher(value);
+    return matcher.matches() ? matcher : null;
+  }
+
+  private String formatDimension(String name, int sourceValue) {
+    DeskProfile.Dimension dimension = profile.dimensions.get(name);
+    int targetValue = sourceValue + dimension.offset;
+    if ("02d".equals(dimension.format)) {
+      return String.format(Locale.ROOT, "%02d", targetValue);
+    }
+    return Integer.toString(targetValue);
   }
 
   private AddressValues matchAddress(JsonObject binding, String address) {
@@ -428,38 +425,15 @@ public final class OscTransport implements AutoCloseable {
   }
 
   private String buildCanonicalId(JsonObject binding, int channel, Integer send) {
-    JsonObject selector = binding.getAsJsonObject("selector");
-    int instance = channel - 1;
-
-    if (selector.has("logicId")) {
-      String logicId = selector.get("logicId").getAsString();
-      if (logicId.equals("CHANNEL_ON")) {
-        return "kInputOn.kChannelOn." + instance;
-      }
-      if (logicId.equals("FADER")) {
-        return "kInputFader.kFader." + instance;
-      }
-      if (logicId.equals("PAN")) {
-        return "kInputPan.kChannelPan." + instance;
-      }
-      Pattern eqPattern = Pattern.compile("EQ([1-4])([GFQ])");
-      Matcher eqMatcher = eqPattern.matcher(logicId);
-      if (eqMatcher.matches()) {
-        String subcontrol = "kEQ" + eqMatcher.group(1) + eqMatcher.group(2);
-        return "kInputEQ." + subcontrol + "." + instance;
-      }
+    if (channel < 1) {
+      return null;
     }
-
-    if (selector.has("logicIdTemplate") && send != null) {
-      String template = selector.get("logicIdTemplate").getAsString();
-      if (template.startsWith("SEND_MIX")) {
-        return "kInputToMix.kMix" + send + "Level." + instance;
-      }
-      if (template.startsWith("INPUT_SEND_ON")) {
-        return "kInputToMix.kMix" + send + "On." + instance;
-      }
+    String canonicalTemplate = binding.get("canonicalIdTemplate").getAsString();
+    String canonicalId = canonicalTemplate.replace("{channel}", Integer.toString(channel - 1));
+    if (send != null) {
+      canonicalId = canonicalId.replace("{send}", Integer.toString(send));
     }
-    return null;
+    return ADDRESS_PLACEHOLDER.matcher(canonicalId).find() ? null : canonicalId;
   }
 
   private static void writeBytes(ByteArrayOutputStream output, byte[] bytes) {

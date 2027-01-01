@@ -169,6 +169,7 @@
   "bindings": [
     {
       "id": "input.channel.on",
+      "canonicalIdTemplate": "kInputOn.kChannelOn.{channel}",
       "selector": {
         "viewTypes": ["channel-detail-view"],
         "uiGroup": "input.control",
@@ -182,6 +183,7 @@
     },
     {
       "id": "input.channel.fader",
+      "canonicalIdTemplate": "kInputFader.kFader.{channel}",
       "selector": {
         "viewTypes": ["input-channel-view", "channel-detail-view"],
         "uiGroup": "input.fader",
@@ -199,6 +201,7 @@
     },
     {
       "id": "input.channel.pan",
+      "canonicalIdTemplate": "kInputPan.kChannelPan.{channel}",
       "selector": {
         "viewTypes": ["channel-detail-view"],
         "uiGroup": "input.pan",
@@ -216,6 +219,7 @@
     },
     {
       "id": "input.send.level",
+      "canonicalIdTemplate": "kInputToMix.kMix{send}Level.{channel}",
       "selector": {
         "viewTypes": ["input-channel-view", "channel-detail-view"],
         "uiGroup": "input.send",
@@ -234,6 +238,7 @@
     },
     {
       "id": "input.send.on",
+      "canonicalIdTemplate": "kInputToMix.kMix{send}On.{channel}",
       "selector": {
         "viewTypes": ["channel-detail-view"],
         "uiGroup": "input.send",
@@ -248,6 +253,7 @@
     },
     {
       "id": "input.eq.1.gain",
+      "canonicalIdTemplate": "kInputEQ.kEQ1G.{channel}",
       "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ1G", "controlRole": "INPUT_EQ1_GAIN"},
       "addressTemplate": "/ch/{channel}/eq/1/g",
       "dimensions": ["channel"],
@@ -256,6 +262,7 @@
     },
     {
       "id": "input.eq.1.frequency",
+      "canonicalIdTemplate": "kInputEQ.kEQ1F.{channel}",
       "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ1F", "controlRole": "INPUT_EQ1_FREQUENCY"},
       "addressTemplate": "/ch/{channel}/eq/1/f",
       "dimensions": ["channel"],
@@ -264,6 +271,7 @@
     },
     {
       "id": "input.eq.1.q",
+      "canonicalIdTemplate": "kInputEQ.kEQ1Q.{channel}",
       "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ1Q", "controlRole": "INPUT_EQ1_Q"},
       "addressTemplate": "/ch/{channel}/eq/1/q",
       "dimensions": ["channel"],
@@ -272,6 +280,7 @@
     },
     {
       "id": "input.eq.2.gain",
+      "canonicalIdTemplate": "kInputEQ.kEQ2G.{channel}",
       "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ2G", "controlRole": "INPUT_EQ2_GAIN"},
       "addressTemplate": "/ch/{channel}/eq/2/g",
       "dimensions": ["channel"],
@@ -280,6 +289,7 @@
     },
     {
       "id": "input.eq.2.frequency",
+      "canonicalIdTemplate": "kInputEQ.kEQ2F.{channel}",
       "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ2F", "controlRole": "INPUT_EQ2_FREQUENCY"},
       "addressTemplate": "/ch/{channel}/eq/2/f",
       "dimensions": ["channel"],
@@ -288,6 +298,7 @@
     },
     {
       "id": "input.eq.2.q",
+      "canonicalIdTemplate": "kInputEQ.kEQ2Q.{channel}",
       "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ2Q", "controlRole": "INPUT_EQ2_Q"},
       "addressTemplate": "/ch/{channel}/eq/2/q",
       "dimensions": ["channel"],
@@ -296,6 +307,7 @@
     },
     {
       "id": "input.eq.3.gain",
+      "canonicalIdTemplate": "kInputEQ.kEQ3G.{channel}",
       "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ3G", "controlRole": "INPUT_EQ3_GAIN"},
       "addressTemplate": "/ch/{channel}/eq/3/g",
       "dimensions": ["channel"],
@@ -304,6 +316,7 @@
     },
     {
       "id": "input.eq.3.frequency",
+      "canonicalIdTemplate": "kInputEQ.kEQ3F.{channel}",
       "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ3F", "controlRole": "INPUT_EQ3_FREQUENCY"},
       "addressTemplate": "/ch/{channel}/eq/3/f",
       "dimensions": ["channel"],
@@ -312,6 +325,7 @@
     },
     {
       "id": "input.eq.3.q",
+      "canonicalIdTemplate": "kInputEQ.kEQ3Q.{channel}",
       "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ3Q", "controlRole": "INPUT_EQ3_Q"},
       "addressTemplate": "/ch/{channel}/eq/3/q",
       "dimensions": ["channel"],
@@ -320,6 +334,7 @@
     },
     {
       "id": "input.eq.4.gain",
+      "canonicalIdTemplate": "kInputEQ.kEQ4G.{channel}",
       "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ4G", "controlRole": "INPUT_EQ4_GAIN"},
       "addressTemplate": "/ch/{channel}/eq/4/g",
       "dimensions": ["channel"],
@@ -328,6 +343,7 @@
     },
     {
       "id": "input.eq.4.frequency",
+      "canonicalIdTemplate": "kInputEQ.kEQ4F.{channel}",
       "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ4F", "controlRole": "INPUT_EQ4_FREQUENCY"},
       "addressTemplate": "/ch/{channel}/eq/4/f",
       "dimensions": ["channel"],
@@ -336,6 +352,7 @@
     },
     {
       "id": "input.eq.4.q",
+      "canonicalIdTemplate": "kInputEQ.kEQ4Q.{channel}",
       "selector": {"viewTypes": ["channel-detail-view"], "uiGroup": "input.eq", "logicId": "EQ4Q", "controlRole": "INPUT_EQ4_Q"},
       "addressTemplate": "/ch/{channel}/eq/4/q",
       "dimensions": ["channel"],

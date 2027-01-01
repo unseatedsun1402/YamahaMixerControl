@@ -112,6 +112,7 @@ public final class DeskProfileLoader {
     for (JsonObject binding : profile.bindings) {
       if (binding == null
           || !binding.has("id")
+          || !binding.has("canonicalIdTemplate")
           || !binding.has("addressTemplate")
           || !binding.has("selector")
           || !binding.has("dimensions")
@@ -119,7 +120,11 @@ public final class DeskProfileLoader {
         throw new IllegalArgumentException("OSC binding is missing required fields");
       }
       String id = binding.get("id").getAsString();
+      String canonicalIdTemplate = binding.get("canonicalIdTemplate").getAsString();
       String address = binding.get("addressTemplate").getAsString();
+      if (canonicalIdTemplate.isBlank()) {
+        throw new IllegalArgumentException("Canonical ID template is required in OSC binding " + id);
+      }
       if (!bindingIds.add(id)) {
         throw new IllegalArgumentException("Duplicate OSC binding id: " + id);
       }
@@ -155,6 +160,15 @@ public final class DeskProfileLoader {
             || !profile.dimensions.containsKey(matcher.group(1))) {
           throw new IllegalArgumentException(
               "Unresolved OSC address placeholder in binding " + id + ": " + matcher.group(1));
+        }
+      }
+      matcher = ADDRESS_PLACEHOLDER.matcher(canonicalIdTemplate);
+      while (matcher.find()) {
+        if (!dimensions.contains(matcher.group(1))
+            || profile.dimensions == null
+            || !profile.dimensions.containsKey(matcher.group(1))) {
+          throw new IllegalArgumentException(
+              "Unresolved canonical ID placeholder in binding " + id + ": " + matcher.group(1));
         }
       }
 

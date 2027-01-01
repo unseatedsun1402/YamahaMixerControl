@@ -3,6 +3,7 @@ package MidiControl.unit.Osc;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
+import MidiControl.Controls.CanonicalRegistry;
 import MidiControl.Controls.ControlFactory;
 import MidiControl.Controls.ControlGroup;
 import MidiControl.Controls.ControlInstance;
@@ -10,6 +11,10 @@ import MidiControl.Controls.SubControl;
 import MidiControl.DeskDiscovery.DeskProfile;
 import MidiControl.DeskDiscovery.DeskProfileLoader;
 import MidiControl.Osc.OscTransport;
+import java.io.IOException;
+import java.net.DatagramPacket;
+import java.net.DatagramSocket;
+import java.net.InetAddress;
 import java.util.List;
 import org.junit.jupiter.api.Test;
 
@@ -44,5 +49,89 @@ class OscTransportTest {
     assertEquals(768.0f / 1023.0f, OscTransport.normalizeControlValue(instance, 768), 0.0001f);
     assertEquals(1.0f, OscTransport.normalizeControlValue(instance, 1023));
     assertTrue(Math.abs(OscTransport.denormalizeControlValue(instance, 0.75f) - 768) <= 1);
+  }
+
+  @Test
+  void sendsControlsToTheOscAddressDeclaredForTheirCanonicalId() throws IOException {
+    DeskProfile profile = DeskProfileLoader.loadFromResource(PROFILE);
+    CanonicalRegistry registry = new CanonicalRegistry(profile);
+
+    try (DatagramSocket fakeX32 =
+            new DatagramSocket(0, InetAddress.getByName("127.0.0.1"));
+        OscTransport transport = new OscTransport(profile, registry)) {
+      fakeX32.setSoTimeout(1000);
+      transport.open("127.0.0.1", fakeX32.getLocalPort());
+
+      assertOutgoingAddress(
+          fakeX32,
+          transport,
+          registry.resolveCanonicalId("kInputOn.kChannelOn.0"),
+          1,
+          "/ch/01/mix/on",
+          "i");
+      assertOutgoingAddress(
+          fakeX32,
+          transport,
+          registry.resolveCanonicalId("kInputFader.kFader.0"),
+          512,
+          "/ch/01/mix/fader",
+          "f");
+      assertOutgoingAddress(
+          fakeX32,
+          transport,
+          registry.resolveCanonicalId("kInputToMix.kMix3Level.4"),
+          80,
+          "/ch/05/mix/03/level",
+          "f");
+      assertOutgoingAddress(
+          fakeX32,
+          transport,
+          registry.resolveCanonicalId("kInputToMix.kMix3On.4"),
+          1,
+          "/ch/05/mix/03/on",
+          "i");
+      assertOutgoingAddress(
+          fakeX32,
+          transport,
+          registry.resolveCanonicalId("kInputEQ.kEQ2F.7"),
+          100,
+          "/ch/08/eq/2/f",
+          "f");
+    }
+  }
+
+  private void assertOutgoingAddress(
+      DatagramSocket fakeX32,
+      OscTransport transport,
+      ControlInstance control,
+      int value,
+      String expectedAddress,
+      String expectedTypeTag)
+      throws IOException {
+    transport.sendControl(control, value);
+
+    while (true) {
+      byte[] buffer = new byte[512];
+      DatagramPacket datagram = new DatagramPacket(buffer, buffer.length);
+      fakeX32.receive(datagram);
+      OscTransport.DecodedPacket packet =
+          OscTransport.decodePacketBytes(datagram.getData(), datagram.getLength());
+      if ("/xinfo".equals(packet.address) || "/xremote".equals(packet.address)) {
+        continue;
+      }
+
+      assertEquals(expectedAddress, packet.address);
+      assertEquals(1, packet.arguments.size());
+      if ("i".equals(expectedTypeTag)) {
+        assertEquals(value == 0 ? 0 : 1, packet.arguments.get(0));
+      } else {
+        assertTrue(
+            Math.abs(
+                    (Float) packet.arguments.get(0)
+                        - OscTransport.normalizeControlValue(control, value))
+                < 0.0001f);
+      }
+      return;
+    }
   }
 }

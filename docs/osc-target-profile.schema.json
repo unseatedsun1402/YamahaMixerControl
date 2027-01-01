@@ -192,9 +192,10 @@
     },
     "binding": {
       "type": "object",
-      "required": ["id", "selector", "addressTemplate", "dimensions", "readResponseTypeTag", "write"],
+      "required": ["id", "canonicalIdTemplate", "selector", "addressTemplate", "dimensions", "readResponseTypeTag", "write"],
       "properties": {
         "id": {"type": "string", "minLength": 1},
+        "canonicalIdTemplate": {"type": "string", "minLength": 1},
         "selector": {"$ref": "#/$defs/selector"},
         "addressTemplate": {"type": "string", "pattern": "^/"},
         "dimensions": {"type": "array", "items": {"type": "string"}, "uniqueItems": true},
