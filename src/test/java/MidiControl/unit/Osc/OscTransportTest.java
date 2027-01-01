@@ -3,9 +3,9 @@ package MidiControl.unit.Osc;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
-import MidiControl.Controls.ControlInstance;
 import MidiControl.Controls.ControlFactory;
 import MidiControl.Controls.ControlGroup;
+import MidiControl.Controls.ControlInstance;
 import MidiControl.Controls.SubControl;
 import MidiControl.DeskDiscovery.DeskProfile;
 import MidiControl.DeskDiscovery.DeskProfileLoader;
@@ -36,18 +36,13 @@ class OscTransportTest {
   @Test
   void normalizesAndDenormalizesCanonicalValues() {
     DeskProfile profile = DeskProfileLoader.loadFromResource(PROFILE);
-    ControlGroup group =
-        ControlFactory.fromDeskProfile(profile).get("kInputFader");
+    ControlGroup group = ControlFactory.fromDeskProfile(profile).get("kInputFader");
     SubControl fader = group.getSubcontrol("kFader");
     ControlInstance instance = fader.getInstances().get(0);
 
     assertEquals(0.0f, OscTransport.normalizeControlValue(instance, 0));
-    assertEquals(
-        768.0f / 1023.0f,
-        OscTransport.normalizeControlValue(instance, 768),
-        0.0001f);
+    assertEquals(768.0f / 1023.0f, OscTransport.normalizeControlValue(instance, 768), 0.0001f);
     assertEquals(1.0f, OscTransport.normalizeControlValue(instance, 1023));
-    assertTrue(
-        Math.abs(OscTransport.denormalizeControlValue(instance, 0.75f) - 768) <= 1);
+    assertTrue(Math.abs(OscTransport.denormalizeControlValue(instance, 0.75f) - 768) <= 1);
   }
 }

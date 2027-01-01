@@ -6,22 +6,24 @@ import com.google.gson.JsonObject;
 import com.google.gson.reflect.TypeToken;
 import java.io.InputStream;
 import java.io.InputStreamReader;
+import java.lang.reflect.Type;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.lang.reflect.Type;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
 public final class DeskProfileLoader {
   private static final Gson GSON = new Gson();
   private static final Type STRING_LIST_TYPE = new TypeToken<List<String>>() {}.getType();
-  private static final Pattern ADDRESS_PLACEHOLDER = Pattern.compile("\\{([A-Za-z][A-Za-z0-9_]*)\\}");
+  private static final Pattern ADDRESS_PLACEHOLDER =
+      Pattern.compile("\\{([A-Za-z][A-Za-z0-9_]*)\\}");
 
   private DeskProfileLoader() {}
 
   public static DeskProfile loadFromResource(String resourceName) {
-    try (InputStream input = DeskProfileLoader.class.getClassLoader().getResourceAsStream(resourceName)) {
+    try (InputStream input =
+        DeskProfileLoader.class.getClassLoader().getResourceAsStream(resourceName)) {
       if (input == null) {
         throw new IllegalArgumentException("Desk profile resource not found: " + resourceName);
       }
@@ -47,7 +49,8 @@ public final class DeskProfileLoader {
       throw new IllegalArgumentException("Desk profile is missing required identity or controls");
     }
     if (!"1.0.0".equals(profile.schemaVersion)) {
-      throw new IllegalArgumentException("Unsupported desk profile schema: " + profile.schemaVersion);
+      throw new IllegalArgumentException(
+          "Unsupported desk profile schema: " + profile.schemaVersion);
     }
     if (profile.protocol.port < 1 || profile.protocol.port > 65535) {
       throw new IllegalArgumentException("Desk profile protocol port is out of range");
@@ -92,7 +95,8 @@ public final class DeskProfileLoader {
             || control.subcontrolIndexStart == null
             || control.subcontrolIndexEnd == null
             || control.subcontrolIndexStart > control.subcontrolIndexEnd)) {
-      throw new IllegalArgumentException("Invalid subcontrol template: " + control.subcontrolTemplate);
+      throw new IllegalArgumentException(
+          "Invalid subcontrol template: " + control.subcontrolTemplate);
     }
     if (control.defaultValue < control.minValue || control.defaultValue > control.maxValue) {
       throw new IllegalArgumentException("Canonical control default is outside its range");
@@ -133,9 +137,12 @@ public final class DeskProfileLoader {
       }
       String selectorKey =
           selector.get("viewTypes")
-              + "|" + selector.get("uiGroup")
-              + "|" + (hasLogicId ? selector.get("logicId") : selector.get("logicIdTemplate"))
-              + "|" + selector.get("controlRole");
+              + "|"
+              + selector.get("uiGroup")
+              + "|"
+              + (hasLogicId ? selector.get("logicId") : selector.get("logicIdTemplate"))
+              + "|"
+              + selector.get("controlRole");
       if (!selectors.add(selectorKey)) {
         throw new IllegalArgumentException("Ambiguous OSC selector in binding " + id);
       }
@@ -159,7 +166,8 @@ public final class DeskProfileLoader {
       DeskProfile.ValueCodec codec =
           profile.valueCodecs == null ? null : profile.valueCodecs.get(codecName);
       if (codec == null || !write.get("typeTag").getAsString().equals(codec.oscTypeTag)) {
-        throw new IllegalArgumentException("Unknown or incompatible value codec in OSC binding " + id);
+        throw new IllegalArgumentException(
+            "Unknown or incompatible value codec in OSC binding " + id);
       }
     }
 

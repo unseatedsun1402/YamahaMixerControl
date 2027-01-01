@@ -75,8 +75,7 @@ public class ControlInstance {
     }
   }
 
-  public ControlInstance(
-      SubControl parent, int index, CanonicalControlDefinition definition) {
+  public ControlInstance(SubControl parent, int index, CanonicalControlDefinition definition) {
     this.parent = parent;
     this.index = index;
     this.sysexMapping = null;

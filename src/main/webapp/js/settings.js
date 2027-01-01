@@ -301,9 +301,21 @@ document.getElementById("apply-settings").addEventListener("click", () => {
     showStatus("Authenticate before applying settings");
     return;
   }
+  
+  const consoleType = document.getElementById("console-type").value;
+  const isOsc = consoleType === "behringer.x32.osc";
+  
+  if (isOsc) {
+    const oscHostAddress = document.getElementById("osc-host-address").value.trim();
+    if (!oscHostAddress) {
+      showStatus("Enter X32 IP address");
+      return;
+    }
+    updateOscStatus("connecting", "Connecting to X32...");
+  }
+  
   const inputDeviceId = parseInt(document.getElementById("midi-input-device").value, 10);
   const outputDeviceId = parseInt(document.getElementById("midi-output-device").value, 10);
-  const consoleType = document.getElementById("console-type").value;
   const inputMidiChannel = document.getElementById("input-channel").value;
   const outputMidiChannel = parseInt(document.getElementById("output-channel").value, 10);
   const oscHostAddress = document.getElementById("osc-host-address").value.trim();
@@ -324,7 +336,12 @@ document.getElementById("apply-settings").addEventListener("click", () => {
   };
 
   ws.applyMidiSettings(settings);
-  showStatus("Settings applied");
+  
+  if (isOsc) {
+    showStatus("Connecting to X32...");
+  } else {
+    showStatus("Settings applied");
+  }
 });
 
 document.getElementById("save-settings").addEventListener("click", () => {

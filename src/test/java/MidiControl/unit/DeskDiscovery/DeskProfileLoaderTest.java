@@ -10,8 +10,7 @@ import com.google.gson.Gson;
 import org.junit.jupiter.api.Test;
 
 class DeskProfileLoaderTest {
-  private static final String X32_PROFILE =
-      "MidiControl/profiles/behringer_x32_osc.json";
+  private static final String X32_PROFILE = "MidiControl/profiles/behringer_x32_osc.json";
 
   @Test
   void loadsCanonicalControlsAndBuildsUniqueRegistryIds() {
@@ -19,7 +18,8 @@ class DeskProfileLoaderTest {
 
     assertEquals("behringer.x32.osc", profile.profileId);
     assertEquals(17, profile.canonicalControls.size());
-    assertEquals(1504, profile.canonicalControls.stream().mapToInt(this::expandedControlCount).sum());
+    assertEquals(
+        1504, profile.canonicalControls.stream().mapToInt(this::expandedControlCount).sum());
   }
 
   @Test

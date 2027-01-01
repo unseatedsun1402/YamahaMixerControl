@@ -31,14 +31,32 @@ public final class OscTransport implements AutoCloseable {
   private int remotePort;
   private Thread receiveThread;
   private ScheduledExecutorService leaseExecutor;
+  private volatile ConnectionStatus connectionStatus = ConnectionStatus.DISCONNECTED;
+  private final Object connectionLock = new Object();
+  private String lastXinfoResponse;
+  private long lastXinfoTimestamp;
 
   public OscTransport(DeskProfile profile, CanonicalRegistry registry) {
     this.profile = profile;
     this.registry = registry;
   }
 
+  public enum ConnectionStatus {
+    DISCONNECTED,
+    CONNECTING,
+    CONNECTED,
+    VERIFIED,
+    UNREACHABLE
+  }
+
   public synchronized void open(String host, Integer port) throws IOException {
     close();
+    synchronized (connectionLock) {
+      connectionStatus = ConnectionStatus.CONNECTING;
+      lastXinfoResponse = null;
+      lastXinfoTimestamp = 0;
+    }
+
     remoteAddress = InetAddress.getByName(host);
     remotePort = port == null ? profile.protocol.port : port;
     socket = new DatagramSocket();
@@ -47,6 +65,21 @@ public final class OscTransport implements AutoCloseable {
     receiveThread = new Thread(this::receiveLoop, "X32-OSC-Receive");
     receiveThread.setDaemon(true);
     receiveThread.start();
+
+    // Send initial /xinfo to verify connection
+    try {
+      sendMessage(profile.protocol.serverExtendedInfoAddress, List.of());
+      synchronized (connectionLock) {
+        connectionStatus = ConnectionStatus.CONNECTED;
+      }
+      logger.info(
+          "OSC connection opened to " + host + ":" + remotePort + ", waiting for /xinfo response");
+    } catch (IOException exception) {
+      synchronized (connectionLock) {
+        connectionStatus = ConnectionStatus.UNREACHABLE;
+      }
+      throw new IOException("Failed to send initial /xinfo to verify X32 connection", exception);
+    }
 
     leaseExecutor = Executors.newSingleThreadScheduledExecutor();
     leaseExecutor.scheduleAtFixedRate(
@@ -66,11 +99,44 @@ public final class OscTransport implements AutoCloseable {
     return socket != null && !socket.isClosed();
   }
 
+  public ConnectionStatus getConnectionStatus() {
+    return connectionStatus;
+  }
+
+  public String getLastXinfoResponse() {
+    return lastXinfoResponse;
+  }
+
+  public long getLastXinfoTimestamp() {
+    return lastXinfoTimestamp;
+  }
+
+  public boolean waitForVerification(long timeoutMs) throws InterruptedException {
+    long deadline = System.currentTimeMillis() + timeoutMs;
+    while (System.currentTimeMillis() < deadline) {
+      synchronized (connectionLock) {
+        if (connectionStatus == ConnectionStatus.VERIFIED) {
+          return true;
+        }
+        if (connectionStatus == ConnectionStatus.UNREACHABLE) {
+          return false;
+        }
+      }
+      Thread.sleep(100);
+    }
+    return false;
+  }
+
   public void setRegistry(CanonicalRegistry registry) {
     this.registry = registry;
   }
 
   public synchronized void close() {
+    synchronized (connectionLock) {
+      connectionStatus = ConnectionStatus.DISCONNECTED;
+      lastXinfoResponse = null;
+      lastXinfoTimestamp = 0;
+    }
     if (leaseExecutor != null) {
       leaseExecutor.shutdownNow();
       leaseExecutor = null;
@@ -87,8 +153,7 @@ public final class OscTransport implements AutoCloseable {
       throw new IOException("OSC connection is not open");
     }
     byte[] packet = encodePacket(address, arguments);
-    DatagramPacket datagram =
-        new DatagramPacket(packet, packet.length, remoteAddress, remotePort);
+    DatagramPacket datagram = new DatagramPacket(packet, packet.length, remoteAddress, remotePort);
     socket.send(datagram);
   }
 
@@ -133,8 +198,10 @@ public final class OscTransport implements AutoCloseable {
 
   public static int denormalizeControlValue(ControlInstance control, float value) {
     double normalized = Math.max(0.0d, Math.min(1.0d, value));
-    int result = (int) Math.round(control.getMin()
-        + normalized * (control.getMax() - control.getMin()) + 0.000001d);
+    int result =
+        (int)
+            Math.round(
+                control.getMin() + normalized * (control.getMax() - control.getMin()) + 0.000001d);
     return Math.max(control.getMin(), Math.min(control.getMax(), result));
   }
 
@@ -162,7 +229,8 @@ public final class OscTransport implements AutoCloseable {
       } else if (argument instanceof Float) {
         output.write(ByteBuffer.allocate(4).putFloat((Float) argument).array(), 0, 4);
       } else if (argument instanceof Double) {
-        output.write(ByteBuffer.allocate(4).putFloat(((Double) argument).floatValue()).array(), 0, 4);
+        output.write(
+            ByteBuffer.allocate(4).putFloat(((Double) argument).floatValue()).array(), 0, 4);
       } else if (argument instanceof String) {
         writeBytes(output, ((String) argument).getBytes(StandardCharsets.UTF_8));
       }
@@ -192,6 +260,18 @@ public final class OscTransport implements AutoCloseable {
       if (packet.address == null) {
         return;
       }
+
+      // Handle /xinfo responses for connection verification
+      if (profile.protocol.serverExtendedInfoAddress.equals(packet.address)) {
+        synchronized (connectionLock) {
+          connectionStatus = ConnectionStatus.VERIFIED;
+          lastXinfoResponse = packet.arguments.toString();
+          lastXinfoTimestamp = System.currentTimeMillis();
+          logger.info("Received /xinfo response from X32: " + lastXinfoResponse);
+        }
+        return;
+      }
+
       ControlInstance control = resolveControl(packet.address);
       if (control == null || packet.arguments.isEmpty()) {
         return;
@@ -283,7 +363,8 @@ public final class OscTransport implements AutoCloseable {
     JsonObject selector = binding.getAsJsonObject("selector");
     String group = "";
     String subcontrol = "";
-    if (selector.has("logicId") && canonicalId.contains("." + selector.get("logicId").getAsString() + ".")) {
+    if (selector.has("logicId")
+        && canonicalId.contains("." + selector.get("logicId").getAsString() + ".")) {
       return true;
     }
     if (selector.has("logicIdTemplate")) {
@@ -326,10 +407,9 @@ public final class OscTransport implements AutoCloseable {
 
   private AddressValues matchAddress(JsonObject binding, String address) {
     String template = binding.get("addressTemplate").getAsString();
-    Pattern pattern = Pattern.compile(template
-        .replace("{channel}", "(\\d{1,2})")
-        .replace("{send}", "(\\d{1,2})")
-        + "$");
+    Pattern pattern =
+        Pattern.compile(
+            template.replace("{channel}", "(\\d{1,2})").replace("{send}", "(\\d{1,2})") + "$");
     Matcher matcher = pattern.matcher(address);
     if (!matcher.matches()) {
       return null;

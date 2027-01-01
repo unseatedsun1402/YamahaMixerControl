@@ -274,11 +274,9 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
 
     if (registry.getGroup("kInputHA") != null) {
       Integer headAmpIndex =
-          InputPatchResolver.resolveHeadAmpIndex(
-              registry.getDeskType(), inputPatch);
+          InputPatchResolver.resolveHeadAmpIndex(registry.getDeskType(), inputPatch);
       if (headAmpIndex != null) {
-        ControlInstance haGain =
-            registry.resolve("kInputHA.kHAGain." + headAmpIndex);
+        ControlInstance haGain = registry.resolve("kInputHA.kHAGain." + headAmpIndex);
         if (haGain != null) {
           result.add(
               MidiControl.Controls.Widgets.Generic.createGenericControl(
@@ -293,8 +291,7 @@ public class ChannelDetailViewBuilder implements ViewBuilder {
                   null));
         }
 
-        ControlInstance phantom =
-            registry.resolve("kInputHA.kHAPhantom." + headAmpIndex);
+        ControlInstance phantom = registry.resolve("kInputHA.kHAPhantom." + headAmpIndex);
         if (phantom != null) {
           result.add(
               MidiControl.Controls.Widgets.Generic.createGenericControl(

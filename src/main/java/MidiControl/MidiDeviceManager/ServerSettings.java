@@ -172,10 +172,7 @@ public class ServerSettings implements Settings {
             loadedSettings.has("oscHostAddress")
                 ? loadedSettings.get("oscHostAddress").getAsString()
                 : null;
-        oscPort =
-            loadedSettings.has("oscPort")
-                ? loadedSettings.get("oscPort").getAsInt()
-                : 10023;
+        oscPort = loadedSettings.has("oscPort") ? loadedSettings.get("oscPort").getAsInt() : 10023;
 
         consoleMappingsPath =
             loadedSettings.has("consoleMappingsPath")

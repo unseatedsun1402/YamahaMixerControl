@@ -500,17 +500,19 @@ public class ServerRouter {
     boolean outOk;
     boolean inOk;
     boolean profileLoaded;
+    String oscHost = null;
+    int oscPort = 10023;
     if ("behringer.x32.osc".equals(mappingString)) {
       try {
         DeskProfile profile =
             DeskProfileLoader.loadFromResource("MidiControl/profiles/behringer_x32_osc.json");
         this.registry.reloadProfile(profile);
         outputRouter.setRegistry(registry);
-        String oscHost =
+        oscHost =
             payload.has("oscHostAddress")
                 ? payload.get("oscHostAddress").getAsString().trim()
                 : serverSettings.getOscHostAddress();
-        int oscPort =
+        oscPort =
             payload.has("oscPort")
                 ? payload.get("oscPort").getAsInt()
                 : serverSettings.getOscPort();
@@ -524,15 +526,39 @@ public class ServerRouter {
           oscTransport.setRegistry(registry);
         }
         oscTransport.open(oscHost, oscPort);
+        
+        // Wait for /xinfo response to verify X32 is reachable
+        boolean verified = false;
+        try {
+          verified = oscTransport.waitForVerification(3000); // Wait up to 3 seconds
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          verified = false;
+        }
+        
+        if (!verified) {
+          oscTransport.close();
+          throw new IOException("X32 not reachable - no /xinfo response received");
+        }
+        
         outputRouter.setOscTransport(oscTransport);
         profileLoaded = true;
         inOk = true;
         outOk = true;
+        
+        // Log successful connection
+        String xinfoResponse = oscTransport.getLastXinfoResponse();
+        logger.info("X32 OSC connection verified. /xinfo response: " + 
+                   (xinfoResponse != null ? xinfoResponse : "No details"));
       } catch (IllegalArgumentException | IOException exception) {
         profileLoaded = false;
         inOk = false;
         outOk = false;
         logger.warning("Failed to load X32 OSC profile: " + exception.getMessage());
+        NotifyClients.publish(
+            ServerEvent.error(
+                "X32_CONNECTION", 
+                "X32 connection failed: " + exception.getMessage()));
       }
     } else {
       if (oscTransport != null) {
@@ -585,6 +611,18 @@ public class ServerRouter {
     p.addProperty("type", "apply-settings");
     p.addProperty("midi_status", (inOk && outOk) ? "ok" : "error");
     p.addProperty("mapping_status", (profileLoaded || newMappings != null) ? "ok" : "error");
+    
+    // Add X32 specific status if applicable
+    if ("behringer.x32.osc".equals(mappingString) && oscTransport != null) {
+      p.addProperty("osc_status", oscTransport.getConnectionStatus().name().toLowerCase());
+      String xinfoResponse = oscTransport.getLastXinfoResponse();
+      if (xinfoResponse != null) {
+        p.addProperty("xinfo_response", xinfoResponse);
+      }
+      p.addProperty("osc_host", oscHost);
+      p.addProperty("osc_port", oscPort);
+    }
+    
     ServerResponses.ack(session, requestId, p);
 
     return inOk && outOk && (profileLoaded || newMappings != null);
