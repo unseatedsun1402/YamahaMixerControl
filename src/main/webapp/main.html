@@ -24,6 +24,7 @@
         import { renderUiModel, setStripContexts } from './js/new-ui-renderer.js';
         import { applyControlUpdate } from './js/partial-update.js';
         import { buildViewRibbonFromModel } from './js/view-ribbon.js';
+        import { createMobileNavToggle, collapseMobileNav } from './js/mobile-nav.js';
         import { updateChannelStripName } from './js/utils/channel-name.js';
         import { DeskStatusWidget } from "./js/widgets/liveness.js";
         import { installAuthentication } from "./js/authentication.js";
@@ -132,6 +133,7 @@
 
         function loadBank(bankIndex) {
             window.currentBank = bankIndex;
+            collapseMobileNav(document.getElementById("bank-selector"));
             console.log("Loading bank", bankIndex);
 
             document.querySelectorAll("#bank-selector .bank-btn[data-bank-index]").forEach(button => {
@@ -187,6 +189,8 @@
                 document.getElementById("bank-selector");
 
             container.innerHTML = "";
+            container.classList.remove("mobile-expanded");
+            container.appendChild(createMobileNavToggle(container, "BANKS"));
 
             const modeControls = document.createElement("div");
             modeControls.className = "bank-mode-controls";
@@ -201,7 +205,10 @@
                 modeButton.textContent = label;
                 modeButton.dataset.domain = domain;
                 modeButton.setAttribute("aria-pressed", "false");
-                modeButton.addEventListener("click", selectMode);
+                modeButton.addEventListener("click", () => {
+                    collapseMobileNav(container);
+                    selectMode();
+                });
                 modeControls.appendChild(modeButton);
             }
             container.appendChild(modeControls);

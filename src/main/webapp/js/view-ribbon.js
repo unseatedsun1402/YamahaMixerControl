@@ -1,3 +1,5 @@
+import { createMobileNavToggle, collapseMobileNav } from "./mobile-nav.js";
+
 export function buildViewRibbonFromModel(
     model,
     handleSofSelection
@@ -11,8 +13,10 @@ export function buildViewRibbonFromModel(
     if (!panel) return;
 
     const deskStatusElement = document.getElementById("desk-status");
+    panel.classList.remove("mobile-expanded");
     panel.replaceChildren();
     if (deskStatusElement) panel.appendChild(deskStatusElement);
+    panel.appendChild(createMobileNavToggle(panel, "VIEWS"));
 
     let longFaders = false;
     try {
@@ -39,6 +43,7 @@ export function buildViewRibbonFromModel(
         } catch {
             // Long-fader mode remains active for this page session.
         }
+        collapseMobileNav(panel);
     });
     panel.appendChild(longFaderBtn);
 
@@ -137,6 +142,7 @@ export function buildViewRibbonFromModel(
                 handleSofSelection(
                     sendId.toLowerCase()
                 );
+                collapseMobileNav(panel);
             }
         );
 
