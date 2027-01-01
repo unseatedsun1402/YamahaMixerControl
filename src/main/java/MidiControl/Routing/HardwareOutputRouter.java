@@ -4,6 +4,7 @@ import MidiControl.Controls.CanonicalRegistry;
 import MidiControl.Controls.ControlInstance;
 import MidiControl.MidiDeviceManager.MidiIOManager;
 import MidiControl.MidiDeviceManager.TransportMode;
+import MidiControl.Osc.OscTransport;
 import java.util.List;
 import java.util.logging.Logger;
 
@@ -19,10 +20,15 @@ public class HardwareOutputRouter implements OutputRequestSender {
 
   private volatile CanonicalRegistry registry;
   private final MidiIOManager ioManager;
+  private volatile OscTransport oscTransport;
 
   public HardwareOutputRouter(CanonicalRegistry registry, MidiIOManager ioManager) {
     this.registry = registry;
     this.ioManager = ioManager;
+  }
+
+  public void setOscTransport(OscTransport oscTransport) {
+    this.oscTransport = oscTransport;
   }
 
   /** Apply a change to hardware using the currently selected transport mode. */
@@ -32,6 +38,13 @@ public class HardwareOutputRouter implements OutputRequestSender {
     ControlInstance ci = registry.resolveCanonicalId(canonicalId);
     if (ci == null) {
       logger.warning("Unknown canonicalId: " + canonicalId);
+      return;
+    }
+
+    if ("behringer.x32.osc".equals(registry.getDeskType())
+        && oscTransport != null
+        && oscTransport.isOpen()) {
+      oscTransport.sendControl(ci, newValue);
       return;
     }
 
@@ -62,6 +75,13 @@ public class HardwareOutputRouter implements OutputRequestSender {
 
     ControlInstance ci = registry.resolveCanonicalId(canonicalId);
     if (ci == null) throw new IllegalArgumentException("Unknown canonicalId: " + canonicalId);
+
+    if ("behringer.x32.osc".equals(registry.getDeskType())
+        && oscTransport != null
+        && oscTransport.isOpen()) {
+      oscTransport.sendControl(ci, ci.getValue());
+      return;
+    }
 
     byte[] msg = ci.getSysex().buildRequestMessage(ci.getIndex());
 

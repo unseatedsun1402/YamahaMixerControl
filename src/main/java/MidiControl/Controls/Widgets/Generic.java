@@ -25,7 +25,7 @@ public class Generic {
             ci.getMin(),
             ci.getMax(),
             ci.getValue(),
-            ci.getSysex().getDefault_value(),
+            ci.getDefaultValue(),
             ci.getGroup(),
             ci.getSubcontrol(),
             ci.getInstanceIndex(),
@@ -35,11 +35,15 @@ public class Generic {
             sendIndex,
             ci.getInstanceIndex());
 
-    if ("INPUT_ATTENUATION".equals(role)) {
+    control.unit = ci.getUnit();
+    control.unitMin = ci.getUnitMin();
+    control.unitMax = ci.getUnitMax();
+
+    if ("INPUT_ATTENUATION".equals(role) && control.unit == null) {
       control.unit = "dB";
       control.unitMin = ci.getMin() / 10.0;
       control.unitMax = ci.getMax() / 10.0;
-    } else if ("INPUT_HA_GAIN".equals(role)) {
+    } else if ("INPUT_HA_GAIN".equals(role) && control.unit == null) {
       control.unit = "dB";
       control.unitMin = -10.0;
       control.unitMax = 62.0;

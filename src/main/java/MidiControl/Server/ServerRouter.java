@@ -4,11 +4,14 @@ import MidiControl.Access.AccessPolicy;
 import MidiControl.ControlServer.GuiInputHandler;
 import MidiControl.Controls.CanonicalRegistry;
 import MidiControl.Controls.ControlInstance;
+import MidiControl.DeskDiscovery.DeskProfile;
+import MidiControl.DeskDiscovery.DeskProfileLoader;
 import MidiControl.MidiDeviceManager.CoalesceEngine;
 import MidiControl.MidiDeviceManager.MidiDeviceDTO;
 import MidiControl.MidiDeviceManager.MidiIOManager;
 import MidiControl.MidiDeviceManager.ServerSettings;
 import MidiControl.MidiDeviceManager.TransportMode;
+import MidiControl.Osc.OscTransport;
 import MidiControl.Routing.HardwareOutputRouter;
 import MidiControl.Routing.WebSocketEndpoint;
 import MidiControl.Server.EventStream.ServerEvents;
@@ -32,6 +35,7 @@ import com.google.gson.JsonArray;
 import com.google.gson.JsonElement;
 import com.google.gson.JsonObject;
 import jakarta.websocket.Session;
+import java.io.IOException;
 import java.util.LinkedHashMap;
 import java.util.LinkedHashSet;
 import java.util.List;
@@ -55,6 +59,7 @@ public class ServerRouter {
   private volatile CanonicalRegistry registry;
   private StateRehydrationService rehydrationService;
   private ServerSettings serverSettings = new ServerSettings();
+  private OscTransport oscTransport;
 
   private static final long TIMEOUT_MS = 10_000;
   private static final long METER_REFRESH_INTERVAL_NANOS =
@@ -406,6 +411,8 @@ public class ServerRouter {
     response.addProperty("outputDeviceId", serverSettings.getOutputDeviceIndex());
     response.addProperty("outputDeviceName", serverSettings.getOutputDeviceName());
     response.addProperty("consoleType", serverSettings.getConsoleName());
+    response.addProperty("oscHostAddress", serverSettings.getOscHostAddress());
+    response.addProperty("oscPort", serverSettings.getOscPort());
     response.addProperty("inputMidiChannel", serverSettings.getInputMidiChannel());
     response.addProperty("outputMidiChannel", serverSettings.getOutputMidiChannel());
     try {
@@ -490,8 +497,78 @@ public class ServerRouter {
         payload.has("preferNrpn") && payload.get("preferNrpn").getAsBoolean();
     ioManager.setTransportMode(preferNrpn ? TransportMode.NRPN : TransportMode.SYSEX);
 
-    boolean outOk = ioManager.trySetOutputDevice(newOutput);
-    boolean inOk = ioManager.trySetInputDevice(newInput);
+    boolean outOk;
+    boolean inOk;
+    boolean profileLoaded;
+    String oscHost = null;
+    int oscPort = 10023;
+    if ("behringer.x32.osc".equals(mappingString)) {
+      try {
+        DeskProfile profile =
+            DeskProfileLoader.loadFromResource("MidiControl/profiles/behringer_x32_osc.json");
+        this.registry.reloadProfile(profile);
+        outputRouter.setRegistry(registry);
+        oscHost =
+            payload.has("oscHostAddress")
+                ? payload.get("oscHostAddress").getAsString().trim()
+                : serverSettings.getOscHostAddress();
+        oscPort =
+            payload.has("oscPort")
+                ? payload.get("oscPort").getAsInt()
+                : serverSettings.getOscPort();
+        if (oscHost == null || oscHost.isBlank()) {
+          throw new IllegalArgumentException("OSC host address is required for X32");
+        }
+        if (oscTransport == null) {
+          oscTransport = new OscTransport(profile, registry);
+        } else {
+          oscTransport.close();
+          oscTransport.setRegistry(registry);
+        }
+        oscTransport.open(oscHost, oscPort);
+        
+        // Wait for /xinfo response to verify X32 is reachable
+        boolean verified = false;
+        try {
+          verified = oscTransport.waitForVerification(3000); // Wait up to 3 seconds
+        } catch (InterruptedException e) {
+          Thread.currentThread().interrupt();
+          verified = false;
+        }
+        
+        if (!verified) {
+          oscTransport.close();
+          throw new IOException("X32 not reachable - no /xinfo response received");
+        }
+        
+        outputRouter.setOscTransport(oscTransport);
+        profileLoaded = true;
+        inOk = true;
+        outOk = true;
+        
+        // Log successful connection
+        String xinfoResponse = oscTransport.getLastXinfoResponse();
+        logger.info("X32 OSC connection verified. /xinfo response: " + 
+                   (xinfoResponse != null ? xinfoResponse : "No details"));
+      } catch (IllegalArgumentException | IOException exception) {
+        profileLoaded = false;
+        inOk = false;
+        outOk = false;
+        logger.warning("Failed to load X32 OSC profile: " + exception.getMessage());
+        NotifyClients.publish(
+            ServerEvent.error(
+                "X32_CONNECTION", 
+                "X32 connection failed: " + exception.getMessage()));
+      }
+    } else {
+      if (oscTransport != null) {
+        oscTransport.close();
+      }
+      outputRouter.setOscTransport(null);
+      outOk = ioManager.trySetOutputDevice(newOutput);
+      inOk = ioManager.trySetInputDevice(newInput);
+      profileLoaded = false;
+    }
 
     if (safeprofile)
       ioManager.setThroughputProfile(
@@ -507,8 +584,13 @@ public class ServerRouter {
           MidiControl.MidiDeviceManager.MidiSendEngine.ThroughputProfile.SAFE_DIN);
 
     List<SysexMapping> newMappings =
-        SysexMappingLoader.loadMappingsFromResource(MappingFiles.getFilePathByKey(mappingString));
-    if (newMappings != null) {
+        "behringer.x32.osc".equals(mappingString)
+            ? null
+            : SysexMappingLoader.loadMappingsFromResource(MappingFiles.getFilePathByKey(mappingString));
+    if (profileLoaded) {
+      logger.info("X32 OSC desk profile loaded " + mappingString);
+      ServerEvents.registryChanged(mappingString, Long.toString(System.currentTimeMillis()));
+    } else if (newMappings != null) {
       this.registry.reloadMappings(newMappings, new SysexParser(newMappings), mappingString);
       outputRouter.setRegistry(registry);
       registry.setMidiChannel(inputMidiChannel, outputMidiChannel);
@@ -528,10 +610,22 @@ public class ServerRouter {
     JsonObject p = new JsonObject();
     p.addProperty("type", "apply-settings");
     p.addProperty("midi_status", (inOk && outOk) ? "ok" : "error");
-    p.addProperty("mapping_status", (newMappings != null) ? "ok" : "error");
+    p.addProperty("mapping_status", (profileLoaded || newMappings != null) ? "ok" : "error");
+    
+    // Add X32 specific status if applicable
+    if ("behringer.x32.osc".equals(mappingString) && oscTransport != null) {
+      p.addProperty("osc_status", oscTransport.getConnectionStatus().name().toLowerCase());
+      String xinfoResponse = oscTransport.getLastXinfoResponse();
+      if (xinfoResponse != null) {
+        p.addProperty("xinfo_response", xinfoResponse);
+      }
+      p.addProperty("osc_host", oscHost);
+      p.addProperty("osc_port", oscPort);
+    }
+    
     ServerResponses.ack(session, requestId, p);
 
-    return (inOk && outOk && (newMappings != null));
+    return inOk && outOk && (profileLoaded || newMappings != null);
   }
 
   private void handleTriggerRehydration(Session session, String requestId) {
@@ -578,6 +672,12 @@ public class ServerRouter {
               ? ioManager.getMidiOut().getDeviceInfo().getName()
               : "Unknown";
       serverSettings.newSettings(newInput, inputName, newOutput, outputName, consoleName);
+      if (payload.has("oscHostAddress")) {
+        serverSettings.setOscHostAddress(payload.get("oscHostAddress").getAsString().trim());
+      }
+      if (payload.has("oscPort")) {
+        serverSettings.setOscPort(payload.get("oscPort").getAsInt());
+      }
       serverSettings.setMidiChannels(inputMidiChannel, outputMidiChannel);
       serverSettings.setTransportMode(
           preferNrpn ? TransportMode.NRPN : TransportMode.SYSEX);
@@ -589,6 +689,8 @@ public class ServerRouter {
         response.addProperty("outputDeviceId", serverSettings.getOutputDeviceIndex());
         response.addProperty("outputDeviceName", serverSettings.getOutputDeviceName());
         response.addProperty("consoleType", serverSettings.getConsoleName());
+        response.addProperty("oscHostAddress", serverSettings.getOscHostAddress());
+        response.addProperty("oscPort", serverSettings.getOscPort());
         response.addProperty("inputMidiChannel", serverSettings.getInputMidiChannel());
         response.addProperty("outputMidiChannel", serverSettings.getOutputMidiChannel());
         response.addProperty("throughputProfile", ioManager.getThroughputProfile().name());

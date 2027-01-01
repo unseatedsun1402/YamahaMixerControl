@@ -1,0 +1,30 @@
+My recommendation is X32 as the active desk first: it expands the app to a much larger hardware family and establishes the OSC/profile foundation that a physical mirror target can later reuse.
+
+X32/M32 as the active desk is more valuable now. It broadens who can use the app, and establishes the OSC transport, desk profiles, and value conversions that a mirror feature could reuse.
+
+A physical mirror target is compelling, but narrower: it requires a supported source desk and adds synchronization concerns such as conflicting updates, feedback loops, and cross-desk value differences. I’d build active X32 support first, then add mirroring as a second use of the OSC profile and adapter.
+
+23:58
+•
+GPT-6 Luna • 2.4 credits
+•
+11s
+okay, what are the steps
+
+23:58
+I’ll lay this out as an implementation sequence with a test gate at every stage, keeping the first usable X32 slice small and preserving Yamaha behavior.
+
+Define the active X32 profile. Evolve the existing OSC JSON from UI-to-target bindings into a desk profile: canonical controls and ranges, channel counts, OSC addresses, read/write types, and value conversions. Start with channel on, fader, pan, sends, and EQ.
+Tests: Unit tests for profile validation, duplicate/ambiguous bindings, and index/range conversion. Functional test that a profile-built registry produces those controls in the existing UI.
+
+Make control definitions protocol-neutral. Separate canonical identity, range, units, and defaults from SysexMapping; keep Sysex and NRPN as optional bindings so Yamaha support remains intact.
+Tests: Unit tests for controls with and without Sysex and for value conversion. Functional regression tests proving existing Yamaha UI and MIDI control still work.
+
+Implement OSC encoding and transport. Add a focused UDP OSC adapter using an OSC library. Cover typed reads/writes and X32 identification; keep it separate from the MIDI output router.
+Tests: Unit tests for OSC messages, addresses, and codecs. Loopback functional tests against a fake X32 UDP endpoint for /info, reads, and writes.
+
+Make desk selection choose the active backend. Load the X32 profile and endpoint from settings; don’t run MIDI/Sysex discovery for an OSC desk. Preserve old settings defaults for Yamaha.
+Tests: Unit tests for settings and backend selection. Functional test that startup selects X32 without MIDI hardware and builds the expected UI.
+
+Add inbound state and feedback. Receive OSC responses and /xremote changes, decode them through the same profile, and update the UI. Renew /xremote within its 10-second lease; prevent updates from being echoed back as new writes.
+Tests: Unit tests for decoding, update routing, and loop prevention. Loopback functional tests for unsolicited updates and renewal behavior.

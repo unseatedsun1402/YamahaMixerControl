@@ -29,7 +29,7 @@ public class EQ {
             ci.getMin(),
             ci.getMax(),
             ci.getValue(),
-            ci.getSysex().getDefault_value(),
+            ci.getDefaultValue(),
             ci.getGroup(),
             ci.getSubcontrol(),
             ci.getInstanceIndex(),
@@ -39,9 +39,13 @@ public class EQ {
             null,
             ci.getInstanceIndex());
 
-    if (logicId.endsWith("G")) {
+    control.unit = ci.getUnit();
+    control.unitMin = ci.getUnitMin();
+    control.unitMax = ci.getUnitMax();
+
+    if (logicId.endsWith("G") && control.unit == null) {
       control.unit = "dB";
-      String comment = ci.getSysex().getComment();
+      String comment = ci.getSysex() == null ? null : ci.getSysex().getComment();
       if (comment != null) {
         Matcher gainRange = GAIN_RANGE_PATTERN.matcher(comment);
         if (gainRange.find()) {

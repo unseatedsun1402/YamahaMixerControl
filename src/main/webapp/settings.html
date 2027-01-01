@@ -114,7 +114,22 @@
                     <select id="console-type">
                         <option value="YAMAHA_01V96I">Yamaha 01V96i</option>
                         <option value="YAMAHA_M7CL">Yamaha M7CL</option>
+                        <option value="behringer.x32.osc">Behringer X32/M32 (OSC)</option>
                     </select>
+                </label>
+
+                <div id="osc-connection-status" class="connection-status" role="status" aria-live="polite" hidden>
+                    <div class="connection-status-icon"></div>
+                    <div class="connection-status-text"></div>
+                </div>
+
+                <label>
+                    X32/M32 IP Address
+                    <input id="osc-host-address" type="text" placeholder="192.168.1.50">
+                </label>
+                <label>
+                    OSC Port
+                    <input id="osc-port" type="number" min="1" max="65535" value="10023">
                 </label>
             </section>
 

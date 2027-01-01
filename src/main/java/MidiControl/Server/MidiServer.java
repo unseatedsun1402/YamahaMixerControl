@@ -17,6 +17,8 @@ import MidiControl.ControlServer.HardwareInputHandler;
 import MidiControl.Controls.CanonicalRegistry;
 import MidiControl.DeskDiscovery.DeskDiscovery;
 import MidiControl.DeskDiscovery.DeskDiscoveryResult;
+import MidiControl.DeskDiscovery.DeskProfile;
+import MidiControl.DeskDiscovery.DeskProfileLoader;
 import MidiControl.LivenessMonitor.DeviceLivenessMonitor;
 import MidiControl.MidiDeviceManager.MidiIOManager;
 import MidiControl.MidiDeviceManager.MidiTelemetry;
@@ -25,6 +27,7 @@ import MidiControl.NrpnUtils.NrpnMapping;
 import MidiControl.NrpnUtils.NrpnMappingLoader;
 import MidiControl.NrpnUtils.NrpnParser;
 import MidiControl.NrpnUtils.NrpnRegistry;
+import MidiControl.Osc.OscTransport;
 import MidiControl.Routing.WebSocketEndpoint;
 import MidiControl.Server.EventStream.EventObject;
 import MidiControl.Server.Protocol.ServerEventSerializer;
@@ -84,6 +87,7 @@ public class MidiServer implements Runnable, UiModelService {
 
   private static final Logger logger = Logger.getLogger(MidiServer.class.getName());
   private volatile MidiProcessingLoop processingLoop;
+  private OscTransport oscTransport;
 
   // 1. Default constructor (used by ServletContextListener)
   public MidiServer() {
@@ -294,6 +298,9 @@ public class MidiServer implements Runnable, UiModelService {
     linkedControlCoordinator.close();
     nameAssemblers.forEach(ChannelNameAssembler::shutdown);
     nameAssemblers.clear();
+    if (oscTransport != null) {
+      oscTransport.close();
+    }
     deviceManager.shutdown();
     if (processingLoop != null) {
       processingLoop.shutdown();
@@ -355,47 +362,67 @@ public class MidiServer implements Runnable, UiModelService {
           });
       processingThread.start();
 
-      deskDiscovery = new DeskDiscovery(deviceManager);
-      deskDiscovery.injectNewRegistry(canonicalRegistry);
-      DeskDiscoveryResult result = deskDiscovery.discoverDeskModel();
-
-      if (result != null) {
-        String deskModel = result.getModel();
-        logger.info(String.format("Detected valid desk %s", deskModel));
-        persistDiscoveredSettings(deskModel);
-
-        List<SysexMapping> discoveredMappings =
-            SysexMappingLoader.loadMappingsFromResource(MappingFiles.getFilePathByKey(deskModel));
-
-        int midi_channel = result.midiChannel();
-        if (midi_channel != 0) {
-          for (SysexMapping m : discoveredMappings) {
-            m.setDeviceNumber(midi_channel);
+      ServerSettings startupSettings = new ServerSettings();
+      if ("behringer.x32.osc".equals(startupSettings.getConsoleName())) {
+        DeskProfile x32Profile =
+            DeskProfileLoader.loadFromResource("MidiControl/profiles/behringer_x32_osc.json");
+        CanonicalRegistry x32Registry = new CanonicalRegistry(x32Profile);
+        onRegistryReloaded(x32Registry);
+        if (startupSettings.getOscHostAddress() != null
+            && !startupSettings.getOscHostAddress().isBlank()) {
+          oscTransport = new OscTransport(x32Profile, x32Registry);
+          try {
+            oscTransport.open(startupSettings.getOscHostAddress(), startupSettings.getOscPort());
+            serverRouter.getOutputRouter().setOscTransport(oscTransport);
+          } catch (java.io.IOException exception) {
+            logger.log(Level.WARNING, "Failed to open X32 OSC connection", exception);
           }
         }
-        logger.info(String.format("Desk operating on midi channel %d", midi_channel));
-        CanonicalRegistry newRegistry =
-            new CanonicalRegistry(discoveredMappings, new SysexParser(discoveredMappings));
-        newRegistry.setDeskType(result.getModel());
-        onRegistryReloaded(newRegistry);
-        logger.info("Starting liveness monitor");
-        livenessMonitor = new DeviceLivenessMonitor(deskDiscovery, newRegistry, this.deviceManager);
-        livenessMonitor.startMonitoring();
+        logger.info("Loaded saved desk profile " + x32Profile.profileId);
       } else {
-        String deskType = "YAMAHA_01V96I";
-        List<SysexMapping> defaultMappings =
-            SysexMappingLoader.loadMappingsFromResource(MappingFiles.getFilePathByKey(deskType));
-        CanonicalRegistry newRegistry =
-            new CanonicalRegistry(defaultMappings, new SysexParser(defaultMappings));
-        newRegistry.setDeskType(deskType);
-        onRegistryReloaded(newRegistry);
-        if (deviceManager.hasValidDevices()) {
-          persistDiscoveredSettings(deskType);
-        }
+        deskDiscovery = new DeskDiscovery(deviceManager);
+        deskDiscovery.injectNewRegistry(canonicalRegistry);
+        DeskDiscoveryResult result = deskDiscovery.discoverDeskModel();
 
-        logger.info(
-            "Discovery failed to detect a valid desk response on the midi system\n"
-                + String.format("fallback %s", deskType));
+        if (result != null) {
+          String deskModel = result.getModel();
+          logger.info(String.format("Detected valid desk %s", deskModel));
+          persistDiscoveredSettings(deskModel);
+
+          List<SysexMapping> discoveredMappings =
+              SysexMappingLoader.loadMappingsFromResource(MappingFiles.getFilePathByKey(deskModel));
+
+          int midi_channel = result.midiChannel();
+          if (midi_channel != 0) {
+            for (SysexMapping m : discoveredMappings) {
+              m.setDeviceNumber(midi_channel);
+            }
+          }
+          logger.info(String.format("Desk operating on midi channel %d", midi_channel));
+          CanonicalRegistry newRegistry =
+              new CanonicalRegistry(discoveredMappings, new SysexParser(discoveredMappings));
+          newRegistry.setDeskType(result.getModel());
+          onRegistryReloaded(newRegistry);
+          logger.info("Starting liveness monitor");
+          livenessMonitor =
+              new DeviceLivenessMonitor(deskDiscovery, newRegistry, this.deviceManager);
+          livenessMonitor.startMonitoring();
+        } else {
+          String deskType = "YAMAHA_01V96I";
+          List<SysexMapping> defaultMappings =
+              SysexMappingLoader.loadMappingsFromResource(MappingFiles.getFilePathByKey(deskType));
+          CanonicalRegistry newRegistry =
+              new CanonicalRegistry(defaultMappings, new SysexParser(defaultMappings));
+          newRegistry.setDeskType(deskType);
+          onRegistryReloaded(newRegistry);
+          if (deviceManager.hasValidDevices()) {
+            persistDiscoveredSettings(deskType);
+          }
+
+          logger.info(
+              "Discovery failed to detect a valid desk response on the midi system\n"
+                  + String.format("fallback %s", deskType));
+        }
       }
 
     } catch (Exception e) {

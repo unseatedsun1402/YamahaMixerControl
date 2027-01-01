@@ -29,6 +29,12 @@ public class ControlInstance {
   private int priority = 3;
   private int canonMax = 1;
   private int canonMin = 0;
+  private int defaultValue;
+  private int step = 1;
+  private String unit;
+  private Double unitMin;
+  private Double unitMax;
+  private String valueScale;
   private byte[] lastSysex = {};
   private Consumer<String> activityRecorder = ignored -> {};
   private final AtomicInteger pendingProbeResponses = new AtomicInteger();
@@ -49,8 +55,9 @@ public class ControlInstance {
     this.canonicalId = parent.getParentGroup().getName() + "." + parent.getName() + "." + index;
     if (sysex != null) {
       this.priority = sysex.priority;
-      this.canonMax = this.getMax();
-      this.canonMin = this.getMin();
+      this.canonMax = sysex.getMax_value();
+      this.canonMin = sysex.getMin_value();
+      this.defaultValue = sysex.getDefault_value();
     }
   }
 
@@ -62,9 +69,27 @@ public class ControlInstance {
     this.canonicalId = canonicalID;
     if (sysexMapping != null) {
       this.priority = sysex.priority;
-      this.canonMax = this.getMax();
-      this.canonMin = this.getMin();
+      this.canonMax = sysexMapping.getMax_value();
+      this.canonMin = sysexMapping.getMin_value();
+      this.defaultValue = sysexMapping.getDefault_value();
     }
+  }
+
+  public ControlInstance(SubControl parent, int index, CanonicalControlDefinition definition) {
+    this.parent = parent;
+    this.index = index;
+    this.sysexMapping = null;
+    this.nrpnMapping = null;
+    this.canonicalId = parent.getParentGroup().getName() + "." + parent.getName() + "." + index;
+    this.canonMin = definition.minValue;
+    this.canonMax = definition.maxValue;
+    this.defaultValue = definition.defaultValue;
+    this.value = this.defaultValue;
+    this.step = definition.step;
+    this.unit = definition.unit;
+    this.unitMin = definition.unitMin;
+    this.unitMax = definition.unitMax;
+    this.valueScale = definition.valueScale;
   }
 
   public byte getResolution() {
@@ -191,6 +216,30 @@ public class ControlInstance {
     return sysexMapping;
   }
 
+  public int getDefaultValue() {
+    return defaultValue;
+  }
+
+  public int getStep() {
+    return step;
+  }
+
+  public String getUnit() {
+    return unit;
+  }
+
+  public Double getUnitMin() {
+    return unitMin;
+  }
+
+  public Double getUnitMax() {
+    return unitMax;
+  }
+
+  public String getValueScale() {
+    return valueScale;
+  }
+
   public Optional<NrpnMapping> getNrpn() {
     return Optional.ofNullable(nrpnMapping);
   }
@@ -208,11 +257,17 @@ public class ControlInstance {
   }
 
   public List<byte[]> buildMidiRequest() {
+    if (sysexMapping == null) {
+      throw new IllegalStateException("Control has no SysEx request mapping: " + canonicalId);
+    }
     byte[] msg = sysexMapping.buildRequestMessage(this.index);
     return List.of(msg);
   }
 
   public List<byte[]> buildSysexChange(int val) {
+    if (sysexMapping == null) {
+      throw new IllegalStateException("Control has no SysEx change mapping: " + canonicalId);
+    }
     byte[] msg = sysexMapping.buildChangeMessage(val, this.index);
     return List.of(msg);
   }
@@ -226,17 +281,11 @@ public class ControlInstance {
   }
 
   public boolean hasChangeMapping() {
-    if (this.sysexMapping.getParameter_change_format() != null) {
-      return true;
-    }
-    return false;
+    return sysexMapping != null && sysexMapping.getParameter_change_format() != null;
   }
 
   public boolean hasRequestMapping() {
-    if (this.sysexMapping.getParameter_request_format() != null) {
-      return true;
-    }
-    return false;
+    return sysexMapping != null && sysexMapping.getParameter_request_format() != null;
   }
 
   public void setValue(int val) {
@@ -256,11 +305,11 @@ public class ControlInstance {
   }
 
   public int getMin() {
-    return sysexMapping.getMin_value();
+    return canonMin;
   }
 
   public int getMax() {
-    return sysexMapping.getMax_value();
+    return canonMax;
   }
 
   public void removeListener(ChannelNameAssembler channelNameAssembler) {

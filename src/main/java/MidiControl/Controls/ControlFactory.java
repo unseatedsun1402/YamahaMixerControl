@@ -1,5 +1,6 @@
 package MidiControl.Controls;
 
+import MidiControl.DeskDiscovery.DeskProfile;
 import MidiControl.SysexUtils.SysexMapping;
 import java.util.*;
 
@@ -36,6 +37,27 @@ public class ControlFactory {
         sub.addInstance(control);
       }
     }
+    return groups;
+  }
+
+  public static Map<String, ControlGroup> fromDeskProfile(DeskProfile profile) {
+    Map<String, ControlGroup> groups = new HashMap<>();
+
+    for (CanonicalControlDefinition definition : profile.canonicalControls) {
+      ControlGroup group = groups.computeIfAbsent(definition.group, ControlGroup::new);
+      for (String subcontrolName : definition.expandSubcontrols()) {
+        if (group.getSubcontrol(subcontrolName) != null) {
+          throw new IllegalArgumentException(
+              "Duplicate canonical subcontrol: " + definition.group + "." + subcontrolName);
+        }
+        SubControl subcontrol = new SubControl(group, subcontrolName);
+        group.addSubcontrol(subcontrol);
+        for (int instanceIndex = 0; instanceIndex < definition.instanceCount; instanceIndex++) {
+          subcontrol.addInstance(new ControlInstance(subcontrol, instanceIndex, definition));
+        }
+      }
+    }
+
     return groups;
   }
 }

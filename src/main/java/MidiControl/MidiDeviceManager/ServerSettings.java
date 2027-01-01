@@ -29,6 +29,8 @@ public class ServerSettings implements Settings {
   public String consoleMappingsPath;
   private String consoleName;
   public String preferredHostAddress;
+  public String oscHostAddress;
+  public int oscPort = 10023;
   public int inputMidiChannel = -1;
   public int outputMidiChannel = -1;
   public String transportMode = TransportMode.SYSEX.name();
@@ -105,6 +107,8 @@ public class ServerSettings implements Settings {
       outputDeviceName = null;
       consoleName = null;
       preferredHostAddress = null;
+      oscHostAddress = null;
+      oscPort = 10023;
       consoleMappingsPath = null;
       inputMidiChannel = -1;
       outputMidiChannel = -1;
@@ -164,6 +168,11 @@ public class ServerSettings implements Settings {
             loadedSettings.has("preferredHostAddress")
                 ? loadedSettings.get("preferredHostAddress").getAsString()
                 : null;
+        oscHostAddress =
+            loadedSettings.has("oscHostAddress")
+                ? loadedSettings.get("oscHostAddress").getAsString()
+                : null;
+        oscPort = loadedSettings.has("oscPort") ? loadedSettings.get("oscPort").getAsInt() : 10023;
 
         consoleMappingsPath =
             loadedSettings.has("consoleMappingsPath")
@@ -221,6 +230,22 @@ public class ServerSettings implements Settings {
     return (this.consoleName != null) ? this.consoleName : "empty";
   }
 
+  public String getOscHostAddress() {
+    return oscHostAddress;
+  }
+
+  public int getOscPort() {
+    return oscPort;
+  }
+
+  public void setOscHostAddress(String oscHostAddress) {
+    this.oscHostAddress = oscHostAddress;
+  }
+
+  public void setOscPort(int oscPort) {
+    this.oscPort = oscPort;
+  }
+
   public String getPreferredHostAddress() {
     return preferredHostAddress;
   }
@@ -273,10 +298,15 @@ public class ServerSettings implements Settings {
     this.outputDeviceIndex = outputIndex;
     this.outputDeviceName = outputName;
     this.consoleName = consoleName;
-    String path =
-        (MappingFiles.getFilePathByKey(consoleName) != null)
-            ? MappingFiles.getFilePathByKey(consoleName)
-            : "empty";
+    String path;
+    if ("behringer.x32.osc".equals(consoleName)) {
+      path = "MidiControl/profiles/behringer_x32_osc.json";
+    } else {
+      path =
+          (MappingFiles.getFilePathByKey(consoleName) != null)
+              ? MappingFiles.getFilePathByKey(consoleName)
+              : "empty";
+    }
     this.consoleMappingsPath = path;
   }
 
@@ -371,6 +401,10 @@ public class ServerSettings implements Settings {
     if (preferredHostAddress != null) {
       json.addProperty("preferredHostAddress", preferredHostAddress);
     }
+    if (oscHostAddress != null) {
+      json.addProperty("oscHostAddress", oscHostAddress);
+    }
+    json.addProperty("oscPort", oscPort);
     json.addProperty("inputMidiChannel", inputMidiChannel);
     json.addProperty("outputMidiChannel", outputMidiChannel);
     json.addProperty("transportMode", transportMode);

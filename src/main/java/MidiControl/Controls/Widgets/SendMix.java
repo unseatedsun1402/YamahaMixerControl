@@ -32,7 +32,7 @@ public class SendMix {
         ci.getMin(),
         ci.getMax(),
         ci.getValue(),
-        ci.getSysex().getDefault_value(),
+        ci.getDefaultValue(),
         ci.getGroup(),
         ci.getSubcontrol(),
         ci.getInstanceIndex(),

@@ -301,11 +301,25 @@ document.getElementById("apply-settings").addEventListener("click", () => {
     showStatus("Authenticate before applying settings");
     return;
   }
+  
+  const consoleType = document.getElementById("console-type").value;
+  const isOsc = consoleType === "behringer.x32.osc";
+  
+  if (isOsc) {
+    const oscHostAddress = document.getElementById("osc-host-address").value.trim();
+    if (!oscHostAddress) {
+      showStatus("Enter X32 IP address");
+      return;
+    }
+    updateOscStatus("connecting", "Connecting to X32...");
+  }
+  
   const inputDeviceId = parseInt(document.getElementById("midi-input-device").value, 10);
   const outputDeviceId = parseInt(document.getElementById("midi-output-device").value, 10);
-  const consoleType = document.getElementById("console-type").value;
   const inputMidiChannel = document.getElementById("input-channel").value;
   const outputMidiChannel = parseInt(document.getElementById("output-channel").value, 10);
+  const oscHostAddress = document.getElementById("osc-host-address").value.trim();
+  const oscPort = parseInt(document.getElementById("osc-port").value, 10);
 
   const settings = {
     inputDeviceId,
@@ -316,11 +330,18 @@ document.getElementById("apply-settings").addEventListener("click", () => {
     safeprofile: document.getElementById("safe-profile").checked,
     mainprofile: document.getElementById("main-profile").checked,
     highprofile: document.getElementById("high-profile").checked,
-    preferNrpn: document.getElementById("prefer-nrpn").checked
+    preferNrpn: document.getElementById("prefer-nrpn").checked,
+    oscHostAddress,
+    oscPort
   };
 
   ws.applyMidiSettings(settings);
-  showStatus("Settings applied");
+  
+  if (isOsc) {
+    showStatus("Connecting to X32...");
+  } else {
+    showStatus("Settings applied");
+  }
 });
 
 document.getElementById("save-settings").addEventListener("click", () => {
@@ -333,6 +354,8 @@ document.getElementById("save-settings").addEventListener("click", () => {
   const consoleType = document.getElementById("console-type").value;
   const inputMidiChannel = document.getElementById("input-channel").value;
   const outputMidiChannel = parseInt(document.getElementById("output-channel").value, 10);
+  const oscHostAddress = document.getElementById("osc-host-address").value.trim();
+  const oscPort = parseInt(document.getElementById("osc-port").value, 10);
 
   const settings = {
     inputDeviceId,
@@ -343,7 +366,9 @@ document.getElementById("save-settings").addEventListener("click", () => {
     safeprofile: document.getElementById("safe-profile").checked,
     mainprofile: document.getElementById("main-profile").checked,
     highprofile: document.getElementById("high-profile").checked,
-    preferNrpn: document.getElementById("prefer-nrpn").checked
+    preferNrpn: document.getElementById("prefer-nrpn").checked,
+    oscHostAddress,
+    oscPort
   };
 
   ws.saveMidiSettings(settings);
@@ -395,6 +420,8 @@ function loadCurrentSettings(payload) {
   currentSettings.inputDeviceId = payload.inputDeviceId !== undefined ? payload.inputDeviceId : -1;
   currentSettings.outputDeviceId = payload.outputDeviceId !== undefined ? payload.outputDeviceId : -1;
   currentSettings.consoleType = payload.consoleType || "empty";
+  currentSettings.oscHostAddress = payload.oscHostAddress || "";
+  currentSettings.oscPort = payload.oscPort || 10023;
   currentSettings.throughputProfile = payload.throughputProfile || "SAFE_DIN";
   currentSettings.inputMidiChannel =
       payload.inputMidiChannel !== undefined ? payload.inputMidiChannel : -1;
@@ -417,6 +444,8 @@ function loadCurrentSettings(payload) {
   if (currentSettings.consoleType !== "empty" && consoleSelect) {
     consoleSelect.value = currentSettings.consoleType;
   }
+  document.getElementById("osc-host-address").value = currentSettings.oscHostAddress;
+  document.getElementById("osc-port").value = String(currentSettings.oscPort);
 
     document.getElementById("input-channel").value =
       currentSettings.inputMidiChannel < 0
