@@ -254,6 +254,31 @@ public class ServerRouterTest {
     }
 
     @Test
+    void testApplyAndSaveMidiSettingsRejectNullDeviceIds() {
+        Env env = makeEnv();
+        String nullDeviceIds =
+            "\"inputDeviceId\":null,\"outputDeviceId\":null,\"consoleType\":\"YAMAHA_M7CL\"";
+
+        env.router.handleMessage(env.session, """
+            {"requestId":"apply","type":"apply-midi-settings","payload":{%s}}
+        """.formatted(nullDeviceIds));
+
+        assertEquals("error", typeOf(env.session.lastSent));
+        assertEquals(
+            "INVALID_MIDI_SETTINGS", payloadOf(env.session.lastSent).get("code").getAsString());
+        assertEquals(-1, env.io.lastSetIndex, "Invalid IDs must not change MIDI devices");
+
+        env.router.handleMessage(env.session, """
+            {"requestId":"save","type":"save-midi-settings","payload":{%s}}
+        """.formatted(nullDeviceIds));
+
+        assertEquals("error", typeOf(env.session.lastSent));
+        assertEquals(
+            "INVALID_MIDI_SETTINGS", payloadOf(env.session.lastSent).get("code").getAsString());
+        assertEquals(-1, env.io.lastSetIndex, "Invalid IDs must not change MIDI devices");
+    }
+
+    @Test
     void testSetMidiDeviceSuccess() {
         Env env = makeEnv();
         env.io.setResult = true;

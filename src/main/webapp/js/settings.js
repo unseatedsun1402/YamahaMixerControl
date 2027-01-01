@@ -177,6 +177,13 @@ ws.on("ack", (payload) => {
   if (payload?.accessPolicyError) {
     renderAccessPolicyError(payload.accessPolicyError);
   }
+  if (payload?.type === "apply-settings"
+      && (payload.midi_status !== "ok" || payload.mapping_status !== "ok")) {
+    showStatus(
+      payload.midi_status !== "ok"
+        ? "Unable to open the selected MIDI devices. Check the device selection and try again."
+        : "Unable to load the selected mixer mapping.");
+  }
 });
 
 ws.on("error", payload => {
@@ -185,6 +192,8 @@ ws.on("error", payload => {
     renderAccessPolicyError(payload.message || "Unable to load mix access PINs.");
   } else if (payload?.code === "ACCESS_DENIED") {
     showStatus(payload.message || "Only power users can change mix PINs.");
+  } else if (payload?.code === "INVALID_MIDI_SETTINGS") {
+    showStatus(payload.message || "Select valid MIDI input and output devices.");
   }
 });
 
@@ -303,6 +312,10 @@ document.getElementById("apply-settings").addEventListener("click", () => {
   }
   const inputDeviceId = parseInt(document.getElementById("midi-input-device").value, 10);
   const outputDeviceId = parseInt(document.getElementById("midi-output-device").value, 10);
+  if (!Number.isInteger(inputDeviceId) || !Number.isInteger(outputDeviceId)) {
+    showStatus("Select valid MIDI input and output devices before applying settings");
+    return;
+  }
   const consoleType = document.getElementById("console-type").value;
   const inputMidiChannel = document.getElementById("input-channel").value;
   const outputMidiChannel = parseInt(document.getElementById("output-channel").value, 10);
@@ -330,6 +343,10 @@ document.getElementById("save-settings").addEventListener("click", () => {
   }
   const inputDeviceId = parseInt(document.getElementById("midi-input-device").value, 10);
   const outputDeviceId = parseInt(document.getElementById("midi-output-device").value, 10);
+  if (!Number.isInteger(inputDeviceId) || !Number.isInteger(outputDeviceId)) {
+    showStatus("Select valid MIDI input and output devices before saving settings");
+    return;
+  }
   const consoleType = document.getElementById("console-type").value;
   const inputMidiChannel = document.getElementById("input-channel").value;
   const outputMidiChannel = parseInt(document.getElementById("output-channel").value, 10);
