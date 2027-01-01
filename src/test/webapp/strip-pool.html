@@ -328,22 +328,52 @@
             `landscape advanced button is too large: ${mobileAdvanced.width}x${mobileAdvanced.height}`);
         check(viewToggle && bankToggle &&
             getComputedStyle(viewToggle).display !== "none" &&
-            getComputedStyle(bankToggle).display !== "none",
+            getComputedStyle(bankToggle).display !== "none" &&
+            viewToggle.textContent === "VIEWS |" &&
+            bankToggle.textContent === "BANKS |",
             "landscape navigation disclosure buttons are missing");
         viewToggle.click();
         check(viewToggle.getAttribute("aria-expanded") === "true" &&
+            viewToggle.classList.contains("active") &&
+            viewToggle.textContent.includes("▾") &&
+            doc.getElementById("ui-root").classList.contains("mobile-view-expanded") &&
+            getComputedStyle(doc.getElementById("bank-selector")).display === "none" &&
+            doc.getElementById("view-ribbon").getBoundingClientRect().width >= 800 &&
             doc.querySelector("#view-ribbon .page-nav-link").getBoundingClientRect().height >= 40,
-            "expanded view navigation does not show full-size links");
+            "expanded view navigation does not use the full header width");
         viewToggle.click();
         check(viewToggle.getAttribute("aria-expanded") === "false" &&
+            viewToggle.textContent.endsWith("|") &&
+            !doc.getElementById("ui-root").classList.contains("mobile-view-expanded") &&
+            getComputedStyle(doc.getElementById("bank-selector")).display !== "none" &&
             getComputedStyle(doc.querySelector("#view-ribbon .page-nav-link")).display === "none",
             "collapsed view navigation still shows inactive links");
         bankToggle.click();
+        const dcaMode = doc.querySelector("#bank-selector .bank-mode-btn[data-domain='dca']");
+        const bankDivider = doc.querySelector("#bank-selector .bank-selector-divider");
+        const firstBank = doc.querySelector("#bank-selector .bank-btn");
         check(bankToggle.getAttribute("aria-expanded") === "true" &&
+            bankToggle.classList.contains("active") &&
+            bankToggle.textContent.includes("▾") &&
+            doc.getElementById("ui-root").classList.contains("mobile-bank-expanded") &&
+            getComputedStyle(doc.getElementById("view-ribbon")).display !== "none" &&
+            getComputedStyle(doc.getElementById("desk-status")).display !== "none" &&
+            doc.getElementById("view-ribbon").getBoundingClientRect().width <= 68 &&
+            doc.getElementById("desk-status").getBoundingClientRect().left <= 2 &&
+            doc.getElementById("desk-status").getBoundingClientRect().width <= 68 &&
+            doc.getElementById("bank-selector").getBoundingClientRect().left >=
+                doc.getElementById("desk-status").getBoundingClientRect().right - 2 &&
+            doc.getElementById("bank-selector").getBoundingClientRect().width >= 760 &&
+            dcaMode && bankDivider && firstBank &&
+            dcaMode.getBoundingClientRect().right <= bankDivider.getBoundingClientRect().left + 2 &&
+            bankDivider.getBoundingClientRect().right <= firstBank.getBoundingClientRect().left + 2 &&
             doc.querySelector("#bank-selector .bank-btn").getBoundingClientRect().height >= 40,
-            "expanded bank navigation does not show full-size buttons");
+            "expanded bank navigation overlaps the status or its mode and bank tabs");
         bankToggle.click();
-        check(bankToggle.getAttribute("aria-expanded") === "false",
+        check(bankToggle.getAttribute("aria-expanded") === "false" &&
+            bankToggle.textContent.endsWith("|") &&
+            !doc.getElementById("ui-root").classList.contains("mobile-bank-expanded") &&
+            getComputedStyle(doc.getElementById("view-ribbon")).display !== "none",
             "bank navigation did not collapse");
         const longFadersButton = doc.querySelector("#view-ribbon .long-faders-btn");
         const wasLongFaders = doc.body.classList.contains("long-faders");

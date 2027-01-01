@@ -189,7 +189,7 @@
                 document.getElementById("bank-selector");
 
             container.innerHTML = "";
-            container.classList.remove("mobile-expanded");
+            collapseMobileNav(container);
             container.appendChild(createMobileNavToggle(container, "BANKS"));
 
             const modeControls = document.createElement("div");
