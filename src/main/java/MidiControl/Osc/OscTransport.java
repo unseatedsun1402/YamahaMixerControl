@@ -24,6 +24,8 @@ import java.util.regex.Pattern;
 
 public final class OscTransport implements AutoCloseable {
   private static final Logger logger = Logger.getLogger(OscTransport.class.getName());
+  private static final Pattern ADDRESS_PLACEHOLDER =
+      Pattern.compile("\\{([A-Za-z][A-Za-z0-9_]*)\\}");
 
   private final DeskProfile profile;
   private volatile CanonicalRegistry registry;
@@ -184,6 +186,31 @@ public final class OscTransport implements AutoCloseable {
       }
     } catch (IOException exception) {
       logger.log(Level.WARNING, "Failed to send OSC control " + canonicalId, exception);
+    }
+  }
+
+  public void requestControl(ControlInstance control) {
+    if (!isOpen()) {
+      return;
+    }
+
+    JsonObject binding = findBinding(control.getCanonicalId());
+    if (binding == null) {
+      logger.warning("No OSC binding for requested control " + control.getCanonicalId());
+      return;
+    }
+
+    AddressValues addressValues = resolveAddress(binding, control.getCanonicalId());
+    if (addressValues == null) {
+      logger.warning("Could not resolve OSC read address for " + control.getCanonicalId());
+      return;
+    }
+
+    try {
+      sendMessage(addressValues.address, List.of());
+    } catch (IOException exception) {
+      logger.log(
+          Level.WARNING, "Failed to request OSC control " + control.getCanonicalId(), exception);
     }
   }
 

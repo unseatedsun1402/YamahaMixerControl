@@ -56,8 +56,7 @@ class OscTransportTest {
     DeskProfile profile = DeskProfileLoader.loadFromResource(PROFILE);
     CanonicalRegistry registry = new CanonicalRegistry(profile);
 
-    try (DatagramSocket fakeX32 =
-            new DatagramSocket(0, InetAddress.getByName("127.0.0.1"));
+    try (DatagramSocket fakeX32 = new DatagramSocket(0, InetAddress.getByName("127.0.0.1"));
         OscTransport transport = new OscTransport(profile, registry)) {
       fakeX32.setSoTimeout(1000);
       transport.open("127.0.0.1", fakeX32.getLocalPort());
@@ -97,6 +96,35 @@ class OscTransportTest {
           100,
           "/ch/08/eq/2/f",
           "f");
+    }
+  }
+
+  @Test
+  void requestsAControlValueWithoutSendingAWriteArgument() throws IOException {
+    DeskProfile profile = DeskProfileLoader.loadFromResource(PROFILE);
+    CanonicalRegistry registry = new CanonicalRegistry(profile);
+    ControlInstance fader = registry.resolveCanonicalId("kInputFader.kFader.0");
+
+    try (DatagramSocket fakeX32 = new DatagramSocket(0, InetAddress.getByName("127.0.0.1"));
+        OscTransport transport = new OscTransport(profile, registry)) {
+      fakeX32.setSoTimeout(1000);
+      transport.open("127.0.0.1", fakeX32.getLocalPort());
+      transport.requestControl(fader);
+
+      while (true) {
+        byte[] buffer = new byte[512];
+        DatagramPacket datagram = new DatagramPacket(buffer, buffer.length);
+        fakeX32.receive(datagram);
+        OscTransport.DecodedPacket packet =
+            OscTransport.decodePacketBytes(datagram.getData(), datagram.getLength());
+        if ("/xinfo".equals(packet.address) || "/xremote".equals(packet.address)) {
+          continue;
+        }
+
+        assertEquals("/ch/01/mix/fader", packet.address);
+        assertTrue(packet.arguments.isEmpty());
+        return;
+      }
     }
   }
 

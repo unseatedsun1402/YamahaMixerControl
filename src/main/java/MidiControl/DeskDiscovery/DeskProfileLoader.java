@@ -123,7 +123,8 @@ public final class DeskProfileLoader {
       String canonicalIdTemplate = binding.get("canonicalIdTemplate").getAsString();
       String address = binding.get("addressTemplate").getAsString();
       if (canonicalIdTemplate.isBlank()) {
-        throw new IllegalArgumentException("Canonical ID template is required in OSC binding " + id);
+        throw new IllegalArgumentException(
+            "Canonical ID template is required in OSC binding " + id);
       }
       if (!bindingIds.add(id)) {
         throw new IllegalArgumentException("Duplicate OSC binding id: " + id);

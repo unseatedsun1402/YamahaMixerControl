@@ -79,7 +79,7 @@ public class HardwareOutputRouter implements OutputRequestSender {
     if ("behringer.x32.osc".equals(registry.getDeskType())
         && oscTransport != null
         && oscTransport.isOpen()) {
-      oscTransport.sendControl(ci, ci.getValue());
+      oscTransport.requestControl(ci);
       return;
     }
 

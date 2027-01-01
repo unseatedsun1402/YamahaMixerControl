@@ -74,6 +74,7 @@ class SimpleOscTest {
               "bindings": [
                 {
                   "id": "input.channel.on",
+                  "canonicalIdTemplate": "kInputOn.kChannelOn.{channel}",
                   "selector": {
                     "viewTypes": ["channel-detail-view"],
                     "uiGroup": "input.control",
