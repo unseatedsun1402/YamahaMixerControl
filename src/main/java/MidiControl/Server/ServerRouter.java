@@ -457,6 +457,7 @@ public class ServerRouter {
 
   private int parseInputMidiChannel(JsonObject payload) {
     if (!payload.has("inputMidiChannel")) return -1;
+    if (payload.get("inputMidiChannel").isJsonNull()) return -1;
     com.google.gson.JsonPrimitive value =
         payload.get("inputMidiChannel").getAsJsonPrimitive();
     if (value.isString()) {
@@ -472,17 +473,47 @@ public class ServerRouter {
     return channel < 0 ? -1 : channel;
   }
 
+  private Integer parseMidiDeviceIndex(JsonObject payload, String key) {
+    JsonElement value = payload.get(key);
+    if (value == null || value.isJsonNull() || !value.isJsonPrimitive()) return null;
+    try {
+      return value.getAsInt();
+    } catch (NumberFormatException e) {
+      return null;
+    }
+  }
+
+  private boolean requireMidiDeviceIndices(
+      Session session, String requestId, JsonObject payload) {
+    if (parseMidiDeviceIndex(payload, "inputDeviceId") != null
+        && parseMidiDeviceIndex(payload, "outputDeviceId") != null) {
+      return true;
+    }
+    ServerResponses.error(
+        session,
+        requestId,
+        "INVALID_MIDI_SETTINGS",
+        "Select valid MIDI input and output devices before applying settings.");
+    logger.warning("Rejected MIDI settings with missing or invalid device IDs: " + payload);
+    return false;
+  }
+
   private boolean handleApplyMidiSettings(Session session, String requestId, JsonObject payload) {
     if (!requirePowerUser(session, requestId, "apply MIDI settings")) {
       return false;
     }
+    if (!requireMidiDeviceIndices(session, requestId, payload)) {
+      return false;
+    }
     logger.info("Applying new settings " + payload.toString());
-    int newInput = payload.get("inputDeviceId").getAsInt();
-    int newOutput = payload.get("outputDeviceId").getAsInt();
+    int newInput = parseMidiDeviceIndex(payload, "inputDeviceId");
+    int newOutput = parseMidiDeviceIndex(payload, "outputDeviceId");
     String mappingString = payload.get("consoleType").getAsString();
     int inputMidiChannel = parseInputMidiChannel(payload);
     int outputMidiChannel =
-        payload.has("outputMidiChannel") ? payload.get("outputMidiChannel").getAsInt() : -1;
+        payload.has("outputMidiChannel") && !payload.get("outputMidiChannel").isJsonNull()
+            ? payload.get("outputMidiChannel").getAsInt()
+            : -1;
     boolean safeprofile = payload.has("safeprofile") && payload.get("safeprofile").getAsBoolean();
     boolean mainprofile = payload.has("mainprofile") && payload.get("mainprofile").getAsBoolean();
     boolean highprofile = payload.has("highprofile") && payload.get("highprofile").getAsBoolean();
@@ -558,13 +589,18 @@ public class ServerRouter {
     if (!requirePowerUser(session, requestId, "save MIDI settings")) {
       return;
     }
+    if (!requireMidiDeviceIndices(session, requestId, payload)) {
+      return;
+    }
     logger.info("Saving settings " + payload.toString());
-    int newInput = payload.get("inputDeviceId").getAsInt();
-    int newOutput = payload.get("outputDeviceId").getAsInt();
+    int newInput = parseMidiDeviceIndex(payload, "inputDeviceId");
+    int newOutput = parseMidiDeviceIndex(payload, "outputDeviceId");
     String consoleName = payload.get("consoleType").getAsString();
     int inputMidiChannel = parseInputMidiChannel(payload);
     int outputMidiChannel =
-        payload.has("outputMidiChannel") ? payload.get("outputMidiChannel").getAsInt() : -1;
+        payload.has("outputMidiChannel") && !payload.get("outputMidiChannel").isJsonNull()
+            ? payload.get("outputMidiChannel").getAsInt()
+            : -1;
     boolean preferNrpn =
         payload.has("preferNrpn") && payload.get("preferNrpn").getAsBoolean();
 
