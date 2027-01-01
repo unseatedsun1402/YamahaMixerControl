@@ -298,11 +298,92 @@
             doc.body.classList.toggle("long-faders", longFaders);
             const track = faderTrack.getBoundingClientRect();
             const fader = firstFader.getBoundingClientRect();
-            check(fader.height <= 60 && fader.width > 100 && track.width >= fader.width - 2,
-                `landscape strip ${longFaders ? "long" : "normal"} fader is not horizontal: ` +
+            check(fader.width <= 80 && fader.height > 100 && track.height >= fader.height - 2,
+                `landscape strip ${longFaders ? "long" : "normal"} fader is not vertical: ` +
                 `${fader.width}x${fader.height}`);
         }
         doc.body.classList.remove("long-faders");
+        const mobileNavigation = doc.getElementById("bank-selector").getBoundingClientRect();
+        const mobileViewNavigation = doc.getElementById("view-ribbon").getBoundingClientRect();
+        const mobileStrips = doc.getElementById("strip-container").getBoundingClientRect();
+        const mobileStrip = firstStrip.getBoundingClientRect();
+        const mobileKnob = firstKnob.getBoundingClientRect();
+        const mobileKnobScroll = firstStrip.querySelector(".strip-scroll-area").getBoundingClientRect();
+        const mobileAdvanced = firstStrip.querySelector(".channel-edit-btn").getBoundingClientRect();
+        const viewToggle = doc.querySelector("#view-ribbon .mobile-nav-toggle");
+        const bankToggle = doc.querySelector("#bank-selector .mobile-nav-toggle");
+        check(mobileNavigation.left >= mobileViewNavigation.right - 2 &&
+            mobileNavigation.right >= 800 &&
+            mobileNavigation.top === mobileViewNavigation.top &&
+            mobileNavigation.bottom <= mobileStrips.top,
+            "landscape navigation is not sharing the top row");
+        check(mobileStrip.width >= 150 && mobileStrip.width <= 190,
+            `landscape strips are outside the target width: ${mobileStrip.width}`);
+        check(mobileKnob.width <= 48 && mobileKnob.height <= 48,
+            `landscape knobs are too large: ${mobileKnob.width}x${mobileKnob.height}`);
+        check(mobileKnob.top >= mobileKnobScroll.top &&
+            mobileKnob.bottom <= mobileKnobScroll.bottom,
+            "landscape send knobs are clipped from the strip");
+        check(mobileAdvanced.width <= 44 && mobileAdvanced.height <= 30,
+            `landscape advanced button is too large: ${mobileAdvanced.width}x${mobileAdvanced.height}`);
+        check(viewToggle && bankToggle &&
+            getComputedStyle(viewToggle).display !== "none" &&
+            getComputedStyle(bankToggle).display !== "none",
+            "landscape navigation disclosure buttons are missing");
+        viewToggle.click();
+        check(viewToggle.getAttribute("aria-expanded") === "true" &&
+            doc.querySelector("#view-ribbon .page-nav-link").getBoundingClientRect().height >= 40,
+            "expanded view navigation does not show full-size links");
+        viewToggle.click();
+        check(viewToggle.getAttribute("aria-expanded") === "false" &&
+            getComputedStyle(doc.querySelector("#view-ribbon .page-nav-link")).display === "none",
+            "collapsed view navigation still shows inactive links");
+        bankToggle.click();
+        check(bankToggle.getAttribute("aria-expanded") === "true" &&
+            doc.querySelector("#bank-selector .bank-btn").getBoundingClientRect().height >= 40,
+            "expanded bank navigation does not show full-size buttons");
+        bankToggle.click();
+        check(bankToggle.getAttribute("aria-expanded") === "false",
+            "bank navigation did not collapse");
+        const longFadersButton = doc.querySelector("#view-ribbon .long-faders-btn");
+        const wasLongFaders = doc.body.classList.contains("long-faders");
+        if (wasLongFaders) {
+            viewToggle.click();
+            longFadersButton.click();
+        }
+        viewToggle.click();
+        longFadersButton.click();
+        check(viewToggle.getAttribute("aria-expanded") === "false" &&
+            doc.body.classList.contains("long-faders") &&
+            getComputedStyle(longFadersButton).display === "none",
+            "long-fader selection did not collapse view navigation");
+        viewToggle.click();
+        longFadersButton.click();
+        if (wasLongFaders) {
+            viewToggle.click();
+            longFadersButton.click();
+        }
+        const faderInput = firstFader.querySelector('input[type="range"]');
+        firstFader.setPointerCapture = () => {};
+        firstFader.getBoundingClientRect = () => ({ top: 0, height: 200, left: 0, width: 60 });
+        firstFader.dispatchEvent(new PointerEvent("pointerdown", {
+            pointerId: 11, clientY: 25, clientX: 0
+        }));
+        firstFader.dispatchEvent(new PointerEvent("pointerup", {
+            pointerId: 11, clientY: 25, clientX: 0
+        }));
+        check(Number(faderInput.value) > 40,
+            "landscape fader drag did not use the vertical track position");
+        faderInput.value = "40";
+        firstFader.getBoundingClientRect = () => ({ top: 0, height: 60, left: 0, width: 200 });
+        firstFader.dispatchEvent(new PointerEvent("pointerdown", {
+            pointerId: 12, clientY: 0, clientX: 150
+        }));
+        firstFader.dispatchEvent(new PointerEvent("pointerup", {
+            pointerId: 12, clientY: 0, clientX: 150
+        }));
+        check(Number(faderInput.value) > 40,
+            "horizontal fader drag did not use the horizontal track position");
         frame.style.width = "2560px";
         frame.style.height = "1440px";
         firstFader.setPointerCapture = () => {};

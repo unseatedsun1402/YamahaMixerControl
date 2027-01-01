@@ -2,9 +2,6 @@ import { canonicalIdFor } from "../utils/canonical.js";
 import { classifyControl } from "../utils/classify.js";
 import { getControlValueLabel } from "../utils/value-label.js";
 
-const PHONE_LANDSCAPE_QUERY =
-    "(orientation: landscape) and (max-width: 960px) and (max-height: 520px)";
-
 export function renderFader(control) {
 
     const fader = document.createElement("div");
@@ -58,13 +55,12 @@ export function renderFader(control) {
 
         const rect = wrapper.getBoundingClientRect();
 
-        const horizontal = isPhoneLandscape();
+        const horizontal = rect.width > rect.height;
         let pct = horizontal
             ? (event.clientX - rect.left) / rect.width
             : (event.clientY - rect.top) / rect.height;
 
         pct = Math.max(0, Math.min(1, pct));
-
         if (!horizontal) {
             pct = 1 - pct;
         }
@@ -144,10 +140,6 @@ export function renderFader(control) {
     else result = wrapper;
 
     return result;
-}
-
-function isPhoneLandscape() {
-    return window.matchMedia(PHONE_LANDSCAPE_QUERY).matches;
 }
 
 function setThumbPosition(thumb, value, min, max) {

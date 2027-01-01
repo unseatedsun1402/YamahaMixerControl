@@ -30,6 +30,18 @@ switching banks or input/output modes.
 Double-click a knob or horizontal slider, or double-tap it on a touchscreen,
 to restore its default value. Touch drags are not treated as taps.
 
+Compact landscape phones use expandable View and Bank navigation groups. In
+the 844 × 390 browser viewport, the collapsed layout gives each strip 177 CSS
+pixels, uses 44-pixel knobs and a 123-pixel vertical fader track; Long Faders
+extends the track to 225 pixels. The standard track is about 2.8 knob
+diameters long, while Long Faders gives it about 5.1 diameters. Expanded
+navigation buttons are 44 pixels high. Portrait layout is unchanged. For
+physical scale, Yamaha's
+[01V96i specifications](https://usa.yamaha.com/business/audio/products/mixers/01v96i/specs.html)
+list 17 motorized faders with 100 mm travel. Phone pixels are not a physical
+millimeter conversion; the screen measurements are relative proportions, with
+Long Faders using more of the available screen height.
+
 Run the strip-pool and channel-detail browser tests with
 `node src\test\webapp\run-strip-pool.mjs`. They use Microsoft Edge by default;
 set `CHROME_BIN` to use another Chromium-based browser.
